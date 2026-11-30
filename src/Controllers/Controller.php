@@ -83,6 +83,34 @@ abstract class Controller
         throw HttpException::notFound($what);
     }
 
+    /**
+     * What the front end needs after a points-earning action: the new totals for the counters,
+     * and the monster's fresh mood and the weather, which depend on the inbox after the change.
+     */
+    protected function rewardPayload(array $result): array
+    {
+        $userId = $this->userId();
+        $s = $result['summary'];
+        $stats = new StatsService();
+        $today = $stats->today($userId);
+        $health = $stats->health($userId, $today, $s['today']);
+        $name = (new MonsterRepository())->forUser($userId)['name'];
+        return [
+            'points' => $result['points'],
+            'level' => $s['level'],
+            'progress' => $s['progress'],
+            'spendable' => $s['spendable'],
+            'form' => $s['form'],
+            'leveled_up' => $result['leveled_up'],
+            'form_changed' => $result['form_changed'],
+            'achievements' => $result['achievements'],
+            'mood' => $health['mood'],
+            'mood_line' => StatsService::moodLine($health['mood'], $name, $today['unread']),
+            'storm' => $health['storm'],
+            'unread' => $today['unread'],
+        ];
+    }
+
     /** After a POST, send the browser back to a safe page on this site. */
     protected function back(string $fallback): never
     {

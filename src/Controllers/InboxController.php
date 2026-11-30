@@ -160,7 +160,7 @@ final class InboxController extends Controller
         foreach ($result['achievements'] as $badge) {
             $message .= " New badge: $badge.";
         }
-        $this->respond(['xp' => $this->xpPayload($result)], 'success', $message, url('inbox'));
+        $this->respond(['xp' => $this->rewardPayload($result)], 'success', $message, url('inbox'));
     }
 
     public function unarchive(): void
@@ -190,7 +190,7 @@ final class InboxController extends Controller
         $message = $result['points'] > 0
             ? "Marked as unsubscribed. +{$result['points']} points. Use the sender's own unsubscribe link to make it stick."
             : 'Already marked as unsubscribed.';
-        $this->respond(['xp' => $this->xpPayload($result)], 'success', $message, url('inbox', ['action' => 'show', 'id' => $email['id']]));
+        $this->respond(['xp' => $this->rewardPayload($result)], 'success', $message, url('inbox', ['action' => 'show', 'id' => $email['id']]));
     }
 
     public function snooze(): void
@@ -300,19 +300,4 @@ final class InboxController extends Controller
         };
     }
 
-    /** What the front end needs to animate the XP counter and level bar. */
-    private function xpPayload(array $result): array
-    {
-        $s = $result['summary'];
-        return [
-            'points' => $result['points'],
-            'level' => $s['level'],
-            'progress' => $s['progress'],
-            'spendable' => $s['spendable'],
-            'form' => $s['form'],
-            'leveled_up' => $result['leveled_up'],
-            'form_changed' => $result['form_changed'],
-            'achievements' => $result['achievements'],
-        ];
-    }
 }

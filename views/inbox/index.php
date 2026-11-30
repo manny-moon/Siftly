@@ -62,35 +62,38 @@ $returnTo = url('inbox', $query + ($page > 1 ? ['p' => $page] : []));
           <label for="f-q">Search</label>
           <input class="input" id="f-q" name="q" type="search" maxlength="100" placeholder="Subject, sender or words inside" value="<?= e($filters['q']) ?>">
         </div>
-        <div class="field">
-          <label for="f-sender">Sender</label>
-          <select class="select" id="f-sender" name="sender">
-            <option value="">Anyone</option>
-            <?php foreach ($senders as $s): ?>
-              <option value="<?= e($s['sender_email']) ?>"<?= $filters['sender'] === $s['sender_email'] ? ' selected' : '' ?>><?= e(($s['sender_name'] ?: $s['sender_email']) . ' (' . $s['n'] . ')') ?></option>
-            <?php endforeach; ?>
-          </select>
-        </div>
       </div>
-      <div class="filters__row">
-        <div class="field">
-          <label for="f-from">From date</label>
-          <input class="input" id="f-from" name="from" type="date" value="<?= e($filters['from']) ?>">
+      <details class="filters__more"<?= ($filters['sender'] || $filters['from'] || $filters['to'] || $filters['category']) ? ' open' : '' ?>>
+        <summary>More filters: sender, dates, category</summary>
+        <div class="filters__row">
+          <div class="field">
+            <label for="f-sender">Sender</label>
+            <select class="select" id="f-sender" name="sender">
+              <option value="">Anyone</option>
+              <?php foreach ($senders as $s): ?>
+                <option value="<?= e($s['sender_email']) ?>"<?= $filters['sender'] === $s['sender_email'] ? ' selected' : '' ?>><?= e(($s['sender_name'] ?: $s['sender_email']) . ' (' . $s['n'] . ')') ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-from">From date</label>
+            <input class="input" id="f-from" name="from" type="date" value="<?= e($filters['from']) ?>">
+          </div>
+          <div class="field">
+            <label for="f-to">To date</label>
+            <input class="input" id="f-to" name="to" type="date" value="<?= e($filters['to']) ?>">
+          </div>
+          <div class="field">
+            <label for="f-cat">Category</label>
+            <select class="select" id="f-cat" name="category">
+              <option value="">Any</option>
+              <?php foreach ($categories as $c): ?>
+                <option value="<?= e($c['id']) ?>"<?= $filters['category'] === (int) $c['id'] ? ' selected' : '' ?>><?= e($c['name']) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
         </div>
-        <div class="field">
-          <label for="f-to">To date</label>
-          <input class="input" id="f-to" name="to" type="date" value="<?= e($filters['to']) ?>">
-        </div>
-        <div class="field">
-          <label for="f-cat">Category</label>
-          <select class="select" id="f-cat" name="category">
-            <option value="">Any</option>
-            <?php foreach ($categories as $c): ?>
-              <option value="<?= e($c['id']) ?>"<?= $filters['category'] === (int) $c['id'] ? ' selected' : '' ?>><?= e($c['name']) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-      </div>
+      </details>
       <fieldset class="chips">
         <legend class="visually-hidden">Only show</legend>
         <?php foreach ($flags as $key => $label): ?>
@@ -177,12 +180,12 @@ $returnTo = url('inbox', $query + ($page > 1 ? ['p' => $page] : []));
           </nav>
         <?php endif; ?>
       <?php endif; ?>
-      <div class="sieve__mesh" aria-hidden="true" data-sieve-mesh><span>the sieve</span></div>
     </section>
   </div>
 
   <aside class="dock" aria-label="Your monster" data-dock>
+    <div class="dock__sieve" aria-hidden="true" data-sieve-mesh></div>
     <?php $size = 'dock'; require SIFTLY_ROOT . '/views/partials/monster.php'; ?>
-    <p class="dock__hint">Archive mail and watch it fall through the sieve. Drag a message here to feed <?= e($monster['name']) ?>.</p>
+    <p class="dock__hint">Archived mail falls through the sieve. Drag a message here to feed <?= e($monster['name']) ?>.</p>
   </aside>
 </div>

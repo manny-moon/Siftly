@@ -217,7 +217,7 @@ code, kbd, .mono { font-family: var(--font-mono); font-size: 0.92em; }
   position: sticky;
   top: 0;
   z-index: 20;
-  background: oklch(0.165 0.022 42 / 0.94);
+  background: var(--night);
   border-bottom: 1px solid var(--line);
 }
 .topbar__inner {
@@ -649,7 +649,7 @@ form.inline { display: inline; }
   position: relative;
   aspect-ratio: 1 / 1;
   width: 100%;
-  max-width: 26rem;
+  max-width: 23rem;
   margin-inline: auto;
 }
 .monster-stage canvas,
@@ -662,7 +662,8 @@ form.inline { display: inline; }
 }
 .monster-stage canvas { z-index: 1; }
 .monster-stage .monster-face { z-index: 2; pointer-events: none; overflow: visible; }
-.monster-stage.is-live .monster-svg .monster-body { opacity: 0; }
+/* Live: a faint solid body under the grains gives the face something to sit on. */
+.monster-stage.is-live .monster-svg .monster-body { opacity: 0.42; }
 .monster-svg .monster-body { fill: url(#sand-fill); }
 .monster-svg .monster-shadow { fill: oklch(0.1 0.02 40 / 0.5); }
 .monster-caption { text-align: center; margin-top: var(--s-3); }
@@ -690,6 +691,17 @@ form.inline { display: inline; }
 }
 .filters__row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: end; }
 .filters__row .field { flex: 1 1 10rem; }
+.filters__more summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--ink-2);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.filters__more summary:hover { color: var(--ink); }
+.filters__more[open] summary { margin-bottom: var(--s-2); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; border: 0; }
 .chip {
   position: relative;
@@ -731,23 +743,20 @@ form.inline { display: inline; }
   color: var(--ink-2);
   font-size: var(--step--1);
 }
-/* The sieve mesh: the one ornament. Archived mail falls through it. */
-.sieve__mesh {
-  height: 34px;
-  border-top: 1px solid var(--line);
-  border-radius: 0 0 var(--radius) var(--radius);
+/* The sieve over the monster: the one ornament. Archived mail falls through its mesh. */
+.dock__sieve {
+  width: 72%;
+  height: 30px;
+  margin: 0 auto -6px;
+  border-top: 3px solid var(--sand-2);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
   background:
-    repeating-linear-gradient(90deg, oklch(0.6 0.08 70 / 0.35) 0 1px, transparent 1px 9px),
-    repeating-linear-gradient(0deg, oklch(0.6 0.08 70 / 0.35) 0 1px, transparent 1px 9px),
-    var(--night);
-  display: grid;
-  place-items: center;
-  font-size: 0.75rem;
-  color: var(--ink-2);
-  letter-spacing: 0.02em;
+    repeating-linear-gradient(90deg, oklch(0.7 0.08 70 / 0.45) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(0deg, oklch(0.7 0.08 70 / 0.45) 0 1px, transparent 1px 8px),
+    oklch(0.2 0.027 44 / 0.6);
+  transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out);
 }
-.sieve__mesh span { background: var(--night); padding: 0 var(--s-2); border-radius: 3px; }
-.sieve.is-target .sieve__mesh { background-color: var(--accent-soft); color: var(--ink); }
+.dock.is-target .dock__sieve { background-color: var(--accent-soft); border-color: var(--accent); }
 
 .mail-list { list-style: none; margin: 0; padding: 0; }
 .mail {
@@ -890,7 +899,22 @@ form.inline { display: inline; }
 /* ---------- Responsive ---------- */
 @media (max-width: 1080px) {
   .inbox-layout { grid-template-columns: minmax(0, 1fr); }
-  .dock { position: static; display: grid; grid-template-columns: 9rem 1fr; gap: var(--s-4); align-items: center; }
+  .dock {
+    position: sticky;
+    top: auto;
+    bottom: 0;
+    z-index: 15;
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: 0 var(--s-4);
+    align-items: center;
+    padding: var(--s-2) var(--s-4);
+    margin: 0 calc(var(--s-4) * -1);
+    background: var(--dusk-1);
+    border-top: 1px solid var(--line-strong);
+    box-shadow: 0 -12px 24px -12px oklch(0.08 0.02 40 / 0.9);
+  }
+  .dock__sieve { display: none; }
   .dock .monster-stage { max-width: 9rem; }
   .dock .monster-caption { text-align: left; }
   .dock__hint { text-align: left; margin: var(--s-2) 0 0; }
@@ -905,6 +929,7 @@ form.inline { display: inline; }
   .topbar__me { margin-left: auto; }
   .horizon { grid-template-columns: 1fr; gap: var(--s-4); }
   .horizon .monster-stage { max-width: 16rem; }
+  .horizon__dunes { height: 15rem; }
   .lair { grid-template-columns: 1fr; }
   .auth { grid-template-columns: 1fr; }
   .auth__scene { min-height: 0; padding-bottom: 9rem; }
@@ -923,8 +948,10 @@ form.inline { display: inline; }
   .xp-chip__points { display: none; }
   .table th, .table td { padding: var(--s-2) var(--s-3); }
   .week-chart { height: 10rem; gap: var(--s-1); }
-  .dock { grid-template-columns: 6.5rem 1fr; }
-  .dock .monster-stage { max-width: 6.5rem; }
+  .dock { grid-template-columns: 5.5rem 1fr; }
+  .dock .monster-stage { max-width: 5.5rem; }
+  .dock .monster-caption strong { font-size: var(--step-1); }
+  .dock__hint { display: none; }
 }
 
 /* Motion off: everything shows in its final state instantly. */
@@ -938,6 +965,19 @@ form.inline { display: inline; }
 .dune-sun { fill: var(--sand-2); opacity: 0.32; }
 .dune-far { fill: oklch(0.29 0.05 46); }
 .dune-mid { fill: oklch(0.235 0.04 44); }
-.dune-near { fill: oklch(0.19 0.03 42); }
+.dune-near { fill: var(--night); }
 html[data-sky="night"] .dune-sun { fill: var(--sand-1); opacity: 0.18; }
 html[data-sky="day"] .dune-sun { opacity: 0.22; }
+
+/* ---------- Motion helpers ---------- */
+.split-word { display: inline-block; }
+.deal { position: relative; }
+.dig-grains { position: absolute; left: 50%; bottom: 8px; width: 0; height: 0; pointer-events: none; }
+.dig-grains i { position: absolute; width: 3px; height: 3px; border-radius: 1px; background: var(--sand-2); }
+.mail__subject { -webkit-user-drag: none; }
+.dock.is-target .monster-stage { filter: drop-shadow(0 0 18px oklch(0.83 0.13 188 / 0.45)); }
+.monster-stage { transform-origin: 50% 100%; }
+[aria-busy="true"] .mail-list { opacity: 0.6; transition: opacity 200ms; }
+.sieve__head a { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 44px; font-weight: 700; }
+.auth__scene > :not(.dunes) { position: relative; z-index: 1; }
+.page-head a:not(.btn) { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 44px; font-weight: 700; }

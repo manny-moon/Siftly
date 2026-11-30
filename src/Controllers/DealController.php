@@ -89,8 +89,7 @@ final class DealController extends Controller
         foreach ($result['achievements'] as $badge) {
             $message .= " New badge: $badge.";
         }
-        $s = $result['summary'];
-        $this->respond(['xp' => ['points' => $result['points'], 'level' => $s['level'], 'progress' => $s['progress'], 'spendable' => $s['spendable'], 'leveled_up' => $result['leveled_up'], 'achievements' => $result['achievements']]], 'success', $message, url('deals'));
+        $this->respond(['xp' => $this->rewardPayload($result)], 'success', $message, url('deals'));
     }
 
     public function status(): void
