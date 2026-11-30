@@ -1,0 +1,18 @@
+# Runtime files: logs and the generated encryption key never leave this machine.
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/app.key
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+
+# Local overrides
+/config/config.local.php
+
+# Tooling
+node_modules/
+.impeccable/
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
