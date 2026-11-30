@@ -11,13 +11,9 @@ $countFor = ['active' => $counts['active'] ?? 0, 'saved' => $counts['saved'] ?? 
 <div class="page-head">
   <div>
     <h1>Deals</h1>
-    <p>
-      <?php if (($counts['ending'] ?? 0) > 0): ?>
-        <?= e(plural((int) $counts['ending'], 'deal')) ?> end in the next two days. <?= e($monster['name']) ?> has dug them up for you.
-      <?php else: ?>
-        Promo codes and offers the sieve caught. Save one for 8 points.
-      <?php endif; ?>
-    </p>
+    <?php if (($counts['ending'] ?? 0) > 0): ?>
+      <p><?= e(plural((int) $counts['ending'], 'deal')) ?> end within 48 hours.</p>
+    <?php endif; ?>
   </div>
   <div class="page-head__actions">
     <a class="btn btn--primary" href="<?= e(url('deals', ['action' => 'create'])) ?>"><?= icon('plus') ?> Add a deal</a>
@@ -49,13 +45,11 @@ $countFor = ['active' => $counts['active'] ?? 0, 'saved' => $counts['saved'] ?? 
     <?php require SIFTLY_ROOT . '/views/partials/empty-dune.php'; ?>
     <?php if ($q !== ''): ?>
       <h3>No deals match "<?= e($q) ?>"</h3>
-      <p>Try a store name, or <a href="<?= e(url('deals', ['show' => $show])) ?>">clear the search</a>.</p>
+      <p><a href="<?= e(url('deals', ['show' => $show])) ?>">Clear the search</a></p>
     <?php elseif ($show === 'saved'): ?>
       <h3>Nothing saved yet</h3>
-      <p>Save a live deal and it waits here until you use it.</p>
     <?php else: ?>
-      <h3>No deals in the sand right now</h3>
-      <p>When mail with a promo code arrives, the deal finder pins it here. You can also add one by hand.</p>
+      <h3>No deals here</h3>
     <?php endif; ?>
   </div>
 <?php else: ?>

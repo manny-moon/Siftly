@@ -27,7 +27,7 @@
       }
       try {
         await navigator.clipboard.writeText(btn.dataset.copy);
-        Siftly.toast(`Copied <strong>${escapeHtml(btn.dataset.copy)}</strong>. Go get that deal.`);
+        Siftly.toast(`Copied <strong>${escapeHtml(btn.dataset.copy)}</strong>`);
       } catch (err) {
         Siftly.toast(`Code: <strong>${escapeHtml(btn.dataset.copy)}</strong>`);
       }

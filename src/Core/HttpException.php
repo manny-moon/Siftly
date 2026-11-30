@@ -24,11 +24,11 @@ final class HttpException extends RuntimeException
 
     public static function notFound(string $what = 'page'): self
     {
-        return new self(404, "We sifted everywhere and couldn't find that $what.");
+        return new self(404, "That $what doesn't exist.");
     }
 
     public static function forbidden(): self
     {
-        return new self(403, "That isn't yours to open. If you think it should be, ask an admin.");
+        return new self(403, "That belongs to another account.");
     }
 }

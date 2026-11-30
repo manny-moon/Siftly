@@ -8,7 +8,6 @@
 <div class="page-head">
   <div>
     <h1>Snoozed</h1>
-    <p>Mail you buried until later. Due ones are back in your inbox and on the dashboard.</p>
   </div>
   <div class="page-head__actions">
     <a class="btn btn--ghost" href="<?= e(url('reminders', $showDone ? [] : ['done' => 1])) ?>"><?= $showDone ? 'Hide finished' : 'Show finished too' ?></a>
@@ -19,7 +18,6 @@
   <div class="panel empty">
     <?php require SIFTLY_ROOT . '/views/partials/empty-dune.php'; ?>
     <h3>Nothing snoozed</h3>
-    <p>Open any email and use Snooze to hide it until tomorrow, the weekend, or whenever suits you.</p>
     <a class="btn" href="<?= e(url('inbox')) ?>"><?= icon('inbox') ?> Go to the inbox</a>
   </div>
 <?php else: ?>

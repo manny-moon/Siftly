@@ -10,7 +10,6 @@ $providerWords = ['demo' => 'Demo mailbox', 'import' => 'File imports', 'imap' =
 <div class="page-head">
   <div>
     <h1>Connect an inbox</h1>
-    <p>Siftly starts with a demo mailbox. Bring your own mail by importing files, or connect a real mailbox over IMAP.</p>
   </div>
 </div>
 
@@ -57,14 +56,6 @@ $providerWords = ['demo' => 'Demo mailbox', 'import' => 'File imports', 'imap' =
       </table>
     </div>
 
-    <div class="panel">
-      <h3>How each one works</h3>
-      <ul class="list-plain">
-        <li><strong>Demo mailbox.</strong> Seeded with fictional mail. "Sync" delivers a few more fictional messages. Works anywhere, no setup.</li>
-        <li><strong>File imports.</strong> Upload a CSV export or an .eml message. No extension, no network, no password.</li>
-        <li><strong>IMAP.</strong> Reads your newest <?= e($fetchLimit) ?> messages, read-only, and never marks anything as read. Siftly keeps plain text only.</li>
-      </ul>
-    </div>
   </section>
 
   <section class="panel span-5" aria-labelledby="imap-title">
@@ -72,10 +63,10 @@ $providerWords = ['demo' => 'Demo mailbox', 'import' => 'File imports', 'imap' =
     <?php if (!$imapReady): ?>
       <div class="flash flash--info" style="margin-bottom: var(--s-4)">
         <?= icon('info') ?>
-        <p>This PHP install has no <code>imap</code> extension, so Siftly can save the connection but can't sync it yet. To turn it on in XAMPP, uncomment <code>extension=imap</code> in <code>php.ini</code> and restart Apache. Until then, use Import.</p>
+        <p>PHP's <code>imap</code> extension isn't installed, so syncing is off. Enable <code>extension=imap</code> in <code>php.ini</code>, or use Import.</p>
       </div>
     <?php endif; ?>
-    <p class="muted">For Gmail: turn on 2-Step Verification, then create an <strong>app password</strong> (Google Account › Security › App passwords). Never use your main password here.</p>
+    <p class="muted">Gmail needs an <strong>app password</strong> (requires 2-Step Verification), not your account password.</p>
     <form class="form" method="post" action="<?= e(url('connect', ['action' => 'imap'])) ?>" novalidate autocomplete="off">
       <?= csrf_field() ?>
       <div class="field">
@@ -103,7 +94,7 @@ $providerWords = ['demo' => 'Demo mailbox', 'import' => 'File imports', 'imap' =
       <div class="field">
         <label for="app_password">App password</label>
         <input class="input" id="app_password" name="app_password" type="password" required maxlength="200" autocomplete="new-password" aria-describedby="app-pw-hint"<?= invalid('app_password') ?>>
-        <p class="hint" id="app-pw-hint">16 letters from Google. Stored encrypted (AES-256-GCM), never shown again.</p>
+        <p class="hint" id="app-pw-hint">Stored encrypted.</p>
         <?= field_error('app_password') ?>
       </div>
       <button class="btn btn--primary" type="submit"><?= icon('plug') ?> Connect</button>

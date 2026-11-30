@@ -20,7 +20,7 @@ final class LogoutController extends Controller
             (new AuditRepository())->log(Auth::id(), 'auth.logout', 'Signed out.');
         }
         Auth::logout();
-        flash('info', 'Signed out. Your monster will guard the inbox.');
+        flash('info', 'Signed out.');
         redirect(url('login'));
     }
 }

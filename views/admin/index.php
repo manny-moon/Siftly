@@ -7,7 +7,6 @@
 <div class="page-head">
   <div>
     <h1>Admin</h1>
-    <p><?= e(plural(count($users), 'account')) ?>. Deleting an account removes all of its mail, deals and its monster.</p>
   </div>
   <div class="page-head__actions">
     <a class="btn btn--primary" href="<?= e(url('admin', ['action' => 'create'])) ?>"><?= icon('plus') ?> New user</a>
@@ -61,9 +60,9 @@
 </section>
 
 <section class="panel" aria-labelledby="audit-title" style="margin-top: var(--s-6)">
-  <div class="panel-title"><h2 id="audit-title">Recent activity</h2><span class="subtle">last 20 events</span></div>
+  <div class="panel-title"><h2 id="audit-title">Recent activity</h2></div>
   <?php if ($events === []): ?>
-    <p class="muted">Nothing has happened yet. Suspiciously quiet.</p>
+    <p class="muted">No activity yet.</p>
   <?php else: ?>
     <ul class="list-plain">
       <?php foreach ($events as $ev): ?>

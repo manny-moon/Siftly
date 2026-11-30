@@ -45,7 +45,7 @@ final class ConnectController extends Controller
           ->required('username', 'Email address')->email('username', 'Email address')->maxLength('username', 190, 'Email address')
           ->required('app_password', 'App password')->maxLength('app_password', 200, 'App password');
         if ($v->value('host') !== '' && !ImapSource::validHost($v->value('host'))) {
-            $v->addError('host', 'Use a server name like imap.gmail.com (letters, numbers, dots and dashes).');
+            $v->addError('host', 'Use a server name like imap.gmail.com.');
         }
         if ($v->fails()) {
             $this->renderWithErrors('connect/index', $this->viewData(), $v->errors());
@@ -56,7 +56,7 @@ final class ConnectController extends Controller
             $secret = Crypto::encrypt(str_replace(' ', '', (string) $_POST['app_password']));
         } catch (RuntimeException $e) {
             Logger::error('Encryption failed: ' . $e->getMessage());
-            flash('error', "Siftly couldn't lock away the password safely, so it didn't save it. Make sure the storage folder is writable.");
+            flash('error', "Couldn't encrypt the password, so nothing was saved. Check that storage/ is writable.");
             redirect(url('connect'));
         }
 
@@ -64,7 +64,7 @@ final class ConnectController extends Controller
         (new AuditRepository())->log($this->userId(), 'connect.imap_added', 'Connected ' . $v->value('host') . ' (password stored encrypted).');
 
         if (!ImapSource::extensionLoaded()) {
-            flash('info', 'Saved, with the password encrypted. Syncing needs the PHP imap extension, which this server lacks. Everything else still works.');
+            flash('info', 'Saved. Syncing needs the PHP imap extension, which isn\'t installed.');
             redirect(url('connect'));
         }
         $this->syncAccount($this->accounts->find($this->userId(), $id));
@@ -80,11 +80,11 @@ final class ConnectController extends Controller
     {
         $account = $this->accounts->find($this->userId(), input_id()) ?? throw HttpException::notFound('mailbox');
         if (!$this->accounts->delete($this->userId(), (int) $account['id'])) {
-            flash('error', 'Only connected IMAP mailboxes can be removed. The demo and import mailboxes stay.');
+            flash('error', 'Only IMAP mailboxes can be removed.');
             redirect(url('connect'));
         }
         (new AuditRepository())->log($this->userId(), 'connect.imap_removed', 'Disconnected ' . $account['imap_host'] . '.');
-        flash('success', "Disconnected {$account['label']} and deleted its stored password. Mail already imported stays.");
+        flash('success', "Disconnected {$account['label']}.");
         redirect(url('connect'));
     }
 

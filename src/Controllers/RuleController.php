@@ -43,7 +43,7 @@ final class RuleController extends Controller
             return;
         }
         $this->rules->create($this->userId(), $values);
-        flash('success', 'Rule saved. It runs on new mail automatically, or hit "Run rules now".');
+        flash('success', 'Rule saved.');
         redirect(url('rules'));
     }
 
@@ -69,7 +69,7 @@ final class RuleController extends Controller
     {
         $rule = $this->load();
         $this->rules->delete($this->userId(), (int) $rule['id']);
-        flash('success', "Deleted \"{$rule['name']}\". Mail it already sorted stays where it is.");
+        flash('success', "Deleted \"{$rule['name']}\".");
         redirect(url('rules'));
     }
 
@@ -77,7 +77,7 @@ final class RuleController extends Controller
     {
         $rule = $this->load();
         $this->rules->toggle($this->userId(), (int) $rule['id']);
-        flash('info', (int) $rule['is_active'] === 1 ? "Paused \"{$rule['name']}\"." : "Switched \"{$rule['name']}\" back on.");
+        flash('info', (int) $rule['is_active'] === 1 ? "Paused \"{$rule['name']}\"." : "Resumed \"{$rule['name']}\".");
         redirect(url('rules'));
     }
 
@@ -107,7 +107,7 @@ final class RuleController extends Controller
         $categoryId = ctype_digit(input('category_id')) && (int) input('category_id') > 0 ? (int) input('category_id') : null;
         if ($v->value('action') === 'categorize') {
             if ($categoryId === null) {
-                $v->addError('category_id', 'Pick the category this rule should file mail under.');
+                $v->addError('category_id', 'Pick a category.');
             } elseif (!(new CategoryRepository())->belongsTo($this->userId(), $categoryId)) {
                 $v->addError('category_id', 'Pick one of your own categories.');
             }

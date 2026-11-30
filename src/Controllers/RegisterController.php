@@ -30,7 +30,7 @@ final class RegisterController extends Controller
           ->required('password', 'Password')->password('password')
           ->required('password_confirm', 'Password confirmation')->matches('password_confirm', 'password', 'Password confirmation');
         if (!$v->fails() && $users->emailTaken($v->value('email'))) {
-            $v->addError('email', 'That email already has an account. Try logging in instead.');
+            $v->addError('email', 'That email already has an account.');
         }
 
         if ($v->fails()) {
@@ -43,7 +43,7 @@ final class RegisterController extends Controller
         $id = $users->create($v->value('name'), $v->value('email'), (string) $_POST['password']);
         (new AuditRepository())->log($id, 'auth.register', 'New account created.');
         Auth::login($users->find($id));
-        flash('success', 'Your sand monster just hatched. Archive something to feed it.');
+        flash('success', 'Account created.');
         redirect(url('dashboard'));
     }
 }

@@ -25,7 +25,7 @@ final class Csrf
     {
         $sent = $_POST['_csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
         if (!is_string($sent) || !hash_equals(self::token(), $sent)) {
-            throw new HttpException(419, 'Your session expired or the form was stale. Go back, refresh, and try again.');
+            throw new HttpException(419, 'This form expired. Refresh the page and try again.');
         }
     }
 }

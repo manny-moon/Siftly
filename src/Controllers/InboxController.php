@@ -104,8 +104,8 @@ final class InboxController extends Controller
             'is_receipt' => isset($_POST['is_receipt']),
             'category_id' => $this->categoryInput(),
         ]]);
-        $extra = $result['deals'] > 0 ? ' Siftly spotted a deal in it, too.' : '';
-        flash('success', 'Added to your inbox. Your rules have already had a look at it.' . $extra);
+        $extra = $result['deals'] > 0 ? ' A deal was found.' : '';
+        flash('success', 'Added.' . $extra);
         redirect(url('inbox'));
     }
 
@@ -134,7 +134,7 @@ final class InboxController extends Controller
             'is_receipt' => isset($_POST['is_receipt']) ? 1 : 0,
             'is_read' => isset($_POST['is_read']) ? 1 : 0,
         ]);
-        flash('success', 'Saved. The sand has been rearranged.');
+        flash('success', 'Saved.');
         redirect(url('inbox', ['action' => 'show', 'id' => $email['id']]));
     }
 
@@ -142,7 +142,7 @@ final class InboxController extends Controller
     {
         $email = $this->load();
         $this->emails->delete($this->userId(), (int) $email['id']);
-        flash('success', '"' . mb_strimwidth($email['subject'], 0, 60, '…') . '" is gone for good. Points you earned from it stay.');
+        flash('success', '"' . mb_strimwidth($email['subject'], 0, 60, '…') . '" deleted.');
         redirect(url('inbox'));
     }
 
@@ -153,7 +153,7 @@ final class InboxController extends Controller
         $result = (new XpService())->archive($this->userId(), (int) $email['id']);
         $message = $result['points'] > 0
             ? "Sifted! +{$result['points']} points."
-            : 'Archived. (This one already paid out its points.)';
+            : 'Archived (no points: already earned).';
         if ($result['leveled_up']) {
             $message .= " Level {$result['summary']['level']}!";
         }
@@ -167,7 +167,7 @@ final class InboxController extends Controller
     {
         $email = $this->load();
         $this->emails->unarchive($this->userId(), (int) $email['id']);
-        $this->respond([], 'info', 'Back in the inbox. The points stay yours.', url('inbox', ['view' => 'archived']));
+        $this->respond([], 'info', 'Moved back to the inbox.', url('inbox', ['view' => 'archived']));
     }
 
     public function read(): void
@@ -182,14 +182,14 @@ final class InboxController extends Controller
     {
         $email = $this->load();
         if ((int) $email['is_newsletter'] !== 1) {
-            $this->respond([], 'error', "That isn't a newsletter, so there's nothing to unsubscribe from.", url('inbox', ['action' => 'show', 'id' => $email['id']]));
+            $this->respond([], 'error', "That isn't a newsletter.", url('inbox', ['action' => 'show', 'id' => $email['id']]));
         }
         $result = (new XpService())->unsubscribe($this->userId(), (int) $email['id']);
         // Siftly can't click the sender's real unsubscribe link (we never render email HTML),
         // so it records the decision and reminds the user to finish it in the original email.
         $message = $result['points'] > 0
-            ? "Marked as unsubscribed. +{$result['points']} points. Use the sender's own unsubscribe link to make it stick."
-            : 'Already marked as unsubscribed.';
+            ? "Unsubscribed. +{$result['points']} points."
+            : 'Already unsubscribed.';
         $this->respond(['xp' => $this->rewardPayload($result)], 'success', $message, url('inbox', ['action' => 'show', 'id' => $email['id']]));
     }
 
@@ -198,18 +198,18 @@ final class InboxController extends Controller
         $email = $this->load();
         $when = $this->snoozeTime(input('until'), input('custom'));
         if ($when === null) {
-            flash('error', 'Pick when it should come back: a preset, or a date and time in the future.');
+            flash('error', 'Pick a time in the future.');
             redirect(url('inbox', ['action' => 'show', 'id' => $email['id']]));
         }
         $note = mb_substr(input('note'), 0, 190);
         (new ReminderRepository())->snooze($this->userId(), (int) $email['id'], $when, $note !== '' ? $note : null);
-        $this->respond([], 'success', 'Buried in the sand until ' . date('D, M j \a\t g:ia', strtotime($when)) . '. It will dig itself out.', url('inbox'));
+        $this->respond([], 'success', 'Snoozed until ' . date('D, M j, g:ia', strtotime($when)) . '.', url('inbox'));
     }
 
     public function rules(): void
     {
         $changed = (new RuleEngine())->applyToInbox($this->userId());
-        flash('success', $changed === 0 ? 'Your rules ran. Nothing matched, so nothing moved.' : 'Your rules sorted ' . plural($changed, 'email') . '.');
+        flash('success', $changed === 0 ? 'Rules ran. Nothing matched.' : 'Rules sorted ' . plural($changed, 'email') . '.');
         $this->back(url('inbox'));
     }
 
@@ -222,8 +222,8 @@ final class InboxController extends Controller
         $result = (new ImportService())->fromSource($userId, $accountId, new DemoSource(), (int) config('imap.fetch_limit', 100));
         $accounts->touchSynced($userId, $accountId);
         flash('success', $result['added'] === 0
-            ? 'Checked the demo mailbox. Nothing new blew in.'
-            : plural($result['added'], 'new email') . ' blew in' . ($result['deals'] ? ', including ' . plural($result['deals'], 'deal') : '') . '.');
+            ? 'Nothing new.'
+            : plural($result['added'], 'new email') . ' arrived' . ($result['deals'] ? ', including ' . plural($result['deals'], 'deal') : '') . '.');
         $this->back(url('inbox'));
     }
 
@@ -232,7 +232,7 @@ final class InboxController extends Controller
     {
         $email = $this->load();
         $id = (new DealDetector())->processEmail($this->userId(), $email);
-        flash($id ? 'success' : 'info', $id ? 'Found a deal and pinned it to the Deals page.' : "No promo code or discount in this one. It's just sand.");
+        flash($id ? 'success' : 'info', $id ? 'Deal found and added to Deals.' : 'No deal found.');
         redirect(url('inbox', ['action' => 'show', 'id' => $email['id']]));
     }
 

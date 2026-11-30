@@ -51,7 +51,7 @@ $m = $email; // for the shared tags partial
     <?php require SIFTLY_ROOT . '/views/inbox/_tags.php'; ?>
     <div class="letter__body" style="margin-top: var(--s-4)"><?= e($email['body_text']) ?></div>
     <?php if ((int) $email['has_attachment'] === 1): ?>
-      <p class="subtle" style="margin-top: var(--s-3)"><?= icon('clip') ?> This email had an attachment. Siftly keeps the text only; open the original to download it.</p>
+      <p class="subtle" style="margin-top: var(--s-3)"><?= icon('clip') ?> Attachment not imported.</p>
     <?php endif; ?>
   </article>
 
@@ -66,7 +66,7 @@ $m = $email; // for the shared tags partial
         <?php endif; ?>
         <p style="margin-top: var(--s-3)"><a href="<?= e(url('deals')) ?>">Manage on the Deals page</a></p>
       <?php else: ?>
-        <p class="muted">No deal found in this one.</p>
+        <p class="muted">None found.</p>
         <form method="post" action="<?= e(url('inbox', ['action' => 'deal', 'id' => $id])) ?>">
           <?= csrf_field() ?>
           <button class="btn btn--sm" type="submit"><?= icon('search') ?> Look for a deal</button>
@@ -77,9 +77,7 @@ $m = $email; // for the shared tags partial
     <section class="panel" aria-labelledby="snooze-title">
       <div class="panel-title"><h2 id="snooze-title">Snooze</h2></div>
       <?php if ($reminder): ?>
-        <p class="muted">Comes back <?= e(strtotime($reminder['remind_at']) > time() ? time_until($reminder['remind_at']) : 'now (it is due)') ?>. Pick a new time to move it.</p>
-      <?php else: ?>
-        <p class="muted">Bury it in the sand and it hides until you need it.</p>
+        <p class="muted">Due <?= e(strtotime($reminder['remind_at']) > time() ? time_until($reminder['remind_at']) : 'now') ?>.</p>
       <?php endif; ?>
       <form class="form" method="post" action="<?= e(url('inbox', ['action' => 'snooze', 'id' => $id])) ?>">
         <?= csrf_field() ?>
@@ -96,10 +94,9 @@ $m = $email; // for the shared tags partial
         <div class="field">
           <label for="custom">Custom time</label>
           <input class="input" id="custom" name="custom" type="datetime-local" min="<?= e(date('Y-m-d\TH:i')) ?>">
-          <p class="hint">Only used with "Pick a date and time".</p>
         </div>
         <div class="field">
-          <label for="note">Note to future you (optional)</label>
+          <label for="note">Note (optional)</label>
           <input class="input" id="note" name="note" maxlength="190" placeholder="e.g. Reply before the demo">
         </div>
         <button class="btn" type="submit"><?= icon('clock') ?> Snooze</button>
@@ -110,9 +107,9 @@ $m = $email; // for the shared tags partial
       <section class="panel" aria-labelledby="unsub-title">
         <div class="panel-title"><h2 id="unsub-title">Newsletter</h2></div>
         <?php if ($email['unsubscribed_at']): ?>
-          <p class="muted">You marked this sender as unsubscribed <?= e(time_ago($email['unsubscribed_at'])) ?>.</p>
+          <p class="muted">Unsubscribed <?= e(time_ago($email['unsubscribed_at'])) ?>.</p>
         <?php else: ?>
-          <p class="muted">Done with these? Mark it unsubscribed for 15 points, then use the sender's own unsubscribe link to make it stick.</p>
+          <p class="muted">Siftly records it. Finish with the sender's own unsubscribe link.</p>
           <form method="post" action="<?= e(url('inbox', ['action' => 'unsubscribe', 'id' => $id])) ?>" data-xp-form>
             <?= csrf_field() ?>
             <button class="btn" type="submit"><?= icon('bell-off') ?> Unsubscribe (+15)</button>

@@ -28,7 +28,7 @@ final class ImportController extends Controller
             $path = ImportService::validateUpload($_FILES['file'] ?? [], ['csv', 'txt'], (int) config('uploads.max_bytes'));
             $parsed = $service->parseCsv($path);
             if ($parsed['messages'] === []) {
-                throw new HttpException(422, 'We found no usable rows. Each row needs a valid from_email and a subject.');
+                throw new HttpException(422, 'No usable rows. Each row needs a valid from_email and a subject.');
             }
             $result = $service->ingest($this->userId(), $this->accountId(), $parsed['messages']);
             $result['invalid'] = $parsed['invalid'];

@@ -48,7 +48,7 @@ final class MonsterController extends Controller
             redirect(url('monster'));
         }
         (new MonsterRepository())->update($this->userId(), $v->value('name'), $v->value('species'));
-        flash('success', "Say hello to {$v->value('name')} the {$v->value('species')}.");
+        flash('success', "Saved.");
         redirect(url('monster'));
     }
 
@@ -65,11 +65,11 @@ final class MonsterController extends Controller
             redirect(url('monster'));
         }
         if (!$shop->buy($this->userId(), (int) $item['id'])) {
-            flash('error', "Not enough points for the {$item['name']} yet. It costs {$item['price']}. Go sift some mail!");
+            flash('error', "Not enough points: the {$item['name']} costs {$item['price']}.");
             redirect(url('monster'));
         }
         $shop->toggleEquip($this->userId(), (int) $item['id']); // wear it straight away
-        flash('success', "Bought the {$item['name']} for {$item['price']} points. It's already on.");
+        flash('success', "Bought the {$item['name']}.");
         redirect(url('monster'));
     }
 

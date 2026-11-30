@@ -2,7 +2,6 @@
 <div class="page-head">
   <div>
     <h1>Categories</h1>
-    <p>Your own piles. File mail by hand or let a rule do it.</p>
   </div>
   <div class="page-head__actions"><a class="btn btn--ghost" href="<?= e(url('inbox')) ?>"><?= icon('arrow-left') ?> Inbox</a></div>
 </div>
@@ -14,7 +13,6 @@
       <div class="panel empty">
         <?php require SIFTLY_ROOT . '/views/partials/empty-dune.php'; ?>
         <h3>No categories yet</h3>
-        <p>Make one on the right. "School" and "Shopping" are popular starters.</p>
       </div>
     <?php else: ?>
       <div class="table-wrap">

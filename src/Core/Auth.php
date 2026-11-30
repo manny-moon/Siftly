@@ -29,7 +29,7 @@ final class Auth
         $max = (int) config('security.login_max_attempts', 5);
         $window = (int) config('security.login_window_minutes', 15);
         if ($users->recentFailedLogins($email, $ip, $window) >= $max) {
-            return "Too many tries. Take a $window-minute sand break, then try again.";
+            return "Too many tries. Try again in $window minutes.";
         }
 
         $user = $users->findByEmail($email);
@@ -40,8 +40,8 @@ final class Auth
         if (!$valid || (int) $user['is_active'] !== 1) {
             $users->recordLogin($email, $ip, false);
             return $valid
-                ? 'This account is switched off. Ask an admin to turn it back on.'
-                : "That email and password don't match. Check for typos and try again.";
+                ? 'This account is switched off.'
+                : "That email and password don't match.";
         }
 
         $users->recordLogin($email, $ip, true);
@@ -115,7 +115,7 @@ final class Auth
         if (!self::check()) {
             // Only remember (and mention) deep links; a bare visit to the home page needs no nagging.
             if (isset($_GET['page']) && !is_post()) {
-                flash('info', 'Log in first and we will take you straight there.');
+                flash('info', 'Log in to continue.');
                 Session::set('_intended', $_SERVER['REQUEST_URI'] ?? url());
             }
             redirect(url('login'));
@@ -126,7 +126,7 @@ final class Auth
     {
         self::requireLogin();
         if (!self::isAdmin()) {
-            throw new HttpException(403, 'Only admins can open that page. Your account is a regular user account.');
+            throw new HttpException(403, 'Only admins can open that page.');
         }
     }
 }

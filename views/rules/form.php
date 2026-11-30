@@ -25,7 +25,6 @@ $labels = ['match_field' => 'If the…', 'match_operator' => '…', 'action' => 
 <div class="page-head">
   <div>
     <h1><?= $editing ? 'Edit rule' : 'New rule' ?></h1>
-    <p>Read it like a sentence: if the sender contains some text, then do something with it.</p>
   </div>
   <div class="page-head__actions"><a class="btn btn--ghost" href="<?= e(url('rules')) ?>"><?= icon('arrow-left') ?> Rules</a></div>
 </div>

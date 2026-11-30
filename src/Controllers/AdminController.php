@@ -51,7 +51,7 @@ final class AdminController extends Controller
 
         $id = $this->users->create($v->value('name'), $v->value('email'), (string) $_POST['password'], $v->value('role'), isset($_POST['is_active']));
         $this->audit->log($this->userId(), 'admin.user_created', "Created {$v->value('email')} (#$id) as {$v->value('role')}.");
-        flash('success', "Account for {$v->value('name')} created. Their monster is already hatched.");
+        flash('success', "Created {$v->value('name')}.");
         redirect(url('admin'));
     }
 
@@ -69,9 +69,9 @@ final class AdminController extends Controller
         $isSelf = (int) $user['id'] === $this->userId();
         $losingAdmin = $user['role'] === 'admin' && ($v->value('role') !== 'admin' || !$active);
         if ($isSelf && $losingAdmin) {
-            $v->addError('role', "You can't remove your own admin access or switch yourself off. Ask another admin.");
+            $v->addError('role', "You can't remove your own admin access or deactivate yourself.");
         } elseif ($losingAdmin && $this->users->countActiveAdmins() <= 1) {
-            $v->addError('role', 'This is the last active admin. Make someone else an admin first.');
+            $v->addError('role', 'This is the last active admin.');
         }
         if ($v->fails()) {
             $this->renderWithErrors('admin/form', $data, $v->errors());
@@ -93,16 +93,16 @@ final class AdminController extends Controller
     {
         $user = $this->users->find(input_id()) ?? throw HttpException::notFound('user');
         if ((int) $user['id'] === $this->userId()) {
-            flash('error', "You can't delete your own account from here. That would be a very short admin career.");
+            flash('error', "You can't delete your own account.");
             redirect(url('admin'));
         }
         if ($user['role'] === 'admin' && (int) $user['is_active'] === 1 && $this->users->countActiveAdmins() <= 1) {
-            flash('error', "That's the last active admin, so it stays.");
+            flash('error', "You can't delete the last active admin.");
             redirect(url('admin'));
         }
         $this->users->delete((int) $user['id']);
         $this->audit->log($this->userId(), 'admin.user_deleted', "Deleted {$user['email']} (#{$user['id']}) and all of their mail.");
-        flash('success', "{$user['name']}'s account and all of their sand are gone.");
+        flash('success', "Deleted {$user['name']}.");
         redirect(url('admin'));
     }
 

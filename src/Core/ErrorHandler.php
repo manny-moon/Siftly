@@ -47,8 +47,8 @@ final class ErrorHandler
         } else {
             $status = 500;
             $message = $e instanceof PDOException
-                ? "The sand database isn't answering. Check that MySQL is running and the siftly database was imported."
-                : 'Something slipped through the sieve on our side. It has been logged, so try again in a moment.';
+                ? "Can't reach the database. Check that MySQL is running and siftly.sql was imported."
+                : 'Something went wrong on our side. It has been logged.';
             Logger::error(get_class($e) . ': ' . $e->getMessage(), [
                 'file' => $e->getFile() . ':' . $e->getLine(),
                 'url'  => $_SERVER['REQUEST_URI'] ?? '',
@@ -78,11 +78,11 @@ final class ErrorHandler
         }
 
         $title = match ($status) {
-            403 => 'Not your sand',
-            404 => 'Lost in the dunes',
-            419 => 'That form went stale',
-            429 => 'Easy, tiger',
-            default => 'A grain in the gears',
+            403 => 'Not allowed',
+            404 => 'Not found',
+            419 => 'Form expired',
+            429 => 'Too many requests',
+            default => 'Something went wrong',
         };
         require SIFTLY_ROOT . '/views/errors/error.php';
     }

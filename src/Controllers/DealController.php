@@ -51,7 +51,7 @@ final class DealController extends Controller
             return;
         }
         $this->deals->create($this->userId(), $values + ['status' => 'new']);
-        flash('success', 'Deal added. Save it to earn points and keep it handy.');
+        flash('success', 'Deal added.');
         redirect(url('deals'));
     }
 
@@ -85,7 +85,7 @@ final class DealController extends Controller
     {
         $deal = $this->load();
         $result = (new XpService())->saveDeal($this->userId(), (int) $deal['id']);
-        $message = $result['points'] > 0 ? "Saved! +{$result['points']} points." : 'Saved. (This deal already paid out its points.)';
+        $message = $result['points'] > 0 ? "Saved! +{$result['points']} points." : 'Saved (no points: already earned).';
         foreach ($result['achievements'] as $badge) {
             $message .= " New badge: $badge.";
         }
@@ -101,7 +101,7 @@ final class DealController extends Controller
             redirect(url('deals'));
         }
         $this->deals->setStatus($this->userId(), (int) $deal['id'], $status);
-        $words = ['used' => 'Marked as used. Enjoy the loot.', 'dismissed' => 'Dismissed. Back into the sand it goes.', 'new' => 'Back on the live list.'];
+        $words = ['used' => 'Marked as used.', 'dismissed' => 'Dismissed.', 'new' => 'Back on the live list.'];
         $this->respond([], 'info', $words[$status], url('deals'));
     }
 

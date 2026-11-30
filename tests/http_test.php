@@ -368,7 +368,7 @@ $r = $demo->post("page=deals&action=delete&id=$dealId");
 check((int) scalar('SELECT COUNT(*) FROM siftly.deals WHERE id = ?', [$dealId]) === 0, 'delete deal');
 
 $r = $demo->post('page=inbox&action=sync');
-check(str_contains($demo->follow($r)['body'], 'blew in'), 'demo mailbox sync delivers new mail');
+check(str_contains($demo->follow($r)['body'], 'arrived'), 'demo mailbox sync delivers new mail');
 $r = $demo->post('page=inbox&action=sync');
 check(str_contains($demo->follow($r)['body'], 'Nothing new'), 'second sync dedupes by message_uid');
 

@@ -100,9 +100,9 @@ final class StatsService
     public static function moodLine(string $mood, string $name, int $unread): string
     {
         return match ($mood) {
-            'thrilled' => "$name is doing laps. Keep sifting!",
-            'worried' => "$name is leaking sand over " . plural($unread, 'unread email') . '. Help.',
-            default => "$name is calm and slightly smug.",
+            'thrilled' => "$name is thrilled.",
+            'worried' => "$name is worried about " . plural($unread, 'unread email') . '.',
+            default => "$name is calm.",
         };
     }
 
@@ -115,9 +115,9 @@ final class StatsService
 
         foreach ((new ReminderRepository())->due($userId, 1) as $r) {
             $recs[] = [
-                'text' => '"' . $r['subject'] . '" is back from the dunes. You snoozed it for now.',
+                'text' => '"' . $r['subject'] . '" is due.',
                 'link' => url('inbox', ['action' => 'show', 'id' => $r['email_id']]),
-                'cta' => 'Open it',
+                'cta' => 'Open',
             ];
         }
 
@@ -142,7 +142,7 @@ final class StatsService
         if ($noisy) {
             [$name, $email, $count] = explode("\x1F", (string) $noisy);
             $recs[] = [
-                'text' => "$name sent you $count newsletters you haven't touched. Unsubscribing is worth 15 points.",
+                'text' => "$count unread newsletters from $name. Unsubscribe for 15 points.",
                 'link' => url('inbox', ['sender' => $email]),
                 'cta' => 'Review them',
             ];
@@ -150,7 +150,7 @@ final class StatsService
 
         if ($today['unread'] >= 10) {
             $recs[] = [
-                'text' => "{$today['unread']} unread emails are piling up like a dune. Start with the newsletters: they go fastest.",
+                'text' => "{$today['unread']} unread emails. Newsletters are quickest to clear.",
                 'link' => url('inbox', ['unread' => 1, 'newsletters' => 1]),
                 'cta' => 'Sift newsletters',
             ];
@@ -158,7 +158,7 @@ final class StatsService
 
         if ($recs === []) {
             $recs[] = [
-                'text' => 'Nothing urgent. Write a rule so tomorrow\'s mail sorts itself.',
+                'text' => 'Nothing urgent. A rule can sort new mail for you.',
                 'link' => url('rules', ['action' => 'create']),
                 'cta' => 'New rule',
             ];

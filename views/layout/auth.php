@@ -23,7 +23,7 @@
     </a>
     <div>
       <h1 id="scene-title" data-split>Let the junk fall through.</h1>
-      <p>Siftly sifts your inbox like sand. Newsletters and noise slip through the sieve, deals and real mail stay, and a little sand monster grows every time you clean up.</p>
+      <p>Sort the inbox, keep the deals, feed the monster.</p>
     </div>
     <?php require SIFTLY_ROOT . '/views/partials/dunes.php'; ?>
   </section>

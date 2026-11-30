@@ -13,7 +13,6 @@ if (is_post()) {
 <div class="page-head">
   <div>
     <h1><?= $editing ? 'Edit ' . e($user['name']) : 'New user' ?></h1>
-    <p><?= $editing ? 'Change details, role or status. Leave the password blank to keep it.' : 'They can change their own details later. Pick a temporary password.' ?></p>
   </div>
   <div class="page-head__actions"><a class="btn btn--ghost" href="<?= e(url('admin')) ?>"><?= icon('arrow-left') ?> Back to users</a></div>
 </div>
@@ -45,7 +44,7 @@ if (is_post()) {
     <div class="field">
       <label for="password"><?= $editing ? 'New password (optional)' : 'Password' ?></label>
       <input class="input" id="password" name="password" type="password" autocomplete="new-password" maxlength="72" aria-describedby="pw-hint"<?= invalid('password') ?>>
-      <p class="hint" id="pw-hint">8+ characters with a letter and a number.</p>
+      <p class="hint" id="pw-hint">8+ characters, with a letter and a number.<?= $editing ? ' Leave blank to keep the current one.' : '' ?></p>
       <?= field_error('password') ?>
     </div>
   </div>

@@ -41,10 +41,10 @@ final class Router
         $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
         $allowed = $actions[$action];
         if ($allowed === 'POST' && $method !== 'POST') {
-            throw new HttpException(405, 'That button only works from a form. Head back and use it there.');
+            throw new HttpException(405, 'That action needs a form submission.');
         }
         if ($allowed === 'GET' && $method !== 'GET') {
-            throw new HttpException(405, "That page can't receive a form. Head back and try again.");
+            throw new HttpException(405, "That page doesn't accept form submissions.");
         }
         if ($method === 'POST') {
             Csrf::verify();

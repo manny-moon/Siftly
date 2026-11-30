@@ -1,6 +1,5 @@
 <?php /** Login form. Errors and old input come from form_state(). */ ?>
-<h2>Welcome back</h2>
-<p class="muted">Log in to see what blew in overnight.</p>
+<h2>Log in</h2>
 
 <form class="form" method="post" action="<?= e(url('login')) ?>" novalidate>
   <?= csrf_field() ?>
@@ -22,9 +21,9 @@
 </form>
 
 <aside class="test-logins" aria-label="Test accounts">
-  <strong>Test accounts for grading</strong>
+  <strong>Test accounts</strong>
   <ul>
-    <li><code>demo@siftly.test</code> / <code>Demo123!</code> (the full demo)</li>
+    <li><code>demo@siftly.test</code> / <code>Demo123!</code></li>
     <li><code>sam@siftly.test</code> / <code>Sam12345!</code></li>
     <li><code>admin@siftly.test</code> / <code>Admin123!</code> (admin)</li>
   </ul>

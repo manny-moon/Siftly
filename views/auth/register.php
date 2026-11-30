@@ -1,6 +1,5 @@
 <?php /** Sign-up form. */ ?>
-<h2>Hatch a monster</h2>
-<p class="muted">Make an account. Your sand monster comes free and is mostly harmless.</p>
+<h2>Create an account</h2>
 
 <form class="form" method="post" action="<?= e(url('register')) ?>" novalidate>
   <?= csrf_field() ?>
@@ -17,7 +16,7 @@
   <div class="field">
     <label for="password">Password</label>
     <input class="input" id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" aria-describedby="password-hint"<?= invalid('password') ?>>
-    <p class="hint" id="password-hint">8 or more characters, with at least one letter and one number.</p>
+    <p class="hint" id="password-hint">8+ characters, with a letter and a number.</p>
     <?= field_error('password') ?>
   </div>
   <div class="field">

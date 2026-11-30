@@ -22,11 +22,7 @@ $returnTo = url('inbox', $query + ($page > 1 ? ['p' => $page] : []));
   <div>
     <h1><?= e($views[$view]) ?></h1>
     <p>
-      <?php if ($view === 'inbox'): ?>
-        <?= e(plural($total, 'email')) ?> <?= $filtered ? 'match your filters' : 'still in the sieve' ?>. Archive one for 5 points, or drag it onto <?= e($monster['name']) ?>.
-      <?php else: ?>
-        <?= e(plural($total, 'email')) ?><?= $filtered ? ' match your filters' : '' ?>.
-      <?php endif; ?>
+      <?= e(plural($total, 'email')) ?><?= $filtered ? ' match' : '' ?>
     </p>
   </div>
   <div class="page-head__actions">
@@ -112,7 +108,7 @@ $returnTo = url('inbox', $query + ($page > 1 ? ['p' => $page] : []));
     <section class="sieve" aria-labelledby="list-title" data-sieve>
       <div class="sieve__head">
         <h2 id="list-title" class="visually-hidden">Messages</h2>
-        <span><?= $total === 0 ? 'Nothing here' : e('Showing ' . (($page - 1) * 25 + 1) . '–' . min($total, $page * 25) . ' of ' . $total) ?></span>
+        <span><?= $total === 0 ? 'Nothing here' : e(''. (($page - 1) * 25 + 1) . '–' . min($total, $page * 25) . ' of ' . $total) ?></span>
         <a href="<?= e(url('categories')) ?>"><?= icon('folder') ?> Categories</a>
       </div>
 
@@ -121,16 +117,13 @@ $returnTo = url('inbox', $query + ($page > 1 ? ['p' => $page] : []));
           <?php require SIFTLY_ROOT . '/views/partials/empty-dune.php'; ?>
           <?php if ($filtered): ?>
             <h3>Nothing matches</h3>
-            <p>No grains fit those filters. Loosen one, or <a href="<?= e(url('inbox')) ?>">clear them all</a>.</p>
+            <p><a href="<?= e(url('inbox')) ?>">Clear filters</a></p>
           <?php elseif ($view === 'inbox'): ?>
-            <h3>Inbox zero. Clear skies.</h3>
-            <p><?= e($monster['name']) ?> has nothing to eat, and is pretending not to mind. Check for new mail or import some.</p>
+            <h3>Inbox zero</h3>
           <?php elseif ($view === 'snoozed'): ?>
             <h3>Nothing buried</h3>
-            <p>Snooze an email from its page and it hides here until it's due.</p>
           <?php else: ?>
             <h3>Nothing here yet</h3>
-            <p>Archived mail lands here so you can always find it again.</p>
           <?php endif; ?>
         </div>
       <?php else: ?>
@@ -186,6 +179,5 @@ $returnTo = url('inbox', $query + ($page > 1 ? ['p' => $page] : []));
   <aside class="dock" aria-label="Your monster" data-dock>
     <div class="dock__sieve" aria-hidden="true" data-sieve-mesh></div>
     <?php $size = 'dock'; require SIFTLY_ROOT . '/views/partials/monster.php'; ?>
-    <p class="dock__hint">Archived mail falls through the sieve. Drag a message here to feed <?= e($monster['name']) ?>.</p>
   </aside>
 </div>

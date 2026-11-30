@@ -75,8 +75,7 @@ $firstName = explode(' ', $me['name'] ?? '')[0];
   </main>
 
   <footer class="footer">
-    <p>Siftly sifts your inbox. Signed in as <?= e($me['email'] ?? '') ?>.</p>
-    <p>CIS 291 final project · all demo mail is fictional</p>
+    <p>Signed in as <?= e($me['email'] ?? '') ?></p>
   </footer>
 </div>
 

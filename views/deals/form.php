@@ -9,7 +9,6 @@ $action = $editing ? url('deals', ['action' => 'edit', 'id' => $deal['id']]) : u
 <div class="page-head">
   <div>
     <h1><?= $editing ? 'Edit deal' : 'Add a deal' ?></h1>
-    <p><?= $editing ? 'Fix a code, move the end date, or change its status.' : 'Got a code from a receipt or a friend? Keep it here so it doesn\'t get lost in the sand.' ?></p>
   </div>
   <div class="page-head__actions"><a class="btn btn--ghost" href="<?= e(url('deals')) ?>"><?= icon('arrow-left') ?> Deals</a></div>
 </div>
@@ -53,7 +52,6 @@ $action = $editing ? url('deals', ['action' => 'edit', 'id' => $deal['id']]) : u
           <option value="<?= e($value) ?>"<?= old('status', $deal['status']) === $value ? ' selected' : '' ?>><?= e($label) ?></option>
         <?php endforeach; ?>
       </select>
-      <p class="hint">Points for saving come from the Save button, not from here.</p>
       <?= field_error('status') ?>
     </div>
   <?php endif; ?>

@@ -16,23 +16,12 @@ $maxDay = max(1, ...array_map(fn ($d) => max($d['received'], $d['archived']), $w
 $weekIn = array_sum(array_column($week, 'received'));
 $weekOut = array_sum(array_column($week, 'archived'));
 $maxSender = max(1, ...array_map(fn ($s) => (int) $s['n'], $topSenders ?: [['n' => 1]]));
-$headline = match (true) {
-    $today['received'] === 0 => "$greeting, $firstName. Not a single grain blew in today.",
-    default => "$greeting, $firstName. " . plural($today['received'], 'new grain') . ' blew in today.',
-};
 ?>
 <section class="horizon" aria-labelledby="greeting">
   <div class="horizon__dunes"><?php require SIFTLY_ROOT . '/views/partials/dunes.php'; ?></div>
   <div class="horizon__greeting">
-    <h1 id="greeting" data-split><?= e($headline) ?></h1>
-    <p class="lede">
-      <?php if ($today['unread'] === 0): ?>
-        Clear skies. Nothing unread, so your monster is basking.
-      <?php else: ?>
-        <?= e(plural($today['unread'], 'unread email')) ?> waiting.
-        Every archive is 5 points, and you're <?= e($xp['to_next']) ?> points from level <?= e($xp['level'] + 1) ?>.
-      <?php endif; ?>
-    </p>
+    <h1 id="greeting" data-split><?= e("$greeting, $firstName.") ?></h1>
+    <p class="lede"><?= e($xp['to_next']) ?> points to level <?= e($xp['level'] + 1) ?>.</p>
     <ul class="today" aria-label="Today">
       <li><strong data-count="<?= e($today['received']) ?>"><?= e($today['received']) ?></strong> received</li>
       <li><strong data-count="<?= e($today['archived']) ?>"><?= e($today['archived']) ?></strong> archived</li>
@@ -83,11 +72,11 @@ $headline = match (true) {
         <strong><?= e(plural($xp['streak'], 'day')) ?></strong>
         <p class="muted" style="margin:0">
           <?php if ($xp['today'] > 0): ?>
-            Today counts. The hourglass refills at midnight.
+            Today counts.
           <?php elseif ($xp['streak'] > 0): ?>
-            Sift one thing before midnight to keep it going. The sand is running.
+            Archive something before midnight to keep it.
           <?php else: ?>
-            Archive anything today to start a streak.
+            Archive something to start one.
           <?php endif; ?>
         </p>
       </div>
@@ -95,7 +84,7 @@ $headline = match (true) {
   </section>
 
   <section class="panel span-7" aria-labelledby="recs-title" data-reveal>
-    <div class="panel-title"><h2 id="recs-title">Worth doing next</h2></div>
+    <div class="panel-title"><h2 id="recs-title">Next up</h2></div>
     <ul class="list-plain">
       <?php foreach ($recommendations as $rec): ?>
         <li class="rec">
@@ -108,11 +97,11 @@ $headline = match (true) {
 
   <section class="panel span-5" aria-labelledby="senders-title" data-reveal>
     <div class="panel-title">
-      <h2 id="senders-title">Loudest senders</h2>
+      <h2 id="senders-title">Top senders</h2>
       <a href="<?= e(url('inbox')) ?>">Inbox</a>
     </div>
     <?php if ($topSenders === []): ?>
-      <p class="muted">Your inbox is empty. Nobody is shouting.</p>
+      <p class="muted">Inbox empty.</p>
     <?php else: ?>
       <ul class="list-plain top-senders">
         <?php foreach ($topSenders as $s): ?>
@@ -128,11 +117,11 @@ $headline = match (true) {
 
   <section class="panel span-6" aria-labelledby="due-title" data-reveal>
     <div class="panel-title">
-      <h2 id="due-title">Back from the dunes</h2>
+      <h2 id="due-title">Due now</h2>
       <a href="<?= e(url('reminders')) ?>">All snoozed</a>
     </div>
     <?php if ($dueReminders === []): ?>
-      <p class="muted">No snoozed mail is due. Everything buried is staying buried for now.</p>
+      <p class="muted">Nothing due.</p>
     <?php else: ?>
       <ul class="list-plain">
         <?php foreach ($dueReminders as $r): ?>
@@ -151,7 +140,7 @@ $headline = match (true) {
       <a href="<?= e(url('deals')) ?>">All deals</a>
     </div>
     <?php if ($endingDeals === []): ?>
-      <p class="muted">No deals end in the next three days. Your wallet can relax.</p>
+      <p class="muted">Nothing ends in the next three days.</p>
     <?php else: ?>
       <ul class="list-plain">
         <?php foreach ($endingDeals as $d): ?>

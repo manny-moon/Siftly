@@ -37,11 +37,10 @@ final class ImapSource implements EmailSource
     public function unavailableReason(): ?string
     {
         if (!self::extensionLoaded()) {
-            return "This PHP install doesn't have the IMAP extension, so Siftly can't talk to a real mailbox. "
-                . 'Everything else works. You can import CSV or .eml files instead, or turn on extension=imap in php.ini and restart Apache.';
+            return "PHP's imap extension isn't installed. Enable extension=imap in php.ini, or import files instead.";
         }
         if (!self::validHost($this->host)) {
-            return "That server name doesn't look right. For Gmail it's imap.gmail.com.";
+            return "Invalid server name. For Gmail use imap.gmail.com.";
         }
         return null;
     }
@@ -62,7 +61,7 @@ final class ImapSource implements EmailSource
             $error = imap_last_error() ?: 'unknown error';
             imap_errors(); // clear the queue so PHP doesn't print it at shutdown
             throw new RuntimeException(
-                'Could not sign in to ' . $this->host . '. For Gmail, use an app password (Google Account > Security > App passwords), not your normal password. Server said: ' . $error
+                'Could not sign in to ' . $this->host . '. Gmail needs an app password. Server said: ' . $error
             );
         }
 

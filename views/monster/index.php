@@ -6,11 +6,10 @@
  */
 use Siftly\Services\MonsterShapes;
 
-$formNames = ['mound' => 'a mound', 'creature' => 'a creature', 'guardian' => 'a guardian'];
 $nextForm = match ($monster['form']) {
-    'mound' => 'At level 5 it becomes a creature.',
-    'creature' => 'At level 10 it becomes a guardian.',
-    default => 'Fully grown. A guardian of the dunes.',
+    'mound' => 'Changes form at level 5.',
+    'creature' => 'Changes form at level 10.',
+    default => 'Fully grown.',
 };
 $kindWords = ['archive' => 'Archived', 'save_deal' => 'Saved a deal', 'unsubscribe' => 'Unsubscribed'];
 $earned = count(array_filter($badges, fn ($b) => $b['earned_at'] !== null));
@@ -27,10 +26,7 @@ $earned = count(array_filter($badges, fn ($b) => $b['earned_at'] !== null));
       <div class="level-meter" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= e($xp['progress']) ?>">
         <span style="--progress: <?= e($xp['progress']) ?>%" data-level-bar></span>
       </div>
-      <p class="muted" style="margin-top: var(--s-3)">
-        <?= e($monster['name']) ?> is <?= e($formNames[$monster['form']]) ?>. <?= e($nextForm) ?>
-        You've earned <?= e($xp['total']) ?> points in total and have <strong><?= e($xp['spendable']) ?></strong> to spend.
-      </p>
+      <p class="muted" style="margin-top: var(--s-3)"><?= e($nextForm) ?></p>
     </div>
 
     <form class="form panel" method="post" action="<?= e(url('monster', ['action' => 'rename'])) ?>" style="margin-top: var(--s-5)">
@@ -122,7 +118,7 @@ $earned = count(array_filter($badges, fn ($b) => $b['earned_at'] !== null));
     <section class="panel" aria-labelledby="history-title">
       <div class="panel-title"><h2 id="history-title">Recent points</h2></div>
       <?php if ($history === []): ?>
-        <p class="muted">No points yet. Archive an email to feed <?= e($monster['name']) ?> its first grain.</p>
+        <p class="muted">No points yet.</p>
       <?php else: ?>
         <ul class="list-plain">
           <?php foreach ($history as $h): ?>

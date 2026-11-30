@@ -58,7 +58,7 @@ final class ReminderController extends Controller
     {
         $reminder = $this->load();
         $this->reminders->markDone($this->userId(), (int) $reminder['id']);
-        flash('success', 'Done. One less thing buried in the sand.');
+        flash('success', 'Marked done.');
         $this->back(url('reminders'));
     }
 
@@ -66,7 +66,7 @@ final class ReminderController extends Controller
     {
         $reminder = $this->load();
         $this->reminders->delete($this->userId(), (int) $reminder['id']);
-        flash('success', 'Unsnoozed. "' . mb_strimwidth($reminder['subject'], 0, 50, '…') . '" is back in the inbox.');
+        flash('success', 'Unsnoozed.');
         redirect(url('reminders'));
     }
 

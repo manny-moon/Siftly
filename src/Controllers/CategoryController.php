@@ -36,7 +36,7 @@ final class CategoryController extends Controller
             return;
         }
         $this->categories->create($this->userId(), $v->value('name'), $v->value('color'));
-        flash('success', "Made a new pile called \"{$v->value('name')}\".");
+        flash('success', "Created \"{$v->value('name')}\".");
         redirect(url('categories'));
     }
 
@@ -62,7 +62,7 @@ final class CategoryController extends Controller
     {
         $category = $this->load();
         $this->categories->delete($this->userId(), (int) $category['id']);
-        flash('success', "\"{$category['name']}\" is gone. Its emails are still here, just uncategorised.");
+        flash('success', "Deleted \"{$category['name']}\". Its emails are kept.");
         redirect(url('categories'));
     }
 
