@@ -44,7 +44,7 @@ The inbox is a sieve. Junk falls through as grains of sand and what's worth keep
 - Name: Siftly.
 - Metaphor: sifting sand. A golden-hour desert world; the pet is a sand creature (forms: dune, scarab, fennec).
 - Voice: cheeky and playful. The monster has opinions and the copy jokes, but it stays plain and specific about what happened and what to do next. No lorem ipsum.
-- Explicitly not: a beige app, Inter, purple-to-blue gradients, the indigo-on-cream look of the original mockup.
+- Explicitly not: a flat beige app (the light theme is sand with a sky, dunes and grains, never a plain cream page), Inter, purple-to-blue gradients, the indigo-on-cream look of the original mockup.
 
 ## Evidence on Hand
 

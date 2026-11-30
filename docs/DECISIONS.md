@@ -28,8 +28,9 @@ Short notes on choices the brief left open, and why.
 
 ## Design
 
-- **Direction pinned by the brief:** golden hour to dusk, deep warm umber ground, sand tints for data, one turquoise "oasis" accent. Recorded in `DESIGN.md`.
-- **Fonts:** Gloock (display) for its carved, high-contrast serif that reads well on dark grounds; Atkinson Hyperlegible (text) for legibility. Both self-hosted from `@fontsource`.
+- **Direction:** the brief pinned golden hour to dusk on deep umber. After seeing it, the students asked for a light theme, so the ground is now sun-bleached sand under a golden sky glow, with deep umber ink, sand tints for data and one turquoise "oasis" accent (deepened to teal so it passes 4.5:1 as text). Recorded in `DESIGN.md`.
+- **Grains a step darker than real sand.** Pale sand disappears on a light ground, so the ambient grains, footprints and every monster tint use darker, more saturated sand, and the ambient layer draws at higher opacity.
+- **Fonts:** Gloock (display) for its carved, high-contrast serif; Atkinson Hyperlegible (text) for legibility. Both self-hosted from `@fontsource`.
 - **The sieve sits over the monster** (in the inbox dock), not under the list, so the whole archive animation happens on screen.
 - **Short copy.** After review, help text, subtitles that restate headings, and jokey asides were cut. Empty states are one line; flash messages say what happened.
 - **Badges are a list, not a card grid.** Identical bordered cards were a generic pattern; a list reads faster.
@@ -38,7 +39,7 @@ Short notes on choices the brief left open, and why.
 ## Motion
 
 - **One ticker, few tweens.** `SandField` keeps grain data in typed arrays and GSAP tweens only shared values (`assemble`, `wind`, `turbulence`, `swirl`, `leak`, `breathe`). Physics2D is used per grain only for the short archive and dig-up bursts (max 150 grains).
-- **Monster = SVG path → Path2D sampling → grain homes**, with a faint solid body under the grains so the face reads, and a vector face/gear layer on top. The same PHP path strings (`MonsterShapes`) drive the static SVG fallback and MorphSVG level-ups.
+- **Monster = SVG path → Path2D sampling → grain homes**, with a faint solid body under the grains so the face reads. The body and face stay hidden until the grains have formed: a one-line `assets/js/boot.js` in `<head>` adds a `js` class so CSS can hide them before the first paint, and if the sand never starts, CSS shows them after 2.5s anyway, and a vector face/gear layer on top. The same PHP path strings (`MonsterShapes`) drive the static SVG fallback and MorphSVG level-ups.
 - **"Slump" ease** (CustomEase) for anything that settles like sand.
 - **Archive via fetch, with a form fallback.** If anything fails, the form submits normally.
 - **Drag on mouse, swipe on touch.** Mouse users can drag a row onto the monster; touch users swipe right (horizontal only, so the page still scrolls).

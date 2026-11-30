@@ -29,7 +29,7 @@
         throw new Error('Canvas 2D is not available');
       }
       this.mode = options.mode || 'ambient';
-      this.colors = options.colors || ['#f2dfb2', '#e2c084', '#cb9a5c', '#a97844'];
+      this.colors = options.colors || ['#e9c47f', '#d6a058', '#b77d3d', '#8a5a2b'];
       this.alpha = options.alpha ?? 1;
       this.minCount = options.minCount ?? 300;
       this.sizeMin = options.sizeMin ?? 1;

@@ -103,8 +103,8 @@ $earned = count(array_filter($badges, fn ($b) => $b['earned_at'] !== null));
         <?php foreach ($badges as $b): ?>
           <li class="badge-card<?= $b['earned_at'] ? '' : ' is-locked' ?>">
             <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-              <path d="M20 3 L35 12 V28 L20 37 L5 28 V12 Z" fill="<?= $b['earned_at'] ? 'var(--sand-2)' : 'var(--dusk-3)' ?>" stroke="var(--sand-1)" stroke-width="1.5"/>
-              <text x="20" y="25" text-anchor="middle" font-family="Gloock, serif" font-size="13" fill="var(--accent-ink)"><?= e($b['sort_order']) ?></text>
+              <path d="M20 3 L35 12 V28 L20 37 L5 28 V12 Z" fill="<?= $b['earned_at'] ? 'var(--sand-2)' : 'var(--sunken)' ?>" stroke="var(--sand-1)" stroke-width="1.5"/>
+              <text x="20" y="25" text-anchor="middle" font-family="Gloock, serif" font-size="13" fill="var(--ink)"><?= e($b['sort_order']) ?></text>
             </svg>
             <div>
               <strong><?= e($b['name']) ?></strong>

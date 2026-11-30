@@ -91,7 +91,7 @@
       const sieve = meshRect
         ? { x: meshRect.left + meshRect.width / 2, y: meshRect.top + 6, spread: meshRect.width * 0.8 }
         : { x: target.x, y: target.y - 40, spread: 40 };
-      const tint = monster ? monster.config.tint : ['#f2dfb2', '#e2c084', '#cb9a5c', '#a97844'];
+      const tint = monster ? monster.config.tint : ['#e9c47f', '#d6a058', '#b77d3d', '#8a5a2b'];
 
       const overlay = overlayCanvas();
       const ctx = overlay.getContext('2d');

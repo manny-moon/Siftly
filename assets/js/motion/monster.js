@@ -38,6 +38,8 @@
       this.eyes = stage.querySelector('[data-eyes]');
       this.mouth = stage.querySelector('[data-mouth]');
       this.gear = stage.querySelector('[data-gear]');
+      this.faceLayer = stage.querySelector('.monster-face');
+      this.shadow = stage.querySelector('.monster-shadow');
       this.status = stage.parentElement.querySelector('[data-monster-status]');
       this.small = stage.closest('[data-dock]') !== null;
 
@@ -63,12 +65,17 @@
       }
 
       // Entrance: grains pour up from the ground and settle into shape with the slump ease.
+      // Nothing else is drawn until they arrive: then the faint body fills in under them and the face opens.
       for (let i = 0; i < this.field.count; i++) {
         this.field.x[i] = this.field.hx[i] + (Math.random() - 0.5) * 60;
         this.field.y[i] = this.field.groundY - Math.random() * 6;
       }
       this.field.params.assemble = 0.05;
-      gsap.to(this.field.params, { assemble: 1, duration: 1.4, ease: 'slump', delay: 0.15 });
+      gsap.timeline({ delay: 0.15 })
+        .to(this.field.params, { assemble: 1, duration: 1.4, ease: 'slump' }, 0)
+        .fromTo(this.shadow, { opacity: 0 }, { opacity: 1, duration: 0.8 }, 0)
+        .fromTo(this.body, { opacity: 0 }, { opacity: 0.42, duration: 0.7, ease: 'power1.out' }, 1.05)
+        .fromTo(this.faceLayer, { opacity: 0 }, { opacity: 1, duration: 0.35 }, 1.25);
       this.field.start();
       this.setMood(this.mood, null, true);
       this.idle();
@@ -200,13 +207,15 @@
     }
 
     /**
-     * Level up. Same form: a celebratory sand burst. New form: MorphSVG the outline into the
-     * next silhouette, loosen the grains, re-home them in the new shape and let them slump into place.
+     * Level up. Same form: a celebratory sand burst. New form: loosen the grains, fade the faint body
+     * away and MorphSVG it into the next silhouette while it's hidden, re-home the grains in the new
+     * shape, and bring the body back once they've slumped into place. No outline is ever drawn.
      */
     levelUp(newForm) {
       if (Siftly.reduced) {
         if (newForm && this.config.shapes[newForm]) {
           this.form = newForm;
+          gsap.set(this.body, { morphSVG: this.config.shapes[newForm].path });
           this.resample(true);
           this.field.still();
           this.moveFace(newForm, true);
@@ -221,19 +230,17 @@
       }
 
       const tl = Siftly.timeline('level-up');
-      const outline = this.body;
-      tl.set(outline, { opacity: 1, fill: 'none', stroke: this.config.tint[0], strokeWidth: 1.4 })
-        .add(() => { burstAt(); this.field.params.assemble = 0.08; })
-        .to(outline, { morphSVG: this.config.shapes[newForm].path, duration: 1.1, ease: 'slump' })
+      const body = this.body;
+      tl.add(() => { burstAt(); this.field.params.assemble = 0.08; })
+        .to(body, { opacity: 0, duration: 0.25, ease: 'power1.in' }, 0)
+        .to(body, { morphSVG: this.config.shapes[newForm].path, duration: 0.01 }, 0.3)
         .add(() => {
           this.form = newForm;
           this.resample(false);
           this.moveFace(newForm, false);
         }, 0.5)
         .to(this.field.params, { assemble: 1, duration: 1.4, ease: 'slump' }, 0.6)
-        .to(outline, { opacity: 0, duration: 0.4 }, 1.3)
-        // Hand styling back to the stylesheet: the faint solid body returns, now in the new shape.
-        .set(outline, { clearProps: 'all' });
+        .to(body, { opacity: 0.42, duration: 0.6, ease: 'power1.out' }, 1.6);
     }
 
     /** Slide eyes, mouth and gear to where the new body puts them. */

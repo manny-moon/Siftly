@@ -15,7 +15,7 @@ Constraints: plain PHP templates, vendored GSAP, every animation optional, a pla
 
 THESIS: The inbox is a sieve. Cleanup is visible: archived mail breaks into grains that fall through a mesh into a creature made of that sand. Refuses the gray SaaS inbox with an indigo accent and a cartoon mascot sticker.
 
-OWN-WORLD: Golden hour to dusk. Deep warm umber ground, sand tints (pale dune, ochre, burnt sienna) for data and grains, one sharp oasis-turquoise accent for primary actions, focus and selection. Gloock display for headings and numbers, Atkinson Hyperlegible for everything else. Hairline sieve mesh as the one ornament. No cards in cards, no icon tiles.
+OWN-WORLD: Late-afternoon desert light (switched from dusk to a light theme at the students' request). Sun-bleached sand ground under a golden sky glow, deep umber ink, sand tints (pale dune, ochre, burnt sienna) for data and grains, one sharp oasis-turquoise accent for primary actions, focus and selection. Gloock display for headings and numbers, Atkinson Hyperlegible for everything else. Hairline sieve mesh as the one ornament. No cards in cards, no icon tiles.
 
 STORY: The user sees what came in and what is due, archives or snoozes, and watches the monster react. They believe cleanup pays and do more of it.
 

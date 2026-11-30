@@ -38,7 +38,7 @@
         mode: 'ambient',
         count: Siftly.isSmall() ? 1500 : 4000,
         minCount: 600,
-        colors: ['#8f7552', '#a5845a', '#c69c62', '#e0bd80'],
+        colors: ['#7d5a34', '#9c6c3a', '#bb8445', '#cf9a55'],
         sizeMin: 0.7,
         sizeMax: 1.7,
       });
@@ -58,7 +58,7 @@
         turbulence: 0.06 + weather.storm * 0.55,
         settle: 0.7,
       };
-      field.alpha = 0.28 + weather.storm * 0.5;
+      field.alpha = 0.42 + weather.storm * 0.45;
       if (instant || Siftly.reduced) {
         Object.assign(field.params, vars);
       } else {
@@ -129,7 +129,7 @@
         ctx.translate(p.x, p.y);
         ctx.rotate(p.angle + Math.PI / 2);
         ctx.globalAlpha = p.life * 0.45;
-        ctx.fillStyle = '#c69c62';
+        ctx.fillStyle = '#9c6c3a';
         // one pad and three toes
         [[0, 0, 2.6, 3.4], [-2.6, -4.6, 1, 1.3], [0, -5.6, 1, 1.3], [2.6, -4.6, 1, 1.3]].forEach(([x, y, rx, ry]) => {
           ctx.beginPath();

@@ -1,22 +1,25 @@
 ---
 name: Siftly
-description: An inbox sieve at dusk; cleanup feeds a monster made of sand.
+description: An inbox sieve in the afternoon sun; cleanup feeds a monster made of sand.
 colors:
-  night: "oklch(0.165 0.022 42)"
-  dusk-1: "oklch(0.2 0.027 44)"
-  dusk-2: "oklch(0.245 0.031 46)"
-  dusk-3: "oklch(0.3 0.034 50)"
-  line: "oklch(0.38 0.035 55 / 0.55)"
-  ink: "oklch(0.95 0.018 82)"
-  ink-2: "oklch(0.83 0.032 74)"
-  ink-3: "oklch(0.73 0.04 66)"
-  sand-1: "oklch(0.89 0.06 86)"
-  sand-2: "oklch(0.8 0.1 76)"
-  sand-3: "oklch(0.7 0.125 60)"
-  sand-4: "oklch(0.6 0.135 44)"
-  oasis: "oklch(0.83 0.13 188)"
-  oasis-ink: "oklch(0.2 0.045 205)"
-  danger: "oklch(0.74 0.15 30)"
+  ground: "oklch(0.948 0.03 80)"
+  surface: "oklch(0.982 0.014 84)"
+  raised: "oklch(0.935 0.028 78)"
+  sunken: "oklch(0.885 0.036 74)"
+  field: "oklch(0.995 0.006 85)"
+  line: "oklch(0.55 0.05 60 / 0.24)"
+  line-strong: "oklch(0.66 0.05 60)"
+  ink: "oklch(0.25 0.04 45)"
+  ink-2: "oklch(0.41 0.045 50)"
+  ink-3: "oklch(0.5 0.045 55)"
+  sand-1: "oklch(0.87 0.075 84)"
+  sand-2: "oklch(0.77 0.125 74)"
+  sand-3: "oklch(0.66 0.14 58)"
+  sand-4: "oklch(0.54 0.135 44)"
+  sand-ink: "oklch(0.47 0.11 52)"
+  oasis: "oklch(0.5 0.1 195)"
+  oasis-ink: "oklch(0.99 0.01 190)"
+  danger: "oklch(0.52 0.17 30)"
 typography:
   display:
     fontFamily: "Gloock, Georgia, serif"
@@ -64,22 +67,22 @@ components:
     padding: "0 16px"
     height: "44px"
   button:
-    backgroundColor: "{colors.dusk-2}"
+    backgroundColor: "{colors.raised}"
     textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
     padding: "0 16px"
     height: "44px"
   input:
-    backgroundColor: "{colors.night}"
+    backgroundColor: "{colors.field}"
     textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
     height: "44px"
   chip-selected:
     backgroundColor: "{colors.sand-2}"
-    textColor: "{colors.oasis-ink}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
   panel:
-    backgroundColor: "{colors.dusk-1}"
+    backgroundColor: "{colors.surface}"
     rounded: "{rounded.md}"
     padding: "24px"
 ---
@@ -88,14 +91,15 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Sieve at Dusk"**
+**Creative North Star: "The Sieve in the Afternoon Sun"**
 
-A working inbox tool set in a desert after sunset. Deep umber grounds, data and highlights in sand tones, and one turquoise accent for anything you can act on. The world shows up in four places only: type, palette, the sieve over the monster, and the sand itself (ambient grains and the monster's body). Layout, navigation and controls are ordinary web controls.
+A working inbox tool set in a desert in late afternoon light. Sun-bleached sand grounds under a golden sky, deep umber ink, data and highlights in sand tones, and one turquoise accent for anything you can act on. The world shows up in four places only: type, palette, the sieve over the monster, and the sand itself (ambient grains and the monster's body). Layout, navigation and controls are ordinary web controls.
 
 Copy is short. Labels name the action, empty states give one line, and there is no help text a person doesn't need.
 
 **Key Characteristics:**
-- Dark warm ground, never neutral gray; every neutral is tinted toward sand.
+- Light sand ground, never neutral gray or flat beige: a sky glow at the top, dunes on the horizon, drifting grains everywhere.
+- Every neutral is tinted toward sand. Grains and the monster are a step darker than real sand so they read on the light ground.
 - One accent (oasis) for primary actions, focus and selection.
 - Gloock for headings and large numbers, Atkinson Hyperlegible for everything else.
 - Motion is sand: grains, slumps, drifts. Every animation has a static equivalent.
@@ -105,15 +109,18 @@ Copy is short. Labels name the action, empty states give one line, and there is 
 Restrained: tinted neutrals, a sand ramp for data, one sharp accent.
 
 ### Primary
-- **Oasis** (`oasis`): primary buttons, focus rings, selection, archived-bars in charts. Text on it uses **Oasis Ink**.
+- **Oasis** (`oasis`): primary buttons, links, focus rings, selection, archived-bars in charts. Deepened to teal so it holds 4.5:1 as text on sand. Text on it uses **Oasis Ink** (near white).
 
 ### Secondary
-- **Sand ramp** (`sand-1`…`sand-4`): received-mail bars, selected chips, unread dots, prices, the sieve rim, and the monster's grains (lightest on top, darkest at the base).
+- **Sand ramp** (`sand-1`…`sand-4`): received-mail bars, selected chips, unread dots, prices, the sieve rim, and the monster's grains (lightest on top, darkest at the base). These are fills, not text.
+- **Sand ink** (`sand-ink`): the one sand tone for text: prices, promo codes, deal tags, subject hover.
 
 ### Neutral
-- **Night** (`night`): page ground and input wells.
-- **Dusk 1–3** (`dusk-1`…`dusk-3`): panels, hover, raised controls, in that order.
-- **Ink 1–3** (`ink`, `ink-2`, `ink-3`): body text, secondary text, timestamps. All pass 4.5:1 on `dusk-2`.
+- **Ground** (`ground`): the page behind everything, under the sky gradient.
+- **Surface** (`surface`): panels, lists, the top bar.
+- **Raised** (`raised`): default buttons, tags, hover rows. **Sunken** (`sunken`): button hover, meter tracks.
+- **Field** (`field`): input wells and the email body, the lightest surface.
+- **Ink 1–3** (`ink`, `ink-2`, `ink-3`): body text, secondary text, timestamps. All pass 4.5:1 on `raised` (measured 7.4 and 5.0 for ink-2 and ink-3).
 - **Danger** (`danger`): errors, overdue, destructive buttons (outlined, never filled).
 
 ### Named Rules
@@ -145,7 +152,7 @@ Single centered column, max 1240px, 24px side padding (16px under 640px). The da
 
 ## Elevation & Depth
 
-Mostly flat with tonal layering (`night` → `dusk-1` → `dusk-2`). One shadow, used only for things that float: toasts, the row being dragged, and the mobile dock (`0 10px 30px -12px` warm black).
+Mostly flat with tonal layering (`ground` → `surface`, `raised` for controls). One shadow, used only for things that float: toasts, the row being dragged, and the mobile dock (`0 12px 28px -14px` warm umber at 45%).
 
 ## Shapes
 
@@ -156,24 +163,24 @@ Small, consistent radii: 6px for controls, 10px for panels and lists. Pill shape
 ### Buttons
 - **Shape:** 6px radius, 44px tall (all sizes).
 - **Primary:** oasis fill, oasis-ink text.
-- **Default:** dusk-2 fill, strong hairline border.
+- **Default:** raised fill, strong hairline border.
 - **Ghost:** no fill until hover. **Danger:** danger outline and text.
 - **Focus:** 2px oasis outline, 3px offset.
 
 ### Chips
-- **Style:** dusk-1 fill, hairline border, label type. Selected: sand-2 fill with oasis-ink text. They are real checkboxes/radios underneath.
+- **Style:** surface fill, hairline border, label type. Selected: sand-2 fill with ink text. They are real checkboxes/radios underneath.
 
 ### Panels and lists
-- Panels: dusk-1, 1px line border, 10px radius, 24px padding. Lists inside panels use hairline dividers, never nested cards.
+- Panels: surface, 1px line border, 10px radius, 24px padding. Lists inside panels use hairline dividers, never nested cards.
 
 ### Inputs
-- Night well, strong hairline, 6px radius, 44px tall. Focus: oasis outline. Error: danger border plus a bold message linked by `aria-describedby`.
+- Field well, strong hairline (3:1 against the field), 6px radius, 44px tall. Focus: oasis outline. Error: danger border plus a bold message linked by `aria-describedby`.
 
 ### Navigation
-- Top bar on `night` with the wordmark, text links (current page underlined in sand-2), the level chip and log out. Under 860px the links become a horizontally scrolling row.
+- Top bar on `surface` with the wordmark, text links (current page underlined in sand-2), the level chip and log out. Under 860px the links become a horizontally scrolling row.
 
 ### The Sieve and the Monster (signature)
-- The monster is drawn three ways: a static SVG (fallback), sand grains on canvas over a faint solid body, and a vector face and gear layer. Archiving breaks a row into grains that land on the sieve over the monster and fall through into it. Mood (calm, thrilled, worried) changes how the grains move, and is always stated in text.
+- The monster is drawn three ways: a static SVG (fallback), sand grains on canvas over a faint solid body, and a vector face and gear layer. With JavaScript on, the body and face stay hidden until the grains have formed; then the faint body fades in under them and the face opens. Level-ups hide the body, morph it while hidden, and bring it back once the grains settle, so no outline is ever drawn. Archiving breaks a row into grains that land on the sieve over the monster and fall through into it. Mood (calm, thrilled, worried) changes how the grains move, and is always stated in text.
 
 ## Do's and Don'ts
 
@@ -186,7 +193,8 @@ Small, consistent radii: 6px for controls, 10px for panels and lists. Pill shape
 - **Don't** add help text under fields unless the field has a rule people can't guess (password strength, required CSV columns).
 - **Don't** add subtitles that restate the heading, or eyebrow labels above headings.
 - **Don't** put cards inside cards or icon tiles above headings.
-- **Don't** use the accent for decoration, gradients on text, or a beige/cream ground.
+- **Don't** use the accent for decoration or gradients on text.
+- **Don't** let the light ground go flat: keep the sky glow, the dunes and the grains.
 
 ## Detector notes
 

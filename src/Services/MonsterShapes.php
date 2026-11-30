@@ -47,13 +47,16 @@ final class MonsterShapes
         'fennec' => ['mound' => 112, 'creature' => 88, 'guardian' => 80],
     ];
 
-    /** Grain colours for each tint, lightest to darkest. Hex because every canvas understands it. */
+    /**
+     * Grain colours for each tint, lightest to darkest. Hex because every canvas understands it.
+     * Kept a step darker than real sand so the grains still read on the light page.
+     */
     public const TINTS = [
-        'sand' => ['#f2dfb2', '#e2c084', '#cb9a5c', '#a97844'],
-        'rose' => ['#f5d6cb', '#e6ad9d', '#cc8475', '#a5625b'],
+        'sand' => ['#e9c47f', '#d6a058', '#b77d3d', '#8a5a2b'],
+        'rose' => ['#ebb6a5', '#d8917e', '#bb6f5f', '#8e4c45'],
         'black' => ['#8c8177', '#5e5650', '#403a36', '#2c2826'],
-        'gypsum' => ['#fdf9ef', '#f1e9d7', '#ded2b8', '#c6b79b'],
-        'glass' => ['#c6ece4', '#93d6cc', '#ead9a6', '#5db3a9'],
+        'gypsum' => ['#f3ecdc', '#ddd0b4', '#c1b08e', '#978564'],
+        'glass' => ['#a3dbd0', '#6fc2b6', '#d9bf7c', '#3c958b'],
     ];
 
     public static function path(string $species, string $form): string
