@@ -25,3 +25,29 @@ Short notes on choices the brief left open, and why.
 
 - **Impeccable** was used through the skill already available in this environment; `npx impeccable install` was skipped because it would install a second copy of the same skills. Its design hook was not enabled (it can write to source). Telemetry was turned off.
 - **Test script** `tests/http_test.php` resets the database and drives the app over HTTP with cookies and CSRF tokens: 100+ checks across auth, access control, CRUD with hostile input, uploads, XP and the shop.
+
+## Design
+
+- **Direction pinned by the brief:** golden hour to dusk, deep warm umber ground, sand tints for data, one turquoise "oasis" accent. Recorded in `DESIGN.md`.
+- **Fonts:** Gloock (display) for its carved, high-contrast serif that reads well on dark grounds; Atkinson Hyperlegible (text) for legibility. Both self-hosted from `@fontsource`.
+- **The sieve sits over the monster** (in the inbox dock), not under the list, so the whole archive animation happens on screen.
+- **Short copy.** After review, help text, subtitles that restate headings, and jokey asides were cut. Empty states are one line; flash messages say what happened.
+- **Badges are a list, not a card grid.** Identical bordered cards were a generic pattern; a list reads faster.
+- **Icons** are hand-written SVG paths in the Lucide style in one sprite (`views/partials/icons.php`), with no icon font or package.
+
+## Motion
+
+- **One ticker, few tweens.** `SandField` keeps grain data in typed arrays and GSAP tweens only shared values (`assemble`, `wind`, `turbulence`, `swirl`, `leak`, `breathe`). Physics2D is used per grain only for the short archive and dig-up bursts (max 150 grains).
+- **Monster = SVG path → Path2D sampling → grain homes**, with a faint solid body under the grains so the face reads, and a vector face/gear layer on top. The same PHP path strings (`MonsterShapes`) drive the static SVG fallback and MorphSVG level-ups.
+- **"Slump" ease** (CustomEase) for anything that settles like sand.
+- **Archive via fetch, with a form fallback.** If anything fails, the form submits normally.
+- **Drag on mouse, swipe on touch.** Mouse users can drag a row onto the monster; touch users swipe right (horizontal only, so the page still scrolls).
+
+## Delights (creative extras)
+
+1. **Weather.** Unread mail drives a sandstorm in the ambient layer; it calms live as you archive, to clear skies at inbox zero.
+2. **Footprints.** Little paw prints follow the mouse across the sand and fade.
+3. **Time-of-day sky.** The sky gradient follows the visitor's own clock: dawn, day, golden hour, dusk, night.
+4. **Dug-up deals.** Deals ending within 48 hours rise out of the sand with a spray of grains; the rest stay put.
+5. **Sand sneeze.** Every so often the monster sneezes and blows grains off its body.
+6. **Midnight flip.** The streak hourglass drains in real time and flips over at midnight.

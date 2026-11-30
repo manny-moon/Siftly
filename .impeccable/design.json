@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T10:39:10",
+  "title": "Design System: Siftly",
+  "extensions": {
+    "colorMeta": {
+      "oasis": {
+        "role": "primary",
+        "displayName": "Oasis",
+        "canonical": "oklch(0.83 0.13 188)"
+      },
+      "sand-2": {
+        "role": "secondary",
+        "displayName": "Ochre Sand",
+        "canonical": "oklch(0.8 0.1 76)"
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night Umber",
+        "canonical": "oklch(0.165 0.022 42)"
+      },
+      "dusk-1": {
+        "role": "neutral",
+        "displayName": "Dusk",
+        "canonical": "oklch(0.2 0.027 44)"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Warm White",
+        "canonical": "oklch(0.95 0.018 82)"
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 10px 30px -12px oklch(0.08 0.02 40 / 0.8), 0 2px 6px -2px oklch(0.08 0.02 40 / 0.6)",
+        "purpose": "Toasts, the dragged row, the mobile dock."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "UI state changes, under 400ms."
+      },
+      {
+        "name": "slump",
+        "value": "CustomEase M0,0 C0.18,0.62 0.32,1.12 0.52,1.06 0.68,1.01 0.8,0.98 1,1",
+        "purpose": "Sand settling: monster entrance, level-up, gulp."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "860px"
+      },
+      {
+        "name": "lg",
+        "value": "1080px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one oasis action on a screen.",
+      "html": "<button class=\"ds-btn-primary\">Archive</button>",
+      "css": ".ds-btn-primary{background:oklch(0.83 0.13 188);color:oklch(0.2 0.045 205);border:1px solid oklch(0.83 0.13 188);border-radius:6px;min-height:44px;padding:0 16px;font:700 0.9rem/1 'Atkinson Hyperlegible',system-ui,sans-serif;cursor:pointer}.ds-btn-primary:hover{background:oklch(0.88 0.12 188)}.ds-btn-primary:focus-visible{outline:2px solid oklch(0.83 0.13 188);outline-offset:3px}"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default secondary action.",
+      "html": "<button class=\"ds-btn\">Check for mail</button>",
+      "css": ".ds-btn{background:oklch(0.245 0.031 46);color:oklch(0.95 0.018 82);border:1px solid oklch(0.5 0.045 60 / 0.7);border-radius:6px;min-height:44px;padding:0 16px;font:700 0.9rem/1 'Atkinson Hyperlegible',system-ui,sans-serif;cursor:pointer}.ds-btn:hover{background:oklch(0.3 0.034 50)}.ds-btn:focus-visible{outline:2px solid oklch(0.83 0.13 188);outline-offset:3px}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field in a night well.",
+      "html": "<input class=\"ds-input\" placeholder=\"Subject, sender or words inside\">",
+      "css": ".ds-input{background:oklch(0.165 0.022 42);color:oklch(0.95 0.018 82);border:1px solid oklch(0.5 0.045 60 / 0.7);border-radius:6px;min-height:44px;padding:8px 12px;font:1rem 'Atkinson Hyperlegible',system-ui,sans-serif}.ds-input:focus{outline:2px solid oklch(0.83 0.13 188);outline-offset:1px}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip-selected",
+      "description": "Filter toggle; sand when on.",
+      "html": "<span class=\"ds-chip\">Unread</span> <span class=\"ds-chip ds-chip-on\">Deals</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid oklch(0.5 0.045 60 / 0.7);border-radius:6px;background:oklch(0.2 0.027 44);color:oklch(0.83 0.032 74);font:700 0.9rem 'Atkinson Hyperlegible',sans-serif}.ds-chip-on{background:oklch(0.8 0.1 76);border-color:oklch(0.8 0.1 76);color:oklch(0.2 0.045 205)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Sieve at Dusk",
+    "keyCharacteristics": [
+      "Dark warm ground, never neutral gray; every neutral is tinted toward sand.",
+      "One accent (oasis) for primary actions, focus and selection.",
+      "Gloock for headings and large numbers, Atkinson Hyperlegible for everything else.",
+      "Motion is sand: grains, slumps, drifts. Every animation has a static equivalent."
+    ],
+    "rules": [
+      {
+        "name": "The One Oasis Rule",
+        "body": "Turquoise means \"you can do this\" or \"this has focus\". It never decorates.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinted Neutral Rule",
+        "body": "No pure grays or blacks. Neutrals carry hue 40-60.",
+        "section": "colors"
+      },
+      {
+        "name": "The Gloock-for-Numbers Rule",
+        "body": "Counts that matter (today's numbers, streak, level, prices) are set in Gloock.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do keep every action available as a plain form button; drag and animation are extras.",
+      "Do write one-line empty states and short flash messages that say what happened.",
+      "Do honor prefers-reduced-motion with instant state changes and a still monster."
+    ],
+    "donts": [
+      "Don't add help text under fields unless the field has a rule people can't guess (password strength, required CSV columns).",
+      "Don't add subtitles that restate the heading, or eyebrow labels above headings.",
+      "Don't put cards inside cards or icon tiles above headings.",
+      "Don't use the accent for decoration, gradients on text, or a beige/cream ground."
+    ]
+  }
+}

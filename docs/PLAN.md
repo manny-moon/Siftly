@@ -28,3 +28,9 @@
 ## Log
 
 - Phase 1: environment checked, plan written, git initialised with `.gitignore`.
+- Phase 2: foundation committed. Pages render from `/siftly/`; `php -l` passes on every file.
+- Phase 3: schema (15 tables) and seed generated; all three logins work; sam gets 403 on demo's email.
+- Phases 4-5: features and gamification. `tests/http_test.php` passes 114/114 (CRUD with empty/hostile/huge input, uploads, XP once per email, shop never below zero under 9 parallel buys).
+- Phase 6: sand world. ~2ms per frame for both canvases at DPR 2; reduced motion verified (no loops, still monster); no overflow at 360px.
+- Phase 7: IMAP with encrypted app passwords; the app runs fully without the imap extension (this machine lacks it).
+- Phase 8: copy trimmed after review; detector findings fixed or justified in DESIGN.md; security scan clean; CSP + headers + .htaccess; docs written.

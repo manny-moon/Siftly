@@ -1,0 +1,196 @@
+---
+name: Siftly
+description: An inbox sieve at dusk; cleanup feeds a monster made of sand.
+colors:
+  night: "oklch(0.165 0.022 42)"
+  dusk-1: "oklch(0.2 0.027 44)"
+  dusk-2: "oklch(0.245 0.031 46)"
+  dusk-3: "oklch(0.3 0.034 50)"
+  line: "oklch(0.38 0.035 55 / 0.55)"
+  ink: "oklch(0.95 0.018 82)"
+  ink-2: "oklch(0.83 0.032 74)"
+  ink-3: "oklch(0.73 0.04 66)"
+  sand-1: "oklch(0.89 0.06 86)"
+  sand-2: "oklch(0.8 0.1 76)"
+  sand-3: "oklch(0.7 0.125 60)"
+  sand-4: "oklch(0.6 0.135 44)"
+  oasis: "oklch(0.83 0.13 188)"
+  oasis-ink: "oklch(0.2 0.045 205)"
+  danger: "oklch(0.74 0.15 30)"
+typography:
+  display:
+    fontFamily: "Gloock, Georgia, serif"
+    fontSize: "clamp(2.15rem, 1.6rem + 2.7vw, 3.75rem)"
+    fontWeight: 400
+    lineHeight: 1.12
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Gloock, Georgia, serif"
+    fontSize: "clamp(1.75rem, 1.42rem + 1.6vw, 2.6rem)"
+    fontWeight: 400
+    lineHeight: 1.12
+  title:
+    fontFamily: "Gloock, Georgia, serif"
+    fontSize: "clamp(1.18rem, 1.1rem + 0.4vw, 1.375rem)"
+    fontWeight: 400
+    lineHeight: 1.2
+  body:
+    fontFamily: "Atkinson Hyperlegible, Segoe UI, system-ui, sans-serif"
+    fontSize: "clamp(1rem, 0.97rem + 0.15vw, 1.0625rem)"
+    fontWeight: 400
+    lineHeight: 1.55
+  label:
+    fontFamily: "Atkinson Hyperlegible, Segoe UI, system-ui, sans-serif"
+    fontSize: "clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem)"
+    fontWeight: 700
+    lineHeight: 1.3
+rounded:
+  sm: "6px"
+  md: "10px"
+spacing:
+  "1": "4px"
+  "2": "8px"
+  "3": "12px"
+  "4": "16px"
+  "5": "24px"
+  "6": "32px"
+  "7": "48px"
+  "8": "72px"
+components:
+  button-primary:
+    backgroundColor: "{colors.oasis}"
+    textColor: "{colors.oasis-ink}"
+    rounded: "{rounded.sm}"
+    padding: "0 16px"
+    height: "44px"
+  button:
+    backgroundColor: "{colors.dusk-2}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sm}"
+    padding: "0 16px"
+    height: "44px"
+  input:
+    backgroundColor: "{colors.night}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sm}"
+    height: "44px"
+  chip-selected:
+    backgroundColor: "{colors.sand-2}"
+    textColor: "{colors.oasis-ink}"
+    rounded: "{rounded.sm}"
+  panel:
+    backgroundColor: "{colors.dusk-1}"
+    rounded: "{rounded.md}"
+    padding: "24px"
+---
+
+# Design System: Siftly
+
+## Overview
+
+**Creative North Star: "The Sieve at Dusk"**
+
+A working inbox tool set in a desert after sunset. Deep umber grounds, data and highlights in sand tones, and one turquoise accent for anything you can act on. The world shows up in four places only: type, palette, the sieve over the monster, and the sand itself (ambient grains and the monster's body). Layout, navigation and controls are ordinary web controls.
+
+Copy is short. Labels name the action, empty states give one line, and there is no help text a person doesn't need.
+
+**Key Characteristics:**
+- Dark warm ground, never neutral gray; every neutral is tinted toward sand.
+- One accent (oasis) for primary actions, focus and selection.
+- Gloock for headings and large numbers, Atkinson Hyperlegible for everything else.
+- Motion is sand: grains, slumps, drifts. Every animation has a static equivalent.
+
+## Colors
+
+Restrained: tinted neutrals, a sand ramp for data, one sharp accent.
+
+### Primary
+- **Oasis** (`oasis`): primary buttons, focus rings, selection, archived-bars in charts. Text on it uses **Oasis Ink**.
+
+### Secondary
+- **Sand ramp** (`sand-1`…`sand-4`): received-mail bars, selected chips, unread dots, prices, the sieve rim, and the monster's grains (lightest on top, darkest at the base).
+
+### Neutral
+- **Night** (`night`): page ground and input wells.
+- **Dusk 1–3** (`dusk-1`…`dusk-3`): panels, hover, raised controls, in that order.
+- **Ink 1–3** (`ink`, `ink-2`, `ink-3`): body text, secondary text, timestamps. All pass 4.5:1 on `dusk-2`.
+- **Danger** (`danger`): errors, overdue, destructive buttons (outlined, never filled).
+
+### Named Rules
+**The One Oasis Rule.** Turquoise means "you can do this" or "this has focus". It never decorates.
+
+**The Tinted Neutral Rule.** No pure grays or blacks. Neutrals carry hue 40–60.
+
+## Typography
+
+**Display Font:** Gloock (Georgia fallback), self-hosted
+**Body Font:** Atkinson Hyperlegible (Segoe UI / system-ui fallback), self-hosted
+**Mono:** system monospace, for promo codes only
+
+**Character:** a sharp, carved serif for headings and numerals against a highly legible humanist sans.
+
+### Hierarchy
+- **Display** (400, fluid 2.15–3.75rem, 1.12): page greeting and auth headline only.
+- **Headline** (400, 1.75–2.6rem): page titles, email subject on its own page.
+- **Title** (400, 1.18–1.375rem): panel titles, deal titles.
+- **Body** (400, 1–1.0625rem, 1.55): text; max 68ch.
+- **Label** (700, 0.84–0.9rem): buttons, field labels, nav.
+
+### Named Rules
+**The Gloock-for-Numbers Rule.** Counts that matter (today's numbers, streak, level, prices) are set in Gloock.
+
+## Layout
+
+Single centered column, max 1240px, 24px side padding (16px under 640px). The dashboard uses a 12-column grid that collapses to one column under 1080px. The inbox is list + sticky monster dock on the right; under 1080px the dock pins to the bottom of the viewport. Spacing follows the 4px-based scale in the frontmatter; more space above headings than below. Works from 360px with no horizontal scroll.
+
+## Elevation & Depth
+
+Mostly flat with tonal layering (`night` → `dusk-1` → `dusk-2`). One shadow, used only for things that float: toasts, the row being dragged, and the mobile dock (`0 10px 30px -12px` warm black).
+
+## Shapes
+
+Small, consistent radii: 6px for controls, 10px for panels and lists. Pill shapes are not used. The sieve is the one curved silhouette: a shallow bowl with a sand rim and a fine mesh.
+
+## Components
+
+### Buttons
+- **Shape:** 6px radius, 44px tall (all sizes).
+- **Primary:** oasis fill, oasis-ink text.
+- **Default:** dusk-2 fill, strong hairline border.
+- **Ghost:** no fill until hover. **Danger:** danger outline and text.
+- **Focus:** 2px oasis outline, 3px offset.
+
+### Chips
+- **Style:** dusk-1 fill, hairline border, label type. Selected: sand-2 fill with oasis-ink text. They are real checkboxes/radios underneath.
+
+### Panels and lists
+- Panels: dusk-1, 1px line border, 10px radius, 24px padding. Lists inside panels use hairline dividers, never nested cards.
+
+### Inputs
+- Night well, strong hairline, 6px radius, 44px tall. Focus: oasis outline. Error: danger border plus a bold message linked by `aria-describedby`.
+
+### Navigation
+- Top bar on `night` with the wordmark, text links (current page underlined in sand-2), the level chip and log out. Under 860px the links become a horizontally scrolling row.
+
+### The Sieve and the Monster (signature)
+- The monster is drawn three ways: a static SVG (fallback), sand grains on canvas over a faint solid body, and a vector face and gear layer. Archiving breaks a row into grains that land on the sieve over the monster and fall through into it. Mood (calm, thrilled, worried) changes how the grains move, and is always stated in text.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** keep every action available as a plain form button; drag and animation are extras.
+- **Do** write one-line empty states and short flash messages that say what happened.
+- **Do** honor `prefers-reduced-motion` with instant state changes and a still monster.
+
+### Don't:
+- **Don't** add help text under fields unless the field has a rule people can't guess (password strength, required CSV columns).
+- **Don't** add subtitles that restate the heading, or eyebrow labels above headings.
+- **Don't** put cards inside cards or icon tiles above headings.
+- **Don't** use the accent for decoration, gradients on text, or a beige/cream ground.
+
+## Detector notes
+
+`impeccable detect` on the signed-in pages (rendered HTML with the stylesheet) reports:
+- **cramped-padding on `.table-wrap` and list items**: false positive. The table cells (12–16px) and list items (12px) carry the inset; the wrapper itself has none by design.
+- **repeating-stripes-gradient (advisory)**: the sieve mesh. It's the product's one ornament and depicts a literal sieve, so it stays.
+- The skip-link hover contrast finding was real and is fixed.
