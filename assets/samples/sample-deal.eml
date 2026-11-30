@@ -1,0 +1,24 @@
+From: "Sandstone Sneakers" <news@sandstonesneakers.test>
+To: you@example.test
+Subject: =?UTF-8?Q?Last_call:_35%_off_trail_runners?=
+Date: Sun, 29 Nov 2026 17:00:00 -0500
+Message-ID: <sample-deal-0001@sandstonesneakers.test>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="dune-boundary"
+
+--dune-boundary
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+Hi there,
+
+Our trail runners are 35% off with code TRAIL35 at checkout.
+Expires in 2 days.
+
+Sandstone Sneakers
+
+--dune-boundary
+Content-Type: text/html; charset=UTF-8
+
+<html><body><p>Our trail runners are <b>35% off</b> with code TRAIL35.</p><img src="https://tracker.example.test/pixel.gif"></body></html>
+--dune-boundary--

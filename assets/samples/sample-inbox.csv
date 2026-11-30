@@ -1,0 +1,5 @@
+from_name,from_email,subject,body,date,has_attachment
+Oasis Books,offers@oasisbooks.test,"Weekend reads: 20% off with code READ20","Pick any two paperbacks and take 20% off with code READ20. Offer ends in 3 days.",2026-11-29 18:20,no
+Priya Raman,priya.r@mail.test,Lab partner?,"Want to pair up for the database lab on Friday? I'll bring snacks.",2026-11-29 20:05,no
+City Transit,noreply@citytransit.test,Monthly bus pass renewal receipt,"Your monthly student pass has been renewed. Amount: $42.00",2026-11-28 07:45,yes
+The Morning Grain,digest@morninggrain.test,"Your briefing: camels, comets and coffee","Three stories worth your time. You're receiving this because you subscribed.",2026-11-30 06:30,no
