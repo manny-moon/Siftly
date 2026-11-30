@@ -34,3 +34,4 @@
 - Phase 6: sand world. ~2ms per frame for both canvases at DPR 2; reduced motion verified (no loops, still monster); no overflow at 360px.
 - Phase 7: IMAP with encrypted app passwords; the app runs fully without the imap extension (this machine lacks it).
 - Phase 8: copy trimmed after review; detector findings fixed or justified in DESIGN.md; security scan clean; CSP + headers + .htaccess; docs written.
+- Clean install: ZIP built with `git archive` (182 files, no .git/logs/key/local config); dropped the database, imported from the extracted copy, served it fresh: 114/114 tests pass.
