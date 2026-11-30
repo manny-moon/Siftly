@@ -53,7 +53,9 @@ final class Database
                 return;
             }
         }
-        $offset = date('P');
-        $pdo->exec("SET time_zone = '" . $offset . "'"); // date('P') is always like +05:30, safe to inline
+        $offset = date('P'); // like +05:30
+        if (preg_match('/^[+-]\d{2}:\d{2}$/', $offset)) {
+            $pdo->prepare('SET time_zone = ?')->execute([$offset]);
+        }
     }
 }

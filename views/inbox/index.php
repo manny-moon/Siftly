@@ -108,7 +108,7 @@ $returnTo = url('inbox', $query + ($page > 1 ? ['p' => $page] : []));
     <section class="sieve" aria-labelledby="list-title" data-sieve>
       <div class="sieve__head">
         <h2 id="list-title" class="visually-hidden">Messages</h2>
-        <span><?= $total === 0 ? 'Nothing here' : e(''. (($page - 1) * 25 + 1) . '–' . min($total, $page * 25) . ' of ' . $total) ?></span>
+        <span><?= e($total === 0 ? 'Nothing here' : (($page - 1) * 25 + 1) . '–' . min($total, $page * 25) . ' of ' . $total) ?></span>
         <a href="<?= e(url('categories')) ?>"><?= icon('folder') ?> Categories</a>
       </div>
 

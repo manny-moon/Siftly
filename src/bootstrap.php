@@ -42,4 +42,14 @@ ini_set('log_errors', '1');
 error_reporting(E_ALL);
 ErrorHandler::register($config['app']['storage_path'] . '/logs');
 
+// Browser-side protections. The CSP only allows our own scripts, styles, fonts and images,
+// so even if some text slipped past e(), an injected <script> would not run.
+if (!headers_sent()) {
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        . "img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'");
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Referrer-Policy: same-origin');
+}
+
 Session::start();

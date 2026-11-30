@@ -1,0 +1,7 @@
+# No directory listings; index.php is the only entry point.
+Options -Indexes
+DirectoryIndex index.php
+
+<FilesMatch "\.(md|sql|log|key|example)$">
+    Require all denied
+</FilesMatch>
