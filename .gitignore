@@ -10,9 +10,11 @@
 
 # Tooling
 node_modules/
-.impeccable/
 *.zip
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+# Local agent tooling
+.claude/
