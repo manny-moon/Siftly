@@ -63,6 +63,7 @@ abstract class Controller
             'form' => $xp['form'],
             'level' => $xp['level'],
             'mood' => $health['mood'],
+            'mood_line' => StatsService::moodLine($health, $monster['name'], $today['unread']),
             'gear' => (new ShopRepository())->equipped($userId),
         ]);
     }
@@ -105,7 +106,7 @@ abstract class Controller
             'form_changed' => $result['form_changed'],
             'achievements' => $result['achievements'],
             'mood' => $health['mood'],
-            'mood_line' => StatsService::moodLine($health['mood'], $name, $today['unread']),
+            'mood_line' => StatsService::moodLine($health, $name, $today['unread']),
             'storm' => $health['storm'],
             'unread' => $today['unread'],
         ];

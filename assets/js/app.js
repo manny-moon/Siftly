@@ -145,8 +145,7 @@
         Siftly.toast(`<strong>Level ${xp.level}!</strong> ${xp.form_changed ? 'Your monster changed form.' : 'Your monster grew.'}`);
       }
       if (xp.mood) {
-        const label = `Level ${xp.level} ${Siftly.monster.config.species} ${xp.form}.`;
-        Siftly.monster.setMood(xp.mood, xp.mood_line, false, label);
+        Siftly.monster.setMood(xp.mood, xp.mood_line, false);
       }
     }
     if (typeof xp.storm === 'number' && Siftly.setWeather) {

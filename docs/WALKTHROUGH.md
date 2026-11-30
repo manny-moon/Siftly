@@ -59,7 +59,7 @@ Where each rubric area lives, and talking points for the demo. Line numbers are 
 - **Why the shop guard is SQL:** `INSERT ... SELECT ... WHERE price <= total − spent` plus a row lock. The test fires 9 purchases at once and the balance never goes below zero.
 - **Why one import pipeline:** demo, CSV, `.eml`, manual add and IMAP all call `ImportService::ingest`: dedupe → rules → deal detector.
 - **The sand engine:** typed arrays for grain data, a few shared values tweened by GSAP, one ticker for every canvas, 4 colour batches per frame. It measured about 1.4ms per frame for 4,000 ambient grains and 0.6ms for the monster.
-- **Accessibility:** every gesture has a button; mood and level are written in a `role="status"` line; reduced motion gives instant changes and a still monster.
+- **Accessibility:** every gesture has a button; the mood and its reason are written in a `role="status"` line ("Dune is worried: 16 unread emails.") and the level is in the top bar; reduced motion gives instant changes and a still monster.
 
 ## Demo script (5 minutes)
 

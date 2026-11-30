@@ -50,6 +50,7 @@
         leak: 0,        // worried: share of grains that drip off and sag
         breathe: 0,     // calm: gentle rise and fall of the whole body
         gravity: 0,
+        reveal: 1,      // home mode: grains whose order is above this wait unseen (the entrance)
       };
 
       this.allocate(options.count || 1000);
@@ -77,6 +78,7 @@
       this.hy = new Float32Array(count);
       this.size = new Float32Array(count);
       this.phase = new Float32Array(count);
+      this.order = new Float32Array(count); // 0..1, when each grain joins in during the entrance
       // Grains are stored in colour order; ranges[b] = [start, end) for colour b.
       this.ranges = [];
       const per = Math.ceil(count / this.colors.length);
@@ -139,6 +141,20 @@
         return [start, i];
       });
       this.active = i;
+    }
+
+    /** Entrance order: grains near the ground go first, so the shape piles up from the bottom. */
+    orderFromGround() {
+      let top = Infinity;
+      let bottom = -Infinity;
+      for (let i = 0; i < this.active; i++) {
+        top = Math.min(top, this.hy[i]);
+        bottom = Math.max(bottom, this.hy[i]);
+      }
+      const range = bottom - top || 1;
+      for (let i = 0; i < this.count; i++) {
+        this.order[i] = 0.85 * (1 - (this.hy[i] - top) / range) + 0.15 * Math.random();
+      }
     }
 
     start() {
@@ -250,8 +266,12 @@
       const damp = Math.exp(-(4 + p.settle * 6) * dt);
       const breathe = 1 + Math.sin(t * 1.6) * 0.018 * p.breathe;
 
+      const reveal = p.reveal;
       for (const [start, end] of this.ranges) {
         for (let i = start; i < end && i < this.active; i++) {
+          if (this.order[i] > reveal) {
+            continue; // not its turn yet: it waits, unseen, at its starting spot
+          }
           const ph = this.phase[i];
           // Home, moved by mood: breathing scales up from the ground; swirl orbits.
           let tx = this.hx[i];
@@ -295,11 +315,15 @@
       ctx.clearRect(0, 0, this.width, this.height);
       ctx.globalAlpha = this.alpha;
       const ratio = this.mode === 'ambient' ? this.active / this.count : 1;
+      const reveal = this.mode === 'home' ? this.params.reveal : 1;
       for (let b = 0; b < this.ranges.length; b++) {
         const [start, end] = this.ranges[b];
         const stop = this.mode === 'ambient' ? start + Math.floor((end - start) * ratio) : Math.min(end, this.active);
         ctx.fillStyle = this.colors[b % this.colors.length];
         for (let i = start; i < stop; i++) {
+          if (reveal < 1 && this.order[i] > reveal) {
+            continue;
+          }
           const s = this.size[i];
           ctx.fillRect(this.x[i], this.y[i], s, s);
         }

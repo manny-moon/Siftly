@@ -93,16 +93,19 @@ final class StatsService
         };
         // Weather: 0 (clear skies) to 1 (full sandstorm), driven by unread mail.
         $storm = round(min(1, max(0, ($today['unread'] - 4) / 26)), 2);
-        return ['score' => $score, 'mood' => $mood, 'storm' => $storm];
+        return ['score' => $score, 'mood' => $mood, 'storm' => $storm, 'overdue' => $overdue, 'xp_today' => $xpToday];
     }
 
     /** Words for the status line under the monster. */
-    public static function moodLine(string $mood, string $name, int $unread): string
+    /** The monster's mood and the reason for it, e.g. "Dune is worried: 16 unread emails." */
+    public static function moodLine(array $health, string $name, int $unread): string
     {
-        return match ($mood) {
-            'thrilled' => "$name is thrilled.",
-            'worried' => "$name is worried about " . plural($unread, 'unread email') . '.',
-            default => "$name is calm.",
+        return match (true) {
+            $health['mood'] === 'thrilled' => "$name is thrilled: {$health['xp_today']} points today.",
+            $health['mood'] === 'worried' && $unread >= 15 => "$name is worried: " . plural($unread, 'unread email') . '.',
+            $health['mood'] === 'worried' => "$name is worried: " . plural($health['overdue'], 'reminder') . ' overdue.',
+            $unread === 0 => "$name is calm: inbox zero.",
+            default => "$name is calm: only " . plural($unread, 'unread email') . '.',
         };
     }
 

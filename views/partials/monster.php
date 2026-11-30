@@ -4,14 +4,14 @@
  *   1. .monster-svg  a static vector body: the fallback if canvas or JavaScript is unavailable
  *   2. <canvas>      monster.js redraws the same silhouette as thousands of sand grains
  *   3. .monster-face crisp vector eyes, mouth and gear on top, so personality reads clearly
- * The status line under it states mood and level in words; the drawing is decoration.
+ * The status line under it states the mood and why in words; the drawing is decoration.
+ * (The level is in the top bar's chip.)
  *
- * @var array $monster  name, species, form, level, mood, gear
+ * @var array $monster  name, species, form, level, mood, mood_line, gear
  * @var array $xp       summary from XpService
  * @var string $size    'large' | 'dock' (optional)
  */
 use Siftly\Services\MonsterShapes;
-use Siftly\Services\StatsService;
 
 $species = $monster['species'];
 $form = $monster['form'];
@@ -31,7 +31,6 @@ $cx = 100;
 $hatY = $a['hatY'];
 $scarfY = $a['scarfY'];
 $sw = $a['scarfW'];
-$unread = $today['unread'] ?? 0;
 $statusId = 'monster-status-' . ($size ?? 'large');
 ?>
 <div class="monster-stage" data-monster="<?= e(json_encode($config, JSON_UNESCAPED_SLASHES)) ?>">
@@ -100,7 +99,6 @@ $statusId = 'monster-status-' . ($size ?? 'large');
 <div class="monster-caption">
   <strong><?= e($monster['name']) ?></strong>
   <p id="<?= e($statusId) ?>" role="status" data-monster-status>
-    <span class="mood" data-mood="<?= e($monster['mood']) ?>">Level <?= e($monster['level']) ?> <?= e($species) ?> <?= e($form) ?>.</span>
-    <?= e(StatsService::moodLine($monster['mood'], $monster['name'], (int) $unread)) ?>
+    <span class="mood" data-mood="<?= e($monster['mood']) ?>"><?= e($monster['mood_line']) ?></span>
   </p>
 </div>

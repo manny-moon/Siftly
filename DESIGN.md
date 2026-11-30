@@ -180,7 +180,7 @@ Small, consistent radii: 6px for controls, 10px for panels and lists. Pill shape
 - Top bar on `surface` with the wordmark, text links (current page underlined in sand-2), the level chip and log out. Under 860px the links become a horizontally scrolling row.
 
 ### The Sieve and the Monster (signature)
-- The monster is drawn three ways: a static SVG (fallback), sand grains on canvas over a faint solid body, and a vector face and gear layer. With JavaScript on, the body and face stay hidden until the grains have formed; then the faint body fades in under them and the face opens. Level-ups hide the body, morph it while hidden, and bring it back once the grains settle, so no outline is ever drawn. Archiving breaks a row into grains that land on the sieve over the monster and fall through into it. Mood (calm, thrilled, worried) changes how the grains move, and is always stated in text.
+- The monster is drawn three ways: a static SVG (fallback), sand grains on canvas over a faint solid body, and a vector face and gear layer. With JavaScript on, the body and face stay hidden at first; grains pour up out of the ground a few at a time, bottom of the body first, the faint body fills in under them, and the face opens last. Level-ups hide the body, morph it while hidden, and bring it back once the grains settle, so no outline is ever drawn. Archiving breaks a row into grains that land on the sieve over the monster and fall through into it. Mood (calm, thrilled, worried) changes how the grains move, and is always stated in text with its reason. The level lives in the top bar chip, not under the monster.
 
 ## Do's and Don'ts
 

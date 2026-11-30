@@ -37,7 +37,7 @@
     const h = document.querySelector('[data-split]');
     if (h && window.SplitText) {
       const split = new window.SplitText(h, { type: 'words', wordsClass: 'split-word' });
-      tl.from(split.words, { yPercent: 60, opacity: 0, filter: 'blur(6px)', duration: 0.7, ease: 'expo.out', stagger: 0.045 });
+      tl.from(split.words, { yPercent: 60, opacity: 0, duration: 0.7, ease: 'expo.out', stagger: 0.045 });
     }
     const panels = document.querySelectorAll('[data-reveal]');
     if (panels.length) {

@@ -55,7 +55,8 @@
         return; // no canvas: the SVG body stays as the fallback
       }
 
-      this.field.onResized = () => this.resample(true);
+      // On resize, grains jump to their new homes, except mid-entrance, where they keep flying.
+      this.field.onResized = () => this.resample(!this.entering);
       this.resample(true);
       stage.classList.add('is-live');
 
@@ -64,17 +65,24 @@
         return;
       }
 
-      // Entrance: grains pour up from the ground and settle into shape with the slump ease.
-      // Nothing else is drawn until they arrive: then the faint body fills in under them and the face opens.
-      for (let i = 0; i < this.field.count; i++) {
-        this.field.x[i] = this.field.hx[i] + (Math.random() - 0.5) * 60;
-        this.field.y[i] = this.field.groundY - Math.random() * 6;
+      // Entrance: grains pour up out of the ground a few at a time, bottom of the body first,
+      // so the shape piles up like sand instead of lurching up all at once. `reveal` lets grains
+      // join in order; each one springs from the ground to its home on its own.
+      // The faint body fills in under them as they arrive, then the face opens.
+      const f = this.field;
+      f.orderFromGround();
+      for (let i = 0; i < f.count; i++) {
+        f.x[i] = f.hx[i] + (Math.random() - 0.5) * 24;
+        f.y[i] = f.groundY + 2;
+        f.vx[i] = 0;
+        f.vy[i] = -Math.random() * 60;
       }
-      this.field.params.assemble = 0.05;
-      gsap.timeline({ delay: 0.15 })
-        .to(this.field.params, { assemble: 1, duration: 1.4, ease: 'slump' }, 0)
-        .fromTo(this.shadow, { opacity: 0 }, { opacity: 1, duration: 0.8 }, 0)
-        .fromTo(this.body, { opacity: 0 }, { opacity: 0.42, duration: 0.7, ease: 'power1.out' }, 1.05)
+      f.params.reveal = 0;
+      this.entering = true;
+      gsap.timeline({ delay: 0.1, onComplete: () => { this.entering = false; } })
+        .to(f.params, { reveal: 1, duration: 1.1, ease: 'power1.inOut' }, 0)
+        .fromTo(this.shadow, { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0)
+        .fromTo(this.body, { opacity: 0 }, { opacity: 0.42, duration: 0.8, ease: 'power1.inOut' }, 0.7)
         .fromTo(this.faceLayer, { opacity: 0 }, { opacity: 1, duration: 0.35 }, 1.25);
       this.field.start();
       this.setMood(this.mood, null, true);
@@ -119,10 +127,10 @@
     }
 
     /**
-     * Change mood. `line` is the sentence for the status text and `label` the "Level 5 dune creature."
-     * part; both come from the server so the words always match what PHP would print.
+     * Change mood. `line` is the sentence for the status text ("Dune is calm: inbox zero."); it comes
+     * from the server so the words always match what PHP would print.
      */
-    setMood(mood, line, instant, label) {
+    setMood(mood, line, instant) {
       this.mood = MOODS[mood] ? mood : 'calm';
       const target = MOODS[this.mood];
       if (instant || Siftly.reduced) {
@@ -138,10 +146,7 @@
       if (line && this.status) {
         const mood = this.status.querySelector('.mood');
         mood.dataset.mood = this.mood;
-        if (label) {
-          mood.textContent = label;
-        }
-        this.status.lastChild.textContent = ' ' + line;
+        mood.textContent = line;
       }
     }
 
