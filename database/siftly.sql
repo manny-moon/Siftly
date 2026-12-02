@@ -202,8 +202,8 @@ CREATE TABLE xp_events (
     user_id     INT UNSIGNED NOT NULL,
     email_id    INT UNSIGNED NULL,
     deal_id     INT UNSIGNED NULL,
-    kind        ENUM('archive', 'save_deal', 'unsubscribe', 'streak_bonus') NOT NULL,
-    points      SMALLINT UNSIGNED NOT NULL,
+    kind        ENUM('archive', 'save_deal', 'unsubscribe', 'streak_bonus', 'adjust') NOT NULL,
+    points      SMALLINT     NOT NULL,   -- negative only on 'adjust' rows (Demo panel lowering a level)
     bonus_day   DATE         NULL,   -- set only on streak_bonus rows: one bonus per user per day
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
@@ -309,9 +309,9 @@ INSERT INTO shop_items (id, code, name, slot, price, description, style, sort_or
 -- Demo data
 -- ---------------------------------------------------------------------------
 INSERT INTO users (id, name, email, password_hash, role, is_active, created_at, last_login_at) VALUES
-(1, 'Rosa Admin', 'admin@siftly.test', '$2y$10$iqXnTWdtqU1I7nVduzMLHu40ny1B4aKEhopVtYkHoyWdQc3N3Cedy', 'admin', 1, NOW() - INTERVAL 50400 MINUTE, NOW() - INTERVAL 1560 MINUTE),
-(2, 'Dana Reyes', 'demo@siftly.test', '$2y$10$soF1/ktCiwr9C47bUkfKZe7GLLRMLGky2ozpKRGzr2oFPP/GcZ4im', 'user', 1, NOW() - INTERVAL 43200 MINUTE, NOW() - INTERVAL 1560 MINUTE),
-(3, 'Sam Okoro', 'sam@siftly.test', '$2y$10$MQ0.azjQIHCdMnhikp46OeukhLAoEVG30eFmZyligoZcK8Rlf5.iO', 'user', 1, NOW() - INTERVAL 36000 MINUTE, NOW() - INTERVAL 1560 MINUTE);
+(1, 'Rosa Admin', 'admin@siftly.test', '$2y$10$pFPoq5RtxZGDpEDyrbzouOfCzXMOp5WItBELkFsWiGstcgV4vpFbi', 'admin', 1, NOW() - INTERVAL 50400 MINUTE, NOW() - INTERVAL 1560 MINUTE),
+(2, 'Dana Reyes', 'demo@siftly.test', '$2y$10$cxT4JKMRgkl7hiVhbHP5I.t/S.rgAoQ8uKArMUjk/oWSXEy4U/F9e', 'user', 1, NOW() - INTERVAL 43200 MINUTE, NOW() - INTERVAL 1560 MINUTE),
+(3, 'Sam Okoro', 'sam@siftly.test', '$2y$10$eiVHz/Z1DlPPFCcbX7nzNOWD79WX7/00iFBbHGdGspxrsR2cWK/fi', 'user', 1, NOW() - INTERVAL 36000 MINUTE, NOW() - INTERVAL 1560 MINUTE);
 
 INSERT INTO email_accounts (id, user_id, provider, label, last_synced_at) VALUES
 (1, 1, 'demo', 'Demo inbox', NOW() - INTERVAL 90 MINUTE),

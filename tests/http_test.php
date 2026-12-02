@@ -446,6 +446,25 @@ check(scalar('SELECT species FROM siftly.monsters WHERE user_id = 2') === 'fenne
 check(str_contains($demo->get('page=monster')['body'], 'Duney &lt;McDuneface&gt;'), 'monster name is escaped');
 
 // ---------------------------------------------------------------------------
+section('Demo panel');
+// ---------------------------------------------------------------------------
+$r = $sam->post('page=demo&action=level', ['level' => '12', 'into' => '30', 'return' => '/']);
+check(xpOf('sam@siftly.test') === 1130, 'demo panel sets level 12, 30 points in (1130 XP)');
+check(str_contains($sam->get('page=monster')['body'], 'Demo adjustment'), 'the adjustment shows in the points history');
+$r = $sam->post('page=demo&action=level', ['level' => '99', 'into' => '0']);
+check(xpOf('sam@siftly.test') === 1130 && str_contains($sam->follow($r)['body'], 'between 1 and 30'), 'level outside 1-30 refused');
+$r = $sam->post('page=demo&action=level', ['level' => '2', 'into' => '5']);
+check(xpOf('sam@siftly.test') === 105, 'demo panel can lower the level too (negative adjustment)');
+$r = $sam->post('page=demo&action=level', ['level' => '3', 'into' => '0'], false);
+check($r['status'] === 419 && xpOf('sam@siftly.test') === 105, 'demo panel form without a CSRF token refused (419)');
+$r = $sam->post('page=demo&action=mood', ['mood' => 'worried', 'weather' => 'storm']);
+$body = $sam->get('page=dashboard')['body'];
+check(str_contains($body, 'is worried (set in demo mode)') && str_contains($body, 'data-storm="1"'), 'mood and weather overrides show on the dashboard');
+$r = $sam->post('page=demo&action=mood', ['mood' => 'furious', 'weather' => 'auto']);
+check(str_contains($sam->follow($r)['body'], 'Pick a valid mood'), 'unknown mood refused');
+$sam->post('page=demo&action=mood', ['mood' => 'auto', 'weather' => 'auto']);
+check(!str_contains($sam->get('page=dashboard')['body'], 'demo mode'), 'Automatic puts the real mood back');
+
 section('Phase 7: IMAP without the extension');
 // ---------------------------------------------------------------------------
 $demo->get('page=connect');

@@ -26,6 +26,7 @@ $router = new Router([
     'reminders' => [Controllers\ReminderController::class, 'auth'],
     'monster'   => [Controllers\MonsterController::class, 'auth'],
     'connect'   => [Controllers\ConnectController::class, 'auth'],
+    'demo'      => [Controllers\DemoController::class, 'auth'],
     'admin'     => [Controllers\AdminController::class, 'admin'],
 ]);
 

@@ -195,8 +195,8 @@ CREATE TABLE xp_events (
     user_id     INT UNSIGNED NOT NULL,
     email_id    INT UNSIGNED NULL,
     deal_id     INT UNSIGNED NULL,
-    kind        ENUM('archive', 'save_deal', 'unsubscribe', 'streak_bonus') NOT NULL,
-    points      SMALLINT UNSIGNED NOT NULL,
+    kind        ENUM('archive', 'save_deal', 'unsubscribe', 'streak_bonus', 'adjust') NOT NULL,
+    points      SMALLINT     NOT NULL,   -- negative only on 'adjust' rows (Demo panel lowering a level)
     bonus_day   DATE         NULL,   -- set only on streak_bonus rows: one bonus per user per day
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),

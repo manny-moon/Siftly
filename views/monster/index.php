@@ -11,7 +11,7 @@ $nextForm = match ($monster['form']) {
     'creature' => 'Changes form at level 10.',
     default => 'Fully grown.',
 };
-$kindWords = ['archive' => 'Archived', 'save_deal' => 'Saved a deal', 'unsubscribe' => 'Unsubscribed', 'streak_bonus' => 'Streak bonus'];
+$kindWords = ['archive' => 'Archived', 'save_deal' => 'Saved a deal', 'unsubscribe' => 'Unsubscribed', 'streak_bonus' => 'Streak bonus', 'adjust' => 'Demo adjustment'];
 $earned = count(array_filter($badges, fn ($b) => $b['earned_at'] !== null));
 ?>
 <div class="lair">
@@ -123,7 +123,7 @@ $earned = count(array_filter($badges, fn ($b) => $b['earned_at'] !== null));
         <ul class="list-plain">
           <?php foreach ($history as $h): ?>
             <li>
-              <strong class="price">+<?= e($h['points']) ?></strong>
+              <strong class="price"><?= e(($h['points'] < 0 ? '−' : '+') . abs((int) $h['points'])) ?></strong>
               <?= e($kindWords[$h['kind']]) ?>: <?= e($h['subject'] ?? $h['store'] ?? 'a deleted email') ?>
               <span class="subtle"> · <?= e(time_ago($h['created_at'])) ?></span>
             </li>

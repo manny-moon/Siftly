@@ -43,7 +43,8 @@ All demo mail is fictional and uses `.test` domains.
 - **Deal finder:** detects promo codes, discounts and end dates in mail; save deals, mark used or dismissed, copy codes.
 - **Snooze:** hide an email until later; due reminders come back to the inbox and dashboard.
 - **Dashboard:** today's counts, the week as bars, streak, top senders, due reminders, deals ending soon, and recommendations.
-- **Monster:** archiving earns 5 points, saving a deal 8, unsubscribing 15, each once per email. Level = `floor(points / 100) + 1`. The monster changes form at levels 5 and 10, has 8 badges, and a 10-item shop (hats, scarves, sand tints, a charm).
+- **Monster:** archiving earns 5 points, saving a deal 8, unsubscribing 15, each once per email. Level = `floor(points / 100) + 1`. The first reward each day adds a streak bonus (2 points per day in a row, up to 20). The monster changes form at levels 5 and 10, has 8 badges, and a 10-item shop (hats, scarves, sand tints, a charm).
+- **Demo panel:** a **Demo** button in the top bar sets the monster's level and points, pins its mood and the sandstorm, and replays the level-up, sneeze and sand-burst animations. It only changes the signed-in user's own data. Turn it off with `'demo_tools' => false` in `config/config.local.php`.
 - **Sand world:** ambient sand that reacts to the cursor and to how messy the inbox is, a sand monster made of grains, and an archive animation where the email breaks into sand and falls through a sieve into the monster. Everything works without animation, with `prefers-reduced-motion`, and without JavaScript.
 
 ## Project layout
@@ -73,7 +74,7 @@ php tests/http_test.php http://127.0.0.1:8000/siftly
 php tests/security_scan.php
 ```
 
-`http_test.php` **resets the database** from `siftly.sql`, then runs 114 checks over HTTP: logins, access control, CRUD with empty and hostile input, uploads, XP rules and the shop's balance guard.
+`http_test.php` **resets the database** from `siftly.sql`, then runs 124 checks over HTTP: logins, access control, CRUD with empty and hostile input, uploads, XP rules and the shop's balance guard.
 
 ## Troubleshooting
 

@@ -4,6 +4,7 @@
  * @var string $content  the rendered page
  * @var array  $flashes
  * @var array  $me, $xp, $today, $health, $monster  (shared by Controller::render)
+ * @var ?array $demo  Demo panel overrides, or null when demo tools are off
  */
 $nav = [
     'dashboard' => ['Home', 'home'],
@@ -53,6 +54,9 @@ $firstName = explode(' ', $me['name'] ?? '')[0];
       </nav>
 
       <div class="topbar__me">
+        <?php if ($demo !== null): ?>
+          <?php require SIFTLY_ROOT . '/views/partials/demo-panel.php'; ?>
+        <?php endif; ?>
         <a class="xp-chip" href="<?= e(url('monster')) ?>" data-xp-chip
            aria-label="Level <?= e($xp['level']) ?>, <?= e($xp['spendable']) ?> points to spend. Open your monster.">
           <span class="xp-chip__level">Lv <span data-xp-level><?= e($xp['level']) ?></span></span>

@@ -101,6 +101,7 @@ final class StatsService
     public static function moodLine(array $health, string $name, int $unread): string
     {
         return match (true) {
+            !empty($health['demo']) => "$name is {$health['mood']} (set in demo mode).",
             $health['mood'] === 'thrilled' => "$name is thrilled: {$health['xp_today']} points today.",
             $health['mood'] === 'worried' && $unread >= 15 => "$name is worried: " . plural($unread, 'unread email') . '.',
             $health['mood'] === 'worried' => "$name is worried: " . plural($health['overdue'], 'reminder') . ' overdue.',

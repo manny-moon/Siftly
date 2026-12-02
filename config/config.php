@@ -18,6 +18,9 @@ $config = [
         'timezone' => 'auto',
         // Where logs and the generated encryption key live. Must be writable by PHP.
         'storage_path' => dirname(__DIR__) . '/storage',
+        // Shows the Demo panel in the top bar (set level, mood, weather; replay animations).
+        // It only ever changes the signed-in user's own data. Set to false to hide it.
+        'demo_tools' => true,
     ],
     'db' => [
         'host'     => '127.0.0.1',

@@ -10,6 +10,7 @@ use Siftly\Core\View;
 use Siftly\Repositories\AuditRepository;
 use Siftly\Repositories\MonsterRepository;
 use Siftly\Repositories\ShopRepository;
+use Siftly\Services\DemoMode;
 use Siftly\Services\StatsService;
 use Siftly\Services\XpService;
 
@@ -53,12 +54,13 @@ abstract class Controller
         $xp = (new XpService())->summary($userId);
         $stats = new StatsService();
         $today = $stats->today($userId);
-        $health = $stats->health($userId, $today, $xp['today']);
+        $health = DemoMode::apply($stats->health($userId, $today, $xp['today']));
         $monster = (new MonsterRepository())->forUser($userId);
 
         View::share('xp', $xp);
         View::share('today', $today);
         View::share('health', $health);
+        View::share('demo', DemoMode::enabled() ? DemoMode::overrides() : null);
         View::share('monster', $monster + [
             'form' => $xp['form'],
             'level' => $xp['level'],
@@ -94,7 +96,7 @@ abstract class Controller
         $s = $result['summary'];
         $stats = new StatsService();
         $today = $stats->today($userId);
-        $health = $stats->health($userId, $today, $s['today']);
+        $health = DemoMode::apply($stats->health($userId, $today, $s['today']));
         $name = (new MonsterRepository())->forUser($userId)['name'];
         return [
             'points' => $result['points'],

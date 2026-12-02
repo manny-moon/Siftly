@@ -90,6 +90,22 @@ final class XpService
     }
 
     /**
+     * Demo panel: move the total to exactly $target points with one 'adjust' row (it can be
+     * negative). Adjustments don't count as points earned today or toward the streak.
+     */
+    public function adjustTo(int $userId, int $target): array
+    {
+        return $this->transaction($userId, function () use ($userId, $target): array {
+            $diff = max(0, $target) - $this->totalXp($userId);
+            if ($diff !== 0) {
+                $this->db->prepare("INSERT INTO xp_events (user_id, kind, points) VALUES (?, 'adjust', ?)")
+                    ->execute([$userId, $diff]);
+            }
+            return ['changed' => $diff !== 0, 'awarded' => 0, 'adjusted' => $diff !== 0];
+        });
+    }
+
+    /**
      * Points, level and progress for the top bar, dashboard and monster page.
      */
     public function summary(int $userId): array
@@ -124,7 +140,7 @@ final class XpService
 
     public function todayXp(int $userId): int
     {
-        $stmt = $this->db->prepare('SELECT COALESCE(SUM(points), 0) FROM xp_events WHERE user_id = ? AND created_at >= CURDATE()');
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(points), 0) FROM xp_events WHERE user_id = ? AND kind <> 'adjust' AND created_at >= CURDATE()");
         $stmt->execute([$userId]);
         return (int) $stmt->fetchColumn();
     }
@@ -136,9 +152,9 @@ final class XpService
     public function streak(int $userId): int
     {
         $stmt = $this->db->prepare(
-            'SELECT DISTINCT DATEDIFF(CURDATE(), DATE(created_at)) AS days_ago
-             FROM xp_events WHERE user_id = ? AND created_at >= CURDATE() - INTERVAL 400 DAY
-             ORDER BY days_ago'
+            "SELECT DISTINCT DATEDIFF(CURDATE(), DATE(created_at)) AS days_ago
+             FROM xp_events WHERE user_id = ? AND kind <> 'adjust' AND created_at >= CURDATE() - INTERVAL 400 DAY
+             ORDER BY days_ago"
         );
         $stmt->execute([$userId]);
         $days = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
@@ -198,7 +214,7 @@ final class XpService
         try {
             $result = $work();
             $result['bonus'] = $result['awarded'] > 0 ? $this->awardStreakBonus($userId) : 0;
-            $newBadges = $result['awarded'] > 0 ? $this->checkAchievements($userId) : [];
+            $newBadges = $result['awarded'] > 0 || !empty($result['adjusted']) ? $this->checkAchievements($userId) : [];
             $this->db->commit();
         } catch (\Throwable $e) {
             $this->db->rollBack();

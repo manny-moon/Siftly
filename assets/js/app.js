@@ -19,6 +19,42 @@
       }
     }, true);
 
+    // Demo panel: replay the monster's animations (nothing is saved), and close the panel
+    // on Escape or a click outside it.
+    const demoMenu = document.querySelector('[data-demo-menu]');
+    if (demoMenu) {
+      const playGroup = demoMenu.querySelector('[data-demo-play-group]');
+      if (!Siftly.monster || !Siftly.monster.field) {
+        playGroup.hidden = true; // no monster on this page (or no canvas)
+      }
+      demoMenu.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-demo-play]');
+        const m = Siftly.monster;
+        if (!btn || !m) {
+          return;
+        }
+        if (btn.dataset.demoPlay === 'levelup') {
+          const forms = ['mound', 'creature', 'guardian'];
+          m.levelUp(forms[(forms.indexOf(m.form) + 1) % forms.length]);
+        } else if (btn.dataset.demoPlay === 'sneeze') {
+          m.sneeze();
+        } else {
+          m.levelUp(null); // same form: a celebratory burst
+        }
+      });
+      document.addEventListener('click', (e) => {
+        if (demoMenu.open && !demoMenu.contains(e.target)) {
+          demoMenu.open = false;
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && demoMenu.open) {
+          demoMenu.open = false;
+          demoMenu.querySelector('summary').focus();
+        }
+      });
+    }
+
     // Copy a promo code.
     document.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-copy]');

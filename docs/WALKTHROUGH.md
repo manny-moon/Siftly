@@ -14,7 +14,7 @@ Where each rubric area lives, and talking points for the demo. Line numbers are 
 | **Database design (15)** | phpMyAdmin: 15 tables with foreign keys | `database/tools/schema.sql`; unique key that enforces "one reward per email": `xp_events.uq_xp_email` (schema.sql ~line 200) |
 | **Security (15)** | Log in as sam, open `index.php?page=inbox&action=show&id=1` → 403 | See "Security" below |
 | **UI & experience (10)** | Archive an email in the Inbox; 360px layout; reduced motion | `assets/css/app.css` (tokens at the top), `assets/js/motion/*`, `DESIGN.md` |
-| **Testing & error handling (10)** | `index.php?page=nope` → friendly 404; stop MySQL → friendly 500 | `src/Core/ErrorHandler.php`, `storage/logs/siftly.log`, `tests/http_test.php` (114 checks), `tests/security_scan.php` |
+| **Testing & error handling (10)** | `index.php?page=nope` → friendly 404; stop MySQL → friendly 500 | `src/Core/ErrorHandler.php`, `storage/logs/siftly.log`, `tests/http_test.php` (124 checks), `tests/security_scan.php` |
 | **Docs & presentation (5)** | | `README.md`, this file, `docs/DECISIONS.md` |
 
 ## Security, file by file
@@ -68,4 +68,5 @@ Where each rubric area lives, and talking points for the demo. Line numbers are 
 3. Filter by Deals, then open Deals: codes unscramble; deals ending soon rise out of the sand. Save one (+8).
 4. Rules → run rules. Import → upload `assets/samples/sample-deal.eml`; a deal is found.
 5. Log out, log in as **sam**, open `index.php?page=inbox&action=show&id=1` → 403.
-6. Log in as **admin** → Admin: edit a user, see the audit log, including sam's denied access.
+6. Open **Demo** in the top bar: set the level to 10 to show the guardian form, set Mood to Worried and Weather to Sandstorm, then put both back on Automatic.
+7. Log in as **admin** → Admin: edit a user, see the audit log, including sam's denied access.
