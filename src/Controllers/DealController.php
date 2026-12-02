@@ -85,7 +85,7 @@ final class DealController extends Controller
     {
         $deal = $this->load();
         $result = (new XpService())->saveDeal($this->userId(), (int) $deal['id']);
-        $message = $result['points'] > 0 ? "Saved! +{$result['points']} points." : 'Saved (no points: already earned).';
+        $message = $result['points'] > 0 ? "Saved! +{$result['points']} points." . $this->bonusNote($result) : 'Saved (no points: already earned).';
         foreach ($result['achievements'] as $badge) {
             $message .= " New badge: $badge.";
         }

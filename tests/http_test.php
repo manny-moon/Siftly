@@ -165,7 +165,7 @@ $sql = file_get_contents($root . '/database/siftly.sql');
 db()->exec($sql);
 db()->exec($sql);
 db()->exec('USE siftly');
-check((int) scalar('SELECT COUNT(*) FROM siftly.emails') === 145, '145 demo emails after a double import');
+check((int) scalar('SELECT COUNT(*) FROM siftly.emails') === 143, '143 demo emails after a double import');
 check((int) scalar("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'siftly'") === 15, '15 tables');
 check((int) scalar('SELECT COUNT(*) FROM siftly.achievements') === 8 && (int) scalar('SELECT COUNT(*) FROM siftly.shop_items') === 10, '8 achievements, 10 shop items');
 check((int) scalar("SELECT COUNT(*) FROM siftly.monsters WHERE species NOT IN ('dune','scarab','fennec')") === 0, 'monster species are sand forms only');
@@ -380,10 +380,11 @@ $before = xpOf('demo@siftly.test');
 $r = $demo->post("page=inbox&action=archive&id=$archiveId", [], true, ['Accept: application/json']);
 $json = json_decode($r['body'], true);
 check(($json['xp']['points'] ?? null) === 5, 'archive returns JSON with +5 points');
+check(($json['xp']['bonus'] ?? null) === 14 && str_contains($json['message'] ?? '', 'Streak bonus +14'), "first archive of the day pays the day-7 streak bonus (+14)");
 $demo->post("page=inbox&action=unarchive&id=$archiveId");
 $r = $demo->post("page=inbox&action=archive&id=$archiveId", [], true, ['Accept: application/json']);
 $json = json_decode($r['body'], true);
-check(($json['xp']['points'] ?? null) === 0 && xpOf('demo@siftly.test') === $before + 5, 'archiving the same email twice pays once');
+check(($json['xp']['points'] ?? null) === 0 && xpOf('demo@siftly.test') === $before + 5 + 14, 'archiving the same email twice pays once');
 
 // Two more archives cross 400 XP: level 5, a new form, and the 7-day streak badge.
 $ids = db()->query('SELECT id FROM siftly.emails WHERE user_id = 2 AND is_archived = 0 ORDER BY received_at DESC LIMIT 3')->fetchAll(PDO::FETCH_COLUMN);
@@ -394,6 +395,7 @@ foreach ($ids as $id) {
         break;
     }
 }
+check((int) scalar("SELECT COUNT(*) FROM siftly.xp_events WHERE user_id = 2 AND kind = 'streak_bonus'") === 1, 'the streak bonus is paid once a day, not once per archive');
 check(($last['xp']['level'] ?? 0) === 5 && ($last['xp']['form_changed'] ?? false) === true, 'reaching 400 XP levels up to 5 and changes form');
 check((int) scalar("SELECT COUNT(*) FROM siftly.user_achievements ua JOIN siftly.achievements a ON a.id = ua.achievement_id WHERE ua.user_id = 2 AND a.code IN ('shapeshifter', 'clear_week')") === 2, 'level-5 and 7-day-streak badges awarded');
 

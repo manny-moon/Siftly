@@ -202,12 +202,14 @@ CREATE TABLE xp_events (
     user_id     INT UNSIGNED NOT NULL,
     email_id    INT UNSIGNED NULL,
     deal_id     INT UNSIGNED NULL,
-    kind        ENUM('archive', 'save_deal', 'unsubscribe') NOT NULL,
+    kind        ENUM('archive', 'save_deal', 'unsubscribe', 'streak_bonus') NOT NULL,
     points      SMALLINT UNSIGNED NOT NULL,
+    bonus_day   DATE         NULL,   -- set only on streak_bonus rows: one bonus per user per day
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_xp_email (user_id, email_id, kind),
     UNIQUE KEY uq_xp_deal (user_id, deal_id, kind),
+    UNIQUE KEY uq_xp_bonus (user_id, bonus_day),
     KEY idx_xp_user_time (user_id, created_at),
     CONSTRAINT fk_xp_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_xp_email FOREIGN KEY (email_id) REFERENCES emails (id) ON DELETE SET NULL,
@@ -307,9 +309,9 @@ INSERT INTO shop_items (id, code, name, slot, price, description, style, sort_or
 -- Demo data
 -- ---------------------------------------------------------------------------
 INSERT INTO users (id, name, email, password_hash, role, is_active, created_at, last_login_at) VALUES
-(1, 'Rosa Admin', 'admin@siftly.test', '$2y$10$oXiaN3lmfvf0ZC75XRdxC.l8RdDuARYlzlHdxF3X3T9B4U2Gkbrj.', 'admin', 1, NOW() - INTERVAL 50400 MINUTE, NOW() - INTERVAL 1560 MINUTE),
-(2, 'Dana Reyes', 'demo@siftly.test', '$2y$10$9C58K3GiZkCmT3Ftgii/N./wsKgT/Ey1IVWjzhQD9chMlqYc64dIS', 'user', 1, NOW() - INTERVAL 43200 MINUTE, NOW() - INTERVAL 1560 MINUTE),
-(3, 'Sam Okoro', 'sam@siftly.test', '$2y$10$Ib3zRg5eo9S1nwt9Mpy2VebaJadKAxVIwdp6OHCPp2gq0QzyUUx1O', 'user', 1, NOW() - INTERVAL 36000 MINUTE, NOW() - INTERVAL 1560 MINUTE);
+(1, 'Rosa Admin', 'admin@siftly.test', '$2y$10$iqXnTWdtqU1I7nVduzMLHu40ny1B4aKEhopVtYkHoyWdQc3N3Cedy', 'admin', 1, NOW() - INTERVAL 50400 MINUTE, NOW() - INTERVAL 1560 MINUTE),
+(2, 'Dana Reyes', 'demo@siftly.test', '$2y$10$soF1/ktCiwr9C47bUkfKZe7GLLRMLGky2ozpKRGzr2oFPP/GcZ4im', 'user', 1, NOW() - INTERVAL 43200 MINUTE, NOW() - INTERVAL 1560 MINUTE),
+(3, 'Sam Okoro', 'sam@siftly.test', '$2y$10$MQ0.azjQIHCdMnhikp46OeukhLAoEVG30eFmZyligoZcK8Rlf5.iO', 'user', 1, NOW() - INTERVAL 36000 MINUTE, NOW() - INTERVAL 1560 MINUTE);
 
 INSERT INTO email_accounts (id, user_id, provider, label, last_synced_at) VALUES
 (1, 1, 'demo', 'Demo inbox', NOW() - INTERVAL 90 MINUTE),
@@ -768,30 +770,21 @@ Maya liked your photo.
 Open the app to see more.
 
 You can change notification settings in your account.', TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') - INTERVAL 1492 MINUTE, 1, 1, 0, 0, 0, 0, TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') + INTERVAL 38 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') - INTERVAL 1492 MINUTE),
-(59, 2, 2, 3, 'seed-u2-0059', 'City Transit', 'noreply@citytransit.test', 'Monthly bus pass renewal receipt', 'Your monthly student pass has been renewed.
+(59, 2, 2, 3, 'seed-u2-0059', 'Lantern Streaming', 'hello@lanternstream.test', 'Flash sale: 15% off for a few hours', 'Quick one, Dana.
 
-Amount: $57.42
-Reference: CT-81520
+Flash sale on bestsellers: 15% off with code GLOW25.
+Expires in 6 hours. After that it''s gone like a mirage.
 
-Keep this email for your records.', TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') - INTERVAL 1384 MINUTE, 1, 1, 0, 0, 1, 0, TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') + INTERVAL 148 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') - INTERVAL 1384 MINUTE),
-(60, 2, 2, 4, 'seed-u2-0060', 'Jordan Lee', 'jordan.lee@mail.test', 'Notes from today', 'Here are my notes from today''s lecture in case you missed the part about foreign keys.
+Lantern Streaming', GREATEST(CURDATE(), NOW() - INTERVAL 180 MINUTE), 0, 0, 0, 0, 0, 1, NULL, NULL, GREATEST(CURDATE(), NOW() - INTERVAL 180 MINUTE)),
+(60, 2, 2, 3, 'seed-u2-0060', 'Dune & Co. Outfitters', 'hello@duneandco.test', 'Your members-only code is inside', 'Hey Dana,
 
-Attached as a PDF.
-- Jordan', TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') - INTERVAL 572 MINUTE, 1, 1, 1, 0, 0, 0, TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') - INTERVAL 37 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') - INTERVAL 572 MINUTE),
-(61, 2, 2, 3, 'seed-u2-0061', 'Sandstone Sneakers', 'news@sandstonesneakers.test', 'Our end-of-season sale starts now', 'Hi Dana,
+Thanks for sticking with us. Here is a private code just for you: DUNE20
+It takes 25% off your next order.
 
-End-of-season sale: up to 25% off, no code needed. Prices drop automatically in the cart.
+Expires in 4 days, so don''t let it gather dust.
 
-Sale ends in 2 days.
-
-Sandstone Sneakers', GREATEST(CURDATE(), NOW() - INTERVAL 185 MINUTE), 0, 0, 0, 0, 0, 1, NULL, NULL, GREATEST(CURDATE(), NOW() - INTERVAL 185 MINUTE)),
-(62, 2, 2, 3, 'seed-u2-0062', 'Cactus Coffee Roasters', 'beans@cactuscoffee.test', 'Flash sale: 40% off for a few hours', 'Quick one, Dana.
-
-Flash sale on bestsellers: 40% off with code DUNE20.
-Expires in 3 hours. After that it''s gone like a mirage.
-
-Cactus Coffee Roasters', NOW() - INTERVAL 347 MINUTE, 0, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 347 MINUTE),
-(63, 2, 2, NULL, 'seed-u2-0063', 'Campus Crier', 'crier@campus.test', 'Campus Crier: the food truck lineup is back', 'Good morning, Dana.
+Dune & Co. Outfitters', NOW() - INTERVAL 316 MINUTE, 0, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 316 MINUTE),
+(61, 2, 2, NULL, 'seed-u2-0061', 'Campus Crier', 'crier@campus.test', 'Campus Crier: the food truck lineup is back', 'Good morning, Dana.
 
 Campus Crier: the food truck lineup is back.
 
@@ -800,13 +793,18 @@ Here is the short version: three stories worth your time, one chart, and a recom
 Read the full issue in your browser.
 
 You''re receiving this because you subscribed to Campus Crier. Unsubscribe any time.', NOW() - INTERVAL 364 MINUTE, 0, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 364 MINUTE),
-(64, 2, 2, 3, 'seed-u2-0064', 'Oasis Books', 'offers@oasisbooks.test', 'Flash sale: 15% off for a few hours', 'Quick one, Dana.
+(62, 2, 2, 3, 'seed-u2-0062', 'Oasis Books', 'orders@oasisbooks.test', 'Receipt for your Oasis Books order', 'Order #71380
+"Database Design for Mere Mortals" x1
 
-Flash sale on bestsellers: 15% off with code NOMAD15.
+Total: $54.56
+Thanks for supporting an independent bookstore.', NOW() - INTERVAL 410 MINUTE, 0, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 410 MINUTE),
+(63, 2, 2, 3, 'seed-u2-0063', 'Sandstone Sneakers', 'news@sandstonesneakers.test', 'Flash sale: 40% off for a few hours', 'Quick one, Dana.
+
+Flash sale on bestsellers: 40% off with code NOMAD15.
 Expires in 12 hours. After that it''s gone like a mirage.
 
-Oasis Books', NOW() - INTERVAL 541 MINUTE, 0, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 541 MINUTE),
-(65, 2, 2, NULL, 'seed-u2-0065', 'Campus Crier', 'crier@campus.test', 'Campus Crier: library hours extended for finals', 'Good morning, Dana.
+Sandstone Sneakers', NOW() - INTERVAL 579 MINUTE, 0, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 579 MINUTE),
+(64, 2, 2, NULL, 'seed-u2-0064', 'Campus Crier', 'crier@campus.test', 'Campus Crier: library hours extended for finals', 'Good morning, Dana.
 
 Campus Crier: library hours extended for finals.
 
@@ -815,45 +813,62 @@ Here is the short version: three stories worth your time, one chart, and a recom
 Read the full issue in your browser.
 
 You''re receiving this because you subscribed to Campus Crier. Unsubscribe any time.', NOW() - INTERVAL 670 MINUTE, 0, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 670 MINUTE),
-(66, 2, 2, 1, 'seed-u2-0066', 'Prof. Alvarez', 'alvarez@campus.test', 'CIS 291: final demo schedule', 'Hi all,
+(65, 2, 2, 1, 'seed-u2-0065', 'Prof. Alvarez', 'alvarez@campus.test', 'CIS 291: final demo schedule', 'Hi all,
 
 Final project demos run next week. Each team gets 10 minutes plus 5 minutes of questions. The schedule is attached.
 
 Bring your laptop and make sure your SQL file imports cleanly.
 
-Prof. Alvarez', NOW() - INTERVAL 945 MINUTE, 0, 0, 1, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 945 MINUTE),
-(67, 2, 2, 3, 'seed-u2-0067', 'Dune & Co. Outfitters', 'hello@duneandco.test', 'Our end-of-season sale starts now', 'Hi Dana,
+Prof. Alvarez', NOW() - INTERVAL 684 MINUTE, 0, 0, 1, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 684 MINUTE),
+(66, 2, 2, 1, 'seed-u2-0066', 'Prof. Alvarez', 'alvarez@campus.test', 'Office hours moved to Wednesday', 'Hi everyone,
 
-End-of-season sale: up to 20% off, no code needed. Prices drop automatically in the cart.
+This week only, office hours move to Wednesday 2-4pm in room B214.
 
-Sale ends in 2 days.
+Prof. Alvarez', NOW() - INTERVAL 858 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 858 MINUTE),
+(67, 2, 2, 3, 'seed-u2-0067', 'Nomad Noodle Bar', 'eat@nomadnoodle.test', 'Flash sale: 30% off for a few hours', 'Quick one, Dana.
 
-Dune & Co. Outfitters', NOW() - INTERVAL 1238 MINUTE, 0, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 1238 MINUTE),
-(68, 2, 2, NULL, 'seed-u2-0068', 'The Morning Grain', 'digest@morninggrain.test', 'Today: a tiny robot, a big storm, and the best soup in town', 'Good morning, Dana.
+Flash sale on bestsellers: 30% off with code SCARAB30.
+Expires in 6 hours. After that it''s gone like a mirage.
 
-Today: a tiny robot, a big storm, and the best soup in town.
+Nomad Noodle Bar', NOW() - INTERVAL 1208 MINUTE, 0, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 1208 MINUTE),
+(68, 2, 2, 3, 'seed-u2-0068', 'Mirage Electronics', 'orders@mirage-electronics.test', 'Order #76821 confirmed', 'Hi Dana,
 
-Here is the short version: three stories worth your time, one chart, and a recommendation we can''t stop talking about.
+We''ve got your order #76821.
+USB-C charging cable (2m) x1
 
-Read the full issue in your browser.
+Total: $43.56
+Your invoice is attached. We''ll email you again when it ships.', NOW() - INTERVAL 1313 MINUTE, 0, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 1313 MINUTE),
+(69, 2, 2, NULL, 'seed-u2-0069', 'Lantern Streaming', 'updates@lanternstream.test', 'New episodes of Dune Patrol are here', 'Hi Dana,
 
-You''re receiving this because you subscribed to The Morning Grain. Unsubscribe any time.', NOW() - INTERVAL 1434 MINUTE, 0, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 1434 MINUTE),
-(69, 2, 2, 4, 'seed-u2-0069', 'Priya Raman', 'priya.r@mail.test', 'pics from the hike', 'Finally uploaded them. The one of you pretending to be a cactus is my favorite.
+New episodes of Dune Patrol are here.
 
-Photos attached!
-- Priya', NOW() - INTERVAL 1527 MINUTE, 0, 0, 1, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 1527 MINUTE),
-(70, 2, 2, 4, 'seed-u2-0070', 'Jordan Lee', 'jordan.lee@mail.test', 'Dinner Sunday?', 'Want to come over for dinner on Sunday? Making the lentil soup you like.
+Open the app to see more.
+
+You can change notification settings in your account.', NOW() - INTERVAL 1549 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 1549 MINUTE),
+(70, 2, 2, 3, 'seed-u2-0070', 'Cactus Coffee Roasters', 'beans@cactuscoffee.test', 'Free shipping + 20% off, just because', 'Hi Dana,
+
+Free shipping on every order this week, and code GOLDEN15 stacks another 20% off.
+
+Offer ends in 1 days.
+
+See you soon,
+Cactus Coffee Roasters', NOW() - INTERVAL 1566 MINUTE, 0, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 1566 MINUTE),
+(71, 2, 2, 4, 'seed-u2-0071', 'Jordan Lee', 'jordan.lee@mail.test', 'Dinner Sunday?', 'Want to come over for dinner on Sunday? Making the lentil soup you like.
 
 Let me know by Friday.
 - Jordan', NOW() - INTERVAL 1582 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 1582 MINUTE),
-(71, 2, 2, 3, 'seed-u2-0071', 'Nomad Noodle Bar', 'eat@nomadnoodle.test', 'Our end-of-season sale starts now', 'Hi Dana,
+(72, 2, 2, 4, 'seed-u2-0072', 'Mom', 'mom@family.test', 'Dinner Sunday?', 'Want to come over for dinner on Sunday? Making the lentil soup you like.
 
-End-of-season sale: up to 40% off, no code needed. Prices drop automatically in the cart.
+Let me know by Friday.
+- Mom', NOW() - INTERVAL 1681 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 1681 MINUTE),
+(73, 2, 2, 3, 'seed-u2-0073', 'Nomad Noodle Bar', 'eat@nomadnoodle.test', 'Our end-of-season sale starts now', 'Hi Dana,
 
-Sale ends in 1 days.
+End-of-season sale: up to 10% off, no code needed. Prices drop automatically in the cart.
 
-Nomad Noodle Bar', NOW() - INTERVAL 1604 MINUTE, 0, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 1604 MINUTE),
-(72, 2, 2, NULL, 'seed-u2-0072', 'The Wandering Dispatch', 'letters@wandering.test', 'Ten cheap road trips you can do in a weekend', 'Good morning, Dana.
+Sale ends in 3 days.
+
+Nomad Noodle Bar', NOW() - INTERVAL 1804 MINUTE, 0, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 1804 MINUTE),
+(74, 2, 2, NULL, 'seed-u2-0074', 'The Wandering Dispatch', 'letters@wandering.test', 'Ten cheap road trips you can do in a weekend', 'Good morning, Dana.
 
 Ten cheap road trips you can do in a weekend.
 
@@ -862,13 +877,14 @@ Here is the short version: three stories worth your time, one chart, and a recom
 Read the full issue in your browser.
 
 You''re receiving this because you subscribed to The Wandering Dispatch. Unsubscribe any time.', NOW() - INTERVAL 1836 MINUTE, 0, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 1836 MINUTE),
-(73, 2, 2, 3, 'seed-u2-0073', 'Dune & Co. Outfitters', 'hello@duneandco.test', 'Flash sale: 25% off for a few hours', 'Quick one, Dana.
+(75, 2, 2, NULL, 'seed-u2-0075', 'ParcelPost', 'tracking@parcelpost.test', 'Your package has shipped', 'Hi Dana,
 
-Flash sale on bestsellers: 25% off with code TWILIGHT20.
-Expires in 6 hours. After that it''s gone like a mirage.
+Your package has shipped.
 
-Dune & Co. Outfitters', NOW() - INTERVAL 1850 MINUTE, 0, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 1850 MINUTE),
-(74, 2, 2, NULL, 'seed-u2-0074', 'The Morning Grain', 'digest@morninggrain.test', 'Your weekend reading list is here', 'Good morning, Dana.
+Open the app to see more.
+
+You can change notification settings in your account.', NOW() - INTERVAL 2175 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 2175 MINUTE),
+(76, 2, 2, NULL, 'seed-u2-0076', 'The Morning Grain', 'digest@morninggrain.test', 'Your weekend reading list is here', 'Good morning, Dana.
 
 Your weekend reading list is here.
 
@@ -876,90 +892,69 @@ Here is the short version: three stories worth your time, one chart, and a recom
 
 Read the full issue in your browser.
 
-You''re receiving this because you subscribed to The Morning Grain. Unsubscribe any time.', NOW() - INTERVAL 2195 MINUTE, 0, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 2195 MINUTE),
-(75, 2, 2, NULL, 'seed-u2-0075', 'Code & Coffee Weekly', 'weekly@codeandcoffee.test', 'Issue #142: SQL joins without tears', 'Good morning, Dana.
+You''re receiving this because you subscribed to The Morning Grain. Unsubscribe any time.', NOW() - INTERVAL 2195 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 2195 MINUTE),
+(77, 2, 2, NULL, 'seed-u2-0077', 'Code & Coffee Weekly', 'weekly@codeandcoffee.test', 'Issue #143: why your CSS grid is lying to you', 'Good morning, Dana.
 
-Issue #142: SQL joins without tears.
+Issue #143: why your CSS grid is lying to you.
 
 Here is the short version: three stories worth your time, one chart, and a recommendation we can''t stop talking about.
 
 Read the full issue in your browser.
 
-You''re receiving this because you subscribed to Code & Coffee Weekly. Unsubscribe any time.', NOW() - INTERVAL 2224 MINUTE, 0, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 2224 MINUTE),
-(76, 2, 2, NULL, 'seed-u2-0076', 'ParcelPost', 'tracking@parcelpost.test', 'Delivery attempted: we missed you', 'Hi Dana,
+You''re receiving this because you subscribed to Code & Coffee Weekly. Unsubscribe any time.', NOW() - INTERVAL 2300 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 2300 MINUTE),
+(78, 2, 2, NULL, 'seed-u2-0078', 'ParcelPost', 'tracking@parcelpost.test', 'Delivery attempted: we missed you', 'Hi Dana,
 
 Delivery attempted: we missed you.
 
 Open the app to see more.
 
-You can change notification settings in your account.', NOW() - INTERVAL 2519 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 2519 MINUTE),
-(77, 2, 2, 3, 'seed-u2-0077', 'Dune & Co. Outfitters', 'hello@duneandco.test', 'Free shipping + 30% off, just because', 'Hi Dana,
+You can change notification settings in your account.', NOW() - INTERVAL 2519 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 2519 MINUTE),
+(79, 2, 2, 3, 'seed-u2-0079', 'Mirage Electronics', 'deals@mirage-electronics.test', 'Our end-of-season sale starts now', 'Hi Dana,
 
-Free shipping on every order this week, and code DRIFT12 stacks another 30% off.
+End-of-season sale: up to 35% off, no code needed. Prices drop automatically in the cart.
 
-Offer ends in 2 days.
+Sale ends in 2 days.
 
-See you soon,
-Dune & Co. Outfitters', NOW() - INTERVAL 2648 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 2648 MINUTE),
-(78, 2, 2, NULL, 'seed-u2-0078', 'Lantern Streaming', 'updates@lanternstream.test', 'New episodes of Dune Patrol are here', 'Hi Dana,
+Mirage Electronics', NOW() - INTERVAL 2688 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 2688 MINUTE),
+(80, 2, 2, NULL, 'seed-u2-0080', 'Lantern Streaming', 'updates@lanternstream.test', 'New episodes of Dune Patrol are here', 'Hi Dana,
 
 New episodes of Dune Patrol are here.
 
 Open the app to see more.
 
 You can change notification settings in your account.', NOW() - INTERVAL 2923 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 2923 MINUTE),
-(79, 2, 2, 3, 'seed-u2-0079', 'Lantern Streaming', 'hello@lanternstream.test', 'Our end-of-season sale starts now', 'Hi Dana,
+(81, 2, 2, 1, 'seed-u2-0081', 'Registrar', 'registrar@campus.test', 'Registration opens Monday', 'Registration for next term opens Monday at 8am. Check your enrollment time in the student portal.', NOW() - INTERVAL 2958 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 2958 MINUTE),
+(82, 2, 2, 3, 'seed-u2-0082', 'City Transit', 'noreply@citytransit.test', 'Monthly bus pass renewal receipt', 'Your monthly student pass has been renewed.
 
-End-of-season sale: up to 25% off, no code needed. Prices drop automatically in the cart.
+Amount: $52.85
+Reference: CT-72174
 
-Sale ends in 5 days.
+Keep this email for your records.', NOW() - INTERVAL 3008 MINUTE, 1, 0, 0, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 3008 MINUTE),
+(83, 2, 2, 3, 'seed-u2-0083', 'Nomad Noodle Bar', 'eat@nomadnoodle.test', 'Flash sale: 40% off for a few hours', 'Quick one, Dana.
 
-Lantern Streaming', NOW() - INTERVAL 3025 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 3025 MINUTE),
-(80, 2, 2, NULL, 'seed-u2-0080', 'Code & Coffee Weekly', 'weekly@codeandcoffee.test', 'Issue #145: a gentle intro to prepared statements', 'Good morning, Dana.
+Flash sale on bestsellers: 40% off with code ZEPHYR28.
+Expires in 6 hours. After that it''s gone like a mirage.
 
-Issue #145: a gentle intro to prepared statements.
+Nomad Noodle Bar', NOW() - INTERVAL 3029 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 3029 MINUTE),
+(84, 2, 2, 4, 'seed-u2-0084', 'Mom', 'mom@family.test', 'Can I borrow your charger', 'Mine died a dramatic death. Can I grab yours before class tomorrow? I''ll guard it with my life.
 
-Here is the short version: three stories worth your time, one chart, and a recommendation we can''t stop talking about.
+- Mom', NOW() - INTERVAL 3894 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 3894 MINUTE),
+(85, 2, 2, 3, 'seed-u2-0085', 'Nomad Noodle Bar', 'eat@nomadnoodle.test', '15% off everything this weekend', 'Hi Dana,
 
-Read the full issue in your browser.
+Our weekend sale is live. Take 15% off sitewide with code SUNSET25 at checkout.
 
-You''re receiving this because you subscribed to Code & Coffee Weekly. Unsubscribe any time.', NOW() - INTERVAL 3403 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 3403 MINUTE),
-(81, 2, 2, 4, 'seed-u2-0081', 'Mom', 'mom@family.test', 'Re: road trip playlist', 'Added six songs. Two of them are just desert wind sounds. You''re welcome.
+No minimum order. Offer ends in 7 days.
 
-- Mom', NOW() - INTERVAL 3705 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 3705 MINUTE),
-(82, 2, 2, NULL, 'seed-u2-0082', 'Trailhead', 'notify@trailhead.test', 'Jordan commented: "that sunset though"', 'Hi Dana,
+Happy hunting,
+The Nomad Noodle Bar team', NOW() - INTERVAL 4200 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 4200 MINUTE),
+(86, 2, 2, NULL, 'seed-u2-0086', 'ParcelPost', 'tracking@parcelpost.test', 'Your package has shipped', 'Hi Dana,
 
-Jordan commented: "that sunset though".
+Your package has shipped.
 
 Open the app to see more.
 
-You can change notification settings in your account.', NOW() - INTERVAL 3778 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 3778 MINUTE),
-(83, 2, 2, 3, 'seed-u2-0083', 'Oasis Books', 'orders@oasisbooks.test', 'Receipt for your Oasis Books order', 'Order #41063
-"Database Design for Mere Mortals" x1
-
-Total: $27.46
-Thanks for supporting an independent bookstore.', NOW() - INTERVAL 4000 MINUTE, 1, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 4000 MINUTE),
-(84, 2, 2, 2, 'seed-u2-0084', 'Cactus Coffee (shift lead)', 'shifts@cactuscoffee.test', 'Can you swap Saturday shifts?', 'Hey Dana, any chance you can swap your Saturday morning for my Sunday afternoon? Let me know by Thursday.
-
-Thanks!', NOW() - INTERVAL 4189 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 4189 MINUTE),
-(85, 2, 2, 3, 'seed-u2-0085', 'Dune & Co. Outfitters', 'hello@duneandco.test', 'Free shipping + 35% off, just because', 'Hi Dana,
-
-Free shipping on every order this week, and code SUNSET25 stacks another 35% off.
-
-Offer ends in 7 days.
-
-See you soon,
-Dune & Co. Outfitters', NOW() - INTERVAL 4202 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 4202 MINUTE),
-(86, 2, 2, 3, 'seed-u2-0086', 'Campus Bursar', 'bursar@campus.test', 'Payment received: lab fee', 'We received your payment of $18.38 for the spring lab fee.
-Receipt number: B65735
-
-The official receipt is attached as a PDF.', NOW() - INTERVAL 4329 MINUTE, 1, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 4329 MINUTE),
-(87, 2, 2, 4, 'seed-u2-0087', 'Mom', 'mom@family.test', 'Study group Thursday?', 'Hey Dana!
-
-Are we still on for study group Thursday at 6? I can bring snacks if someone else brings the whiteboard markers.
-
-- Mom', NOW() - INTERVAL 4648 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 4648 MINUTE),
-(88, 2, 2, NULL, 'seed-u2-0088', 'The Morning Grain', 'digest@morninggrain.test', 'Morning Grain: what everyone is reading before 9am', 'Good morning, Dana.
+You can change notification settings in your account.', NOW() - INTERVAL 4249 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 4249 MINUTE),
+(87, 2, 2, NULL, 'seed-u2-0087', 'The Morning Grain', 'digest@morninggrain.test', 'Morning Grain: what everyone is reading before 9am', 'Good morning, Dana.
 
 Morning Grain: what everyone is reading before 9am.
 
@@ -968,80 +963,75 @@ Here is the short version: three stories worth your time, one chart, and a recom
 Read the full issue in your browser.
 
 You''re receiving this because you subscribed to The Morning Grain. Unsubscribe any time.', NOW() - INTERVAL 4998 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 4998 MINUTE),
-(89, 2, 2, 1, 'seed-u2-0089', 'Prof. Alvarez', 'alvarez@campus.test', 'Office hours moved to Wednesday', 'Hi everyone,
+(88, 2, 2, 4, 'seed-u2-0088', 'Jordan Lee', 'jordan.lee@mail.test', 'Can I borrow your charger', 'Mine died a dramatic death. Can I grab yours before class tomorrow? I''ll guard it with my life.
 
-This week only, office hours move to Wednesday 2-4pm in room B214.
+- Jordan', NOW() - INTERVAL 5040 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 5040 MINUTE),
+(89, 2, 2, 3, 'seed-u2-0089', 'Mirage Electronics', 'orders@mirage-electronics.test', 'Order #36489 confirmed', 'Hi Dana,
 
-Prof. Alvarez', NOW() - INTERVAL 5392 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 5392 MINUTE),
-(90, 2, 2, NULL, 'seed-u2-0090', 'Trailhead', 'notify@trailhead.test', 'You have 3 new followers', 'Hi Dana,
+We''ve got your order #36489.
+USB-C charging cable (2m) x1
 
-You have 3 new followers.
-
-Open the app to see more.
-
-You can change notification settings in your account.', NOW() - INTERVAL 5615 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 5615 MINUTE),
-(91, 2, 2, 4, 'seed-u2-0091', 'Mom', 'mom@family.test', 'Dinner Sunday?', 'Want to come over for dinner on Sunday? Making the lentil soup you like.
+Total: $63.76
+Your invoice is attached. We''ll email you again when it ships.', NOW() - INTERVAL 5667 MINUTE, 1, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 5667 MINUTE),
+(90, 2, 2, 4, 'seed-u2-0090', 'Mom', 'mom@family.test', 'Dinner Sunday?', 'Want to come over for dinner on Sunday? Making the lentil soup you like.
 
 Let me know by Friday.
 - Mom', NOW() - INTERVAL 5689 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 5689 MINUTE),
-(92, 2, 2, NULL, 'seed-u2-0092', 'ParcelPost', 'tracking@parcelpost.test', 'Your package has shipped', 'Hi Dana,
+(91, 2, 2, 5, 'seed-u2-0091', 'Caravan Travel', 'trips@caravantravel.test', 'Your members-only code is inside', 'Hey Dana,
 
-Your package has shipped.
+Thanks for sticking with us. Here is a private code just for you: OASIS30
+It takes 10% off your next order.
 
-Open the app to see more.
+Expires in 6 days, so don''t let it gather dust.
 
-You can change notification settings in your account.', NOW() - INTERVAL 5718 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 5718 MINUTE),
-(93, 2, 2, 3, 'seed-u2-0093', 'Lantern Streaming', 'hello@lanternstream.test', 'Our end-of-season sale starts now', 'Hi Dana,
+Caravan Travel', NOW() - INTERVAL 5769 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 5769 MINUTE),
+(92, 2, 2, 2, 'seed-u2-0092', 'Cactus Coffee (shift lead)', 'shifts@cactuscoffee.test', 'Can you swap Saturday shifts?', 'Hey Dana, any chance you can swap your Saturday morning for my Sunday afternoon? Let me know by Thursday.
 
-End-of-season sale: up to 30% off, no code needed. Prices drop automatically in the cart.
-
-Sale ends in 6 days.
-
-Lantern Streaming', NOW() - INTERVAL 5793 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 5793 MINUTE),
-(94, 2, 2, 1, 'seed-u2-0094', 'Prof. Alvarez', 'alvarez@campus.test', 'CIS 291: final demo schedule', 'Hi all,
-
-Final project demos run next week. Each team gets 10 minutes plus 5 minutes of questions. The schedule is attached.
-
-Bring your laptop and make sure your SQL file imports cleanly.
-
-Prof. Alvarez', NOW() - INTERVAL 6024 MINUTE, 1, 0, 1, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 6024 MINUTE),
-(95, 2, 2, 4, 'seed-u2-0095', 'Mom', 'mom@family.test', 'Can I borrow your charger', 'Mine died a dramatic death. Can I grab yours before class tomorrow? I''ll guard it with my life.
+Thanks!', NOW() - INTERVAL 5880 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 5880 MINUTE),
+(93, 2, 2, 4, 'seed-u2-0093', 'Mom', 'mom@family.test', 'Can I borrow your charger', 'Mine died a dramatic death. Can I grab yours before class tomorrow? I''ll guard it with my life.
 
 - Mom', NOW() - INTERVAL 6239 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 6239 MINUTE),
-(96, 2, 2, 1, 'seed-u2-0096', 'Registrar', 'registrar@campus.test', 'Registration opens Monday', 'Registration for next term opens Monday at 8am. Check your enrollment time in the student portal.', NOW() - INTERVAL 6401 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 6401 MINUTE),
-(97, 2, 2, 4, 'seed-u2-0097', 'Jordan Lee', 'jordan.lee@mail.test', 'Can I borrow your charger', 'Mine died a dramatic death. Can I grab yours before class tomorrow? I''ll guard it with my life.
+(94, 2, 2, 4, 'seed-u2-0094', 'Jordan Lee', 'jordan.lee@mail.test', 'Can I borrow your charger', 'Mine died a dramatic death. Can I grab yours before class tomorrow? I''ll guard it with my life.
 
 - Jordan', NOW() - INTERVAL 6441 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 6441 MINUTE),
-(98, 2, 2, 4, 'seed-u2-0098', 'Mom', 'mom@family.test', 'Notes from today', 'Here are my notes from today''s lecture in case you missed the part about foreign keys.
+(95, 2, 2, NULL, 'seed-u2-0095', 'Campus Crier', 'crier@campus.test', 'Campus Crier: the food truck lineup is back', 'Good morning, Dana.
+
+Campus Crier: the food truck lineup is back.
+
+Here is the short version: three stories worth your time, one chart, and a recommendation we can''t stop talking about.
+
+Read the full issue in your browser.
+
+You''re receiving this because you subscribed to Campus Crier. Unsubscribe any time.', NOW() - INTERVAL 6674 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 6674 MINUTE),
+(96, 2, 2, 3, 'seed-u2-0096', 'Mirage Electronics', 'orders@mirage-electronics.test', 'Order #69831 confirmed', 'Hi Dana,
+
+We''ve got your order #69831.
+USB-C charging cable (2m) x1
+
+Total: $63.13
+Your invoice is attached. We''ll email you again when it ships.', NOW() - INTERVAL 6734 MINUTE, 1, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 6734 MINUTE),
+(97, 2, 2, 4, 'seed-u2-0097', 'Mom', 'mom@family.test', 'Notes from today', 'Here are my notes from today''s lecture in case you missed the part about foreign keys.
 
 Attached as a PDF.
 - Mom', NOW() - INTERVAL 6772 MINUTE, 1, 0, 1, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 6772 MINUTE),
-(99, 2, 2, 1, 'seed-u2-0099', 'Campus Career Center', 'careers@campus.test', 'Internship fair next Tuesday', 'Over 40 employers are coming to the spring internship fair. Bring a few copies of your resume.
+(98, 2, 2, 1, 'seed-u2-0098', 'Campus Career Center', 'careers@campus.test', 'Internship fair next Tuesday', 'Over 40 employers are coming to the spring internship fair. Bring a few copies of your resume.
 
-Tuesday, 11am-3pm, Student Center ballroom.', NOW() - INTERVAL 6793 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 6793 MINUTE),
-(100, 2, 2, 3, 'seed-u2-0100', 'Mirage Electronics', 'orders@mirage-electronics.test', 'Order #21290 confirmed', 'Hi Dana,
+Tuesday, 11am-3pm, Student Center ballroom.', NOW() - INTERVAL 6853 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 6853 MINUTE),
+(99, 2, 2, 3, 'seed-u2-0099', 'Cactus Coffee Roasters', 'receipts@cactuscoffee.test', 'Your receipt from Cactus Coffee Roasters', 'Thanks for your order!
 
-We''ve got your order #21290.
-USB-C charging cable (2m) x1
+Order #99262
+1 x Golden Hour blend, 340g ... $70.29
 
-Total: $41.11
-Your invoice is attached. We''ll email you again when it ships.', NOW() - INTERVAL 6975 MINUTE, 1, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 6975 MINUTE),
-(101, 2, 2, 3, 'seed-u2-0101', 'Oasis Books', 'offers@oasisbooks.test', 'Free shipping + 25% off, just because', 'Hi Dana,
+Total charged: $70.29
+A PDF receipt is attached.', NOW() - INTERVAL 6913 MINUTE, 1, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 6913 MINUTE),
+(100, 2, 2, 3, 'seed-u2-0100', 'Nomad Noodle Bar', 'eat@nomadnoodle.test', 'Our end-of-season sale starts now', 'Hi Dana,
 
-Free shipping on every order this week, and code MIRAGE40 stacks another 25% off.
+End-of-season sale: up to 15% off, no code needed. Prices drop automatically in the cart.
 
-Offer ends in 3 days.
+Sale ends in 3 days.
 
-See you soon,
-Oasis Books', NOW() - INTERVAL 7204 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 7204 MINUTE),
-(102, 2, 2, 3, 'seed-u2-0102', 'Mirage Electronics', 'orders@mirage-electronics.test', 'Order #46384 confirmed', 'Hi Dana,
-
-We''ve got your order #46384.
-USB-C charging cable (2m) x1
-
-Total: $75.09
-Your invoice is attached. We''ll email you again when it ships.', NOW() - INTERVAL 7246 MINUTE, 1, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 7246 MINUTE),
-(103, 2, 2, NULL, 'seed-u2-0103', 'The Morning Grain', 'digest@morninggrain.test', 'Your weekend reading list is here', 'Good morning, Dana.
+Nomad Noodle Bar', NOW() - INTERVAL 7213 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 7213 MINUTE),
+(101, 2, 2, NULL, 'seed-u2-0101', 'The Morning Grain', 'digest@morninggrain.test', 'Your weekend reading list is here', 'Good morning, Dana.
 
 Your weekend reading list is here.
 
@@ -1050,7 +1040,7 @@ Here is the short version: three stories worth your time, one chart, and a recom
 Read the full issue in your browser.
 
 You''re receiving this because you subscribed to The Morning Grain. Unsubscribe any time.', NOW() - INTERVAL 7555 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 7555 MINUTE),
-(104, 2, 2, NULL, 'seed-u2-0104', 'The Wandering Dispatch', 'letters@wandering.test', 'Letter from a salt flat', 'Good morning, Dana.
+(102, 2, 2, NULL, 'seed-u2-0102', 'The Wandering Dispatch', 'letters@wandering.test', 'Letter from a salt flat', 'Good morning, Dana.
 
 Letter from a salt flat.
 
@@ -1059,7 +1049,7 @@ Here is the short version: three stories worth your time, one chart, and a recom
 Read the full issue in your browser.
 
 You''re receiving this because you subscribed to The Wandering Dispatch. Unsubscribe any time.', NOW() - INTERVAL 7885 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 7885 MINUTE),
-(105, 2, 2, NULL, 'seed-u2-0105', 'The Morning Grain', 'digest@morninggrain.test', 'Your weekend reading list is here', 'Good morning, Dana.
+(103, 2, 2, NULL, 'seed-u2-0103', 'The Morning Grain', 'digest@morninggrain.test', 'Your weekend reading list is here', 'Good morning, Dana.
 
 Your weekend reading list is here.
 
@@ -1068,17 +1058,19 @@ Here is the short version: three stories worth your time, one chart, and a recom
 Read the full issue in your browser.
 
 You''re receiving this because you subscribed to The Morning Grain. Unsubscribe any time.', NOW() - INTERVAL 7979 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 7979 MINUTE),
-(106, 2, 2, 3, 'seed-u2-0106', 'Mirage Electronics', 'orders@mirage-electronics.test', 'Order #80515 confirmed', 'Hi Dana,
+(104, 2, 2, 1, 'seed-u2-0104', 'Campus Career Center', 'careers@campus.test', 'Internship fair next Tuesday', 'Over 40 employers are coming to the spring internship fair. Bring a few copies of your resume.
 
-We''ve got your order #80515.
-USB-C charging cable (2m) x1
+Tuesday, 11am-3pm, Student Center ballroom.', NOW() - INTERVAL 8342 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 8342 MINUTE),
+(105, 2, 2, NULL, 'seed-u2-0105', 'Code & Coffee Weekly', 'weekly@codeandcoffee.test', 'Issue #143: why your CSS grid is lying to you', 'Good morning, Dana.
 
-Total: $7.12
-Your invoice is attached. We''ll email you again when it ships.', NOW() - INTERVAL 8141 MINUTE, 1, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 8141 MINUTE),
-(107, 2, 2, 1, 'seed-u2-0107', 'Campus Career Center', 'careers@campus.test', 'Internship fair next Tuesday', 'Over 40 employers are coming to the spring internship fair. Bring a few copies of your resume.
+Issue #143: why your CSS grid is lying to you.
 
-Tuesday, 11am-3pm, Student Center ballroom.', NOW() - INTERVAL 8147 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 8147 MINUTE),
-(108, 2, 2, NULL, 'seed-u2-0108', 'Campus Crier', 'crier@campus.test', 'Campus Crier: the food truck lineup is back', 'Good morning, Dana.
+Here is the short version: three stories worth your time, one chart, and a recommendation we can''t stop talking about.
+
+Read the full issue in your browser.
+
+You''re receiving this because you subscribed to Code & Coffee Weekly. Unsubscribe any time.', NOW() - INTERVAL 8356 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 8356 MINUTE),
+(106, 2, 2, NULL, 'seed-u2-0106', 'Campus Crier', 'crier@campus.test', 'Campus Crier: the food truck lineup is back', 'Good morning, Dana.
 
 Campus Crier: the food truck lineup is back.
 
@@ -1087,93 +1079,29 @@ Here is the short version: three stories worth your time, one chart, and a recom
 Read the full issue in your browser.
 
 You''re receiving this because you subscribed to Campus Crier. Unsubscribe any time.', NOW() - INTERVAL 8373 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 8373 MINUTE),
-(109, 2, 2, 3, 'seed-u2-0109', 'Mirage Electronics', 'deals@mirage-electronics.test', 'Our end-of-season sale starts now', 'Hi Dana,
+(107, 2, 2, 3, 'seed-u2-0107', 'Oasis Books', 'offers@oasisbooks.test', '30% off everything this weekend', 'Hi Dana,
 
-End-of-season sale: up to 35% off, no code needed. Prices drop automatically in the cart.
+Our weekend sale is live. Take 30% off sitewide with code CARAVAN10 at checkout.
 
-Sale ends in 9 days.
+No minimum order. Offer ends in 9 days.
 
-Mirage Electronics', NOW() - INTERVAL 8407 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 8407 MINUTE),
-(110, 2, 2, 3, 'seed-u2-0110', 'City Transit', 'noreply@citytransit.test', 'Monthly bus pass renewal receipt', 'Your monthly student pass has been renewed.
-
-Amount: $68.07
-Reference: CT-22132
-
-Keep this email for your records.', NOW() - INTERVAL 9196 MINUTE, 1, 0, 0, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 9196 MINUTE),
-(111, 3, 3, NULL, 'seed-u3-0111', 'Caravan Travel', 'trips@caravantravel.test', 'Your members-only code is inside', 'Hey Sam,
-
-Thanks for sticking with us. Here is a private code just for you: NOODLE5
-It takes 30% off your next order.
-
-Expires in 5 days, so don''t let it gather dust.
-
-Caravan Travel', TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') - INTERVAL 461 MINUTE, 1, 1, 0, 0, 0, 1, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') + INTERVAL 30 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') - INTERVAL 461 MINUTE),
-(112, 3, 3, NULL, 'seed-u3-0112', 'Campus Crier', 'crier@campus.test', 'Campus Crier: library hours extended for finals', 'Good morning, Sam.
-
-Campus Crier: library hours extended for finals.
-
-Here is the short version: three stories worth your time, one chart, and a recommendation we can''t stop talking about.
-
-Read the full issue in your browser.
-
-You''re receiving this because you subscribed to Campus Crier. Unsubscribe any time.', TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:00:00') - INTERVAL 231 MINUTE, 1, 1, 0, 1, 0, 0, TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:00:00') + INTERVAL 30 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:00:00') - INTERVAL 231 MINUTE),
-(113, 3, 3, 8, 'seed-u3-0113', 'Mom', 'mom@family.test', 'pics from the hike', 'Finally uploaded them. The one of you pretending to be a cactus is my favorite.
-
-Photos attached!
-- Mom', TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') - INTERVAL 436 MINUTE, 1, 1, 1, 0, 0, 0, TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') + INTERVAL 30 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') - INTERVAL 436 MINUTE),
-(114, 3, 3, 6, 'seed-u3-0114', 'Prof. Alvarez', 'alvarez@campus.test', 'CIS 291: final demo schedule', 'Hi all,
+Happy hunting,
+The Oasis Books team', NOW() - INTERVAL 8430 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 8430 MINUTE),
+(108, 2, 2, 1, 'seed-u2-0108', 'Prof. Alvarez', 'alvarez@campus.test', 'CIS 291: final demo schedule', 'Hi all,
 
 Final project demos run next week. Each team gets 10 minutes plus 5 minutes of questions. The schedule is attached.
 
 Bring your laptop and make sure your SQL file imports cleanly.
 
-Prof. Alvarez', TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '12:00:00') - INTERVAL 127 MINUTE, 1, 1, 1, 0, 0, 0, TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '12:00:00') + INTERVAL 30 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '12:00:00') - INTERVAL 127 MINUTE),
-(115, 3, 3, NULL, 'seed-u3-0115', 'ParcelPost', 'tracking@parcelpost.test', 'Your package is out for delivery', 'Hi Sam,
+Prof. Alvarez', NOW() - INTERVAL 8501 MINUTE, 1, 0, 1, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 8501 MINUTE),
+(109, 3, 3, NULL, 'seed-u3-0109', 'Nomad Noodle Bar', 'eat@nomadnoodle.test', 'Our end-of-season sale starts now', 'Hi Sam,
 
-Your package is out for delivery.
+End-of-season sale: up to 10% off, no code needed. Prices drop automatically in the cart.
 
-Open the app to see more.
+Sale ends in 7 days.
 
-You can change notification settings in your account.', TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '12:00:00') - INTERVAL 468 MINUTE, 1, 1, 0, 0, 0, 0, TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '12:00:00') + INTERVAL 30 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '12:00:00') - INTERVAL 468 MINUTE),
-(116, 3, 3, NULL, 'seed-u3-0116', 'Lantern Streaming', 'hello@lanternstream.test', '25% off everything this weekend', 'Hi Sam,
-
-Our weekend sale is live. Take 25% off sitewide with code LANTERN3 at checkout.
-
-No minimum order. Offer ends in 7 days.
-
-Happy hunting,
-The Lantern Streaming team', TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') - INTERVAL 372 MINUTE, 1, 1, 0, 0, 0, 1, TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') + INTERVAL 30 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') - INTERVAL 372 MINUTE),
-(117, 3, 3, NULL, 'seed-u3-0117', 'Campus Crier', 'crier@campus.test', 'Campus Crier: library hours extended for finals', 'Good morning, Sam.
-
-Campus Crier: library hours extended for finals.
-
-Here is the short version: three stories worth your time, one chart, and a recommendation we can''t stop talking about.
-
-Read the full issue in your browser.
-
-You''re receiving this because you subscribed to Campus Crier. Unsubscribe any time.', NOW() - INTERVAL 7273 MINUTE, 0, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 7273 MINUTE),
-(118, 3, 3, 8, 'seed-u3-0118', 'Priya Raman', 'priya.r@mail.test', 'Study group Thursday?', 'Hey Sam!
-
-Are we still on for study group Thursday at 6? I can bring snacks if someone else brings the whiteboard markers.
-
-- Priya', NOW() - INTERVAL 3144 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 3144 MINUTE),
-(119, 3, 3, 6, 'seed-u3-0119', 'Campus Career Center', 'careers@campus.test', 'Internship fair next Tuesday', 'Over 40 employers are coming to the spring internship fair. Bring a few copies of your resume.
-
-Tuesday, 11am-3pm, Student Center ballroom.', NOW() - INTERVAL 6799 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 6799 MINUTE),
-(120, 3, 3, NULL, 'seed-u3-0120', 'Lantern Streaming', 'updates@lanternstream.test', 'Continue watching where you left off', 'Hi Sam,
-
-Continue watching where you left off.
-
-Open the app to see more.
-
-You can change notification settings in your account.', NOW() - INTERVAL 7898 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 7898 MINUTE),
-(121, 3, 3, NULL, 'seed-u3-0121', 'Dune & Co. Outfitters', 'hello@duneandco.test', 'Flash sale: 25% off for a few hours', 'Quick one, Sam.
-
-Flash sale on bestsellers: 25% off with code DUSK35.
-Expires in 6 hours. After that it''s gone like a mirage.
-
-Dune & Co. Outfitters', NOW() - INTERVAL 1889 MINUTE, 0, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 1889 MINUTE),
-(122, 3, 3, NULL, 'seed-u3-0122', 'Campus Crier', 'crier@campus.test', 'Campus Crier: the food truck lineup is back', 'Good morning, Sam.
+Nomad Noodle Bar', TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') - INTERVAL 163 MINUTE, 1, 1, 0, 0, 0, 1, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') + INTERVAL 30 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') - INTERVAL 163 MINUTE),
+(110, 3, 3, NULL, 'seed-u3-0110', 'Campus Crier', 'crier@campus.test', 'Campus Crier: the food truck lineup is back', 'Good morning, Sam.
 
 Campus Crier: the food truck lineup is back.
 
@@ -1181,66 +1109,129 @@ Here is the short version: three stories worth your time, one chart, and a recom
 
 Read the full issue in your browser.
 
-You''re receiving this because you subscribed to Campus Crier. Unsubscribe any time.', NOW() - INTERVAL 3308 MINUTE, 0, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 3308 MINUTE),
-(123, 3, 3, 8, 'seed-u3-0123', 'Jordan Lee', 'jordan.lee@mail.test', 'Notes from today', 'Here are my notes from today''s lecture in case you missed the part about foreign keys.
+You''re receiving this because you subscribed to Campus Crier. Unsubscribe any time.', TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:00:00') - INTERVAL 294 MINUTE, 1, 1, 0, 1, 0, 0, TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:00:00') + INTERVAL 30 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:00:00') - INTERVAL 294 MINUTE),
+(111, 3, 3, 8, 'seed-u3-0111', 'Priya Raman', 'priya.r@mail.test', 'Study group Thursday?', 'Hey Sam!
 
-Attached as a PDF.
-- Jordan', NOW() - INTERVAL 4935 MINUTE, 0, 0, 1, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 4935 MINUTE),
-(124, 3, 3, 6, 'seed-u3-0124', 'Prof. Alvarez', 'alvarez@campus.test', 'Office hours moved to Wednesday', 'Hi everyone,
+Are we still on for study group Thursday at 6? I can bring snacks if someone else brings the whiteboard markers.
 
-This week only, office hours move to Wednesday 2-4pm in room B214.
+- Priya', TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') - INTERVAL 278 MINUTE, 1, 1, 0, 0, 0, 0, TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') + INTERVAL 30 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') - INTERVAL 278 MINUTE),
+(112, 3, 3, 6, 'seed-u3-0112', 'Prof. Alvarez', 'alvarez@campus.test', 'CIS 291: final demo schedule', 'Hi all,
 
-Prof. Alvarez', NOW() - INTERVAL 4449 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 4449 MINUTE),
-(125, 3, 3, NULL, 'seed-u3-0125', 'ParcelPost', 'tracking@parcelpost.test', 'Your package has shipped', 'Hi Sam,
+Final project demos run next week. Each team gets 10 minutes plus 5 minutes of questions. The schedule is attached.
+
+Bring your laptop and make sure your SQL file imports cleanly.
+
+Prof. Alvarez', TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '12:00:00') - INTERVAL 339 MINUTE, 1, 1, 1, 0, 0, 0, TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '12:00:00') + INTERVAL 30 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '12:00:00') - INTERVAL 339 MINUTE),
+(113, 3, 3, NULL, 'seed-u3-0113', 'ParcelPost', 'tracking@parcelpost.test', 'Your package has shipped', 'Hi Sam,
 
 Your package has shipped.
 
 Open the app to see more.
 
-You can change notification settings in your account.', NOW() - INTERVAL 1255 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 1255 MINUTE),
-(126, 3, 3, NULL, 'seed-u3-0126', 'Sandstone Sneakers', 'news@sandstonesneakers.test', '10% off everything this weekend', 'Hi Sam,
+You can change notification settings in your account.', TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '12:00:00') - INTERVAL 461 MINUTE, 1, 1, 0, 0, 0, 0, TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '12:00:00') + INTERVAL 30 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '12:00:00') - INTERVAL 461 MINUTE),
+(114, 3, 3, NULL, 'seed-u3-0114', 'Sandstone Sneakers', 'news@sandstonesneakers.test', 'Your members-only code is inside', 'Hey Sam,
 
-Our weekend sale is live. Take 10% off sitewide with code SIFT20 at checkout.
+Thanks for sticking with us. Here is a private code just for you: LANTERN3
+It takes 10% off your next order.
 
-No minimum order. Offer ends in 3 days.
+Expires in 6 days, so don''t let it gather dust.
 
-Happy hunting,
-The Sandstone Sneakers team', NOW() - INTERVAL 1374 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 1374 MINUTE),
-(127, 3, 3, NULL, 'seed-u3-0127', 'Campus Crier', 'crier@campus.test', 'Campus Crier: the food truck lineup is back', 'Good morning, Sam.
+Sandstone Sneakers', TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') - INTERVAL 436 MINUTE, 1, 1, 0, 0, 0, 1, TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') + INTERVAL 30 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') - INTERVAL 436 MINUTE),
+(115, 3, 3, NULL, 'seed-u3-0115', 'Campus Crier', 'crier@campus.test', 'Campus Crier: library hours extended for finals', 'Good morning, Sam.
 
-Campus Crier: the food truck lineup is back.
+Campus Crier: library hours extended for finals.
 
 Here is the short version: three stories worth your time, one chart, and a recommendation we can''t stop talking about.
 
 Read the full issue in your browser.
 
-You''re receiving this because you subscribed to Campus Crier. Unsubscribe any time.', NOW() - INTERVAL 8482 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 8482 MINUTE),
-(128, 3, 3, 8, 'seed-u3-0128', 'Jordan Lee', 'jordan.lee@mail.test', 'Dinner Sunday?', 'Want to come over for dinner on Sunday? Making the lentil soup you like.
+You''re receiving this because you subscribed to Campus Crier. Unsubscribe any time.', NOW() - INTERVAL 4864 MINUTE, 0, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 4864 MINUTE),
+(116, 3, 3, 8, 'seed-u3-0116', 'Mom', 'mom@family.test', 'Notes from today', 'Here are my notes from today''s lecture in case you missed the part about foreign keys.
+
+Attached as a PDF.
+- Mom', NOW() - INTERVAL 8353 MINUTE, 0, 0, 1, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 8353 MINUTE),
+(117, 3, 3, 6, 'seed-u3-0117', 'Campus Career Center', 'careers@campus.test', 'Internship fair next Tuesday', 'Over 40 employers are coming to the spring internship fair. Bring a few copies of your resume.
+
+Tuesday, 11am-3pm, Student Center ballroom.', NOW() - INTERVAL 7190 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 7190 MINUTE),
+(118, 3, 3, NULL, 'seed-u3-0118', 'ParcelPost', 'tracking@parcelpost.test', 'Your package has shipped', 'Hi Sam,
+
+Your package has shipped.
+
+Open the app to see more.
+
+You can change notification settings in your account.', NOW() - INTERVAL 715 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 715 MINUTE),
+(119, 3, 3, NULL, 'seed-u3-0119', 'Caravan Travel', 'trips@caravantravel.test', 'Flash sale: 35% off for a few hours', 'Quick one, Sam.
+
+Flash sale on bestsellers: 35% off with code DUSK35.
+Expires in 6 hours. After that it''s gone like a mirage.
+
+Caravan Travel', NOW() - INTERVAL 3144 MINUTE, 0, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 3144 MINUTE),
+(120, 3, 3, NULL, 'seed-u3-0120', 'Campus Crier', 'crier@campus.test', 'Campus Crier: library hours extended for finals', 'Good morning, Sam.
+
+Campus Crier: library hours extended for finals.
+
+Here is the short version: three stories worth your time, one chart, and a recommendation we can''t stop talking about.
+
+Read the full issue in your browser.
+
+You''re receiving this because you subscribed to Campus Crier. Unsubscribe any time.', NOW() - INTERVAL 2508 MINUTE, 0, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 2508 MINUTE),
+(121, 3, 3, 8, 'seed-u3-0121', 'Jordan Lee', 'jordan.lee@mail.test', 'Re: road trip playlist', 'Added six songs. Two of them are just desert wind sounds. You''re welcome.
+
+- Jordan', NOW() - INTERVAL 8101 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 8101 MINUTE),
+(122, 3, 3, 6, 'seed-u3-0122', 'Prof. Alvarez', 'alvarez@campus.test', 'Office hours moved to Wednesday', 'Hi everyone,
+
+This week only, office hours move to Wednesday 2-4pm in room B214.
+
+Prof. Alvarez', NOW() - INTERVAL 1452 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 1452 MINUTE),
+(123, 3, 3, NULL, 'seed-u3-0123', 'ParcelPost', 'tracking@parcelpost.test', 'Your package has shipped', 'Hi Sam,
+
+Your package has shipped.
+
+Open the app to see more.
+
+You can change notification settings in your account.', NOW() - INTERVAL 1889 MINUTE, 0, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 1889 MINUTE),
+(124, 3, 3, NULL, 'seed-u3-0124', 'Lantern Streaming', 'hello@lanternstream.test', 'Your members-only code is inside', 'Hey Sam,
+
+Thanks for sticking with us. Here is a private code just for you: SIFT20
+It takes 35% off your next order.
+
+Expires in 5 days, so don''t let it gather dust.
+
+Lantern Streaming', NOW() - INTERVAL 4935 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 4935 MINUTE),
+(125, 3, 3, NULL, 'seed-u3-0125', 'Campus Crier', 'crier@campus.test', 'Campus Crier: library hours extended for finals', 'Good morning, Sam.
+
+Campus Crier: library hours extended for finals.
+
+Here is the short version: three stories worth your time, one chart, and a recommendation we can''t stop talking about.
+
+Read the full issue in your browser.
+
+You''re receiving this because you subscribed to Campus Crier. Unsubscribe any time.', NOW() - INTERVAL 5170 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 5170 MINUTE),
+(126, 3, 3, 8, 'seed-u3-0126', 'Jordan Lee', 'jordan.lee@mail.test', 'Dinner Sunday?', 'Want to come over for dinner on Sunday? Making the lentil soup you like.
 
 Let me know by Friday.
-- Jordan', NOW() - INTERVAL 6458 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 6458 MINUTE),
-(129, 3, 3, 6, 'seed-u3-0129', 'Prof. Alvarez', 'alvarez@campus.test', 'CIS 291: final demo schedule', 'Hi all,
+- Jordan', NOW() - INTERVAL 1285 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 1285 MINUTE),
+(127, 3, 3, 6, 'seed-u3-0127', 'Prof. Alvarez', 'alvarez@campus.test', 'CIS 291: final demo schedule', 'Hi all,
 
 Final project demos run next week. Each team gets 10 minutes plus 5 minutes of questions. The schedule is attached.
 
 Bring your laptop and make sure your SQL file imports cleanly.
 
-Prof. Alvarez', NOW() - INTERVAL 6722 MINUTE, 1, 0, 1, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 6722 MINUTE),
-(130, 3, 3, NULL, 'seed-u3-0130', 'ParcelPost', 'tracking@parcelpost.test', 'Your package is out for delivery', 'Hi Sam,
+Prof. Alvarez', NOW() - INTERVAL 2916 MINUTE, 1, 0, 1, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 2916 MINUTE),
+(128, 3, 3, NULL, 'seed-u3-0128', 'Trailhead', 'notify@trailhead.test', 'Your weekly Trailhead recap', 'Hi Sam,
 
-Your package is out for delivery.
+Your weekly Trailhead recap.
 
 Open the app to see more.
 
-You can change notification settings in your account.', NOW() - INTERVAL 4303 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 4303 MINUTE),
-(131, 3, 3, NULL, 'seed-u3-0131', 'Nomad Noodle Bar', 'eat@nomadnoodle.test', 'Our end-of-season sale starts now', 'Hi Sam,
+You can change notification settings in your account.', NOW() - INTERVAL 1374 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 1374 MINUTE),
+(129, 3, 3, NULL, 'seed-u3-0129', 'Nomad Noodle Bar', 'eat@nomadnoodle.test', 'Flash sale: 10% off for a few hours', 'Quick one, Sam.
 
-End-of-season sale: up to 15% off, no code needed. Prices drop automatically in the cart.
+Flash sale on bestsellers: 10% off with code CAMEL12.
+Expires in 6 hours. After that it''s gone like a mirage.
 
-Sale ends in 3 days.
-
-Nomad Noodle Bar', NOW() - INTERVAL 7664 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 7664 MINUTE),
-(132, 3, 3, NULL, 'seed-u3-0132', 'Campus Crier', 'crier@campus.test', 'Campus Crier: the food truck lineup is back', 'Good morning, Sam.
+Nomad Noodle Bar', NOW() - INTERVAL 6458 MINUTE, 1, 0, 0, 0, 0, 1, NULL, NULL, NOW() - INTERVAL 6458 MINUTE),
+(130, 3, 3, NULL, 'seed-u3-0130', 'Campus Crier', 'crier@campus.test', 'Campus Crier: the food truck lineup is back', 'Good morning, Sam.
 
 Campus Crier: the food truck lineup is back.
 
@@ -1248,22 +1239,21 @@ Here is the short version: three stories worth your time, one chart, and a recom
 
 Read the full issue in your browser.
 
-You''re receiving this because you subscribed to Campus Crier. Unsubscribe any time.', NOW() - INTERVAL 2390 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 2390 MINUTE),
-(133, 3, 3, 8, 'seed-u3-0133', 'Priya Raman', 'priya.r@mail.test', 'Notes from today', 'Here are my notes from today''s lecture in case you missed the part about foreign keys.
+You''re receiving this because you subscribed to Campus Crier. Unsubscribe any time.', NOW() - INTERVAL 5977 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 5977 MINUTE),
+(131, 3, 3, 8, 'seed-u3-0131', 'Priya Raman', 'priya.r@mail.test', 'Can I borrow your charger', 'Mine died a dramatic death. Can I grab yours before class tomorrow? I''ll guard it with my life.
 
-Attached as a PDF.
-- Priya', NOW() - INTERVAL 3205 MINUTE, 1, 0, 1, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 3205 MINUTE),
-(134, 3, 3, 6, 'seed-u3-0134', 'Campus Career Center', 'careers@campus.test', 'Internship fair next Tuesday', 'Over 40 employers are coming to the spring internship fair. Bring a few copies of your resume.
+- Priya', NOW() - INTERVAL 5057 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 5057 MINUTE),
+(132, 3, 3, 6, 'seed-u3-0132', 'Campus Career Center', 'careers@campus.test', 'Internship fair next Tuesday', 'Over 40 employers are coming to the spring internship fair. Bring a few copies of your resume.
 
-Tuesday, 11am-3pm, Student Center ballroom.', NOW() - INTERVAL 3721 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 3721 MINUTE),
-(135, 3, 3, NULL, 'seed-u3-0135', 'ParcelPost', 'tracking@parcelpost.test', 'Your package is out for delivery', 'Hi Sam,
+Tuesday, 11am-3pm, Student Center ballroom.', NOW() - INTERVAL 6387 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 6387 MINUTE),
+(133, 3, 3, NULL, 'seed-u3-0133', 'Trailhead', 'notify@trailhead.test', 'Jordan commented: "that sunset though"', 'Hi Sam,
 
-Your package is out for delivery.
+Jordan commented: "that sunset though".
 
 Open the app to see more.
 
-You can change notification settings in your account.', NOW() - INTERVAL 6789 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 6789 MINUTE),
-(136, 1, 1, NULL, 'seed-u1-0136', 'Code & Coffee Weekly', 'weekly@codeandcoffee.test', 'Issue #143: why your CSS grid is lying to you', 'Good morning, Rosa.
+You can change notification settings in your account.', NOW() - INTERVAL 7664 MINUTE, 1, 0, 0, 0, 0, 0, NULL, NULL, NOW() - INTERVAL 7664 MINUTE),
+(134, 1, 1, NULL, 'seed-u1-0134', 'Code & Coffee Weekly', 'weekly@codeandcoffee.test', 'Issue #143: why your CSS grid is lying to you', 'Good morning, Rosa.
 
 Issue #143: why your CSS grid is lying to you.
 
@@ -1272,11 +1262,13 @@ Here is the short version: three stories worth your time, one chart, and a recom
 Read the full issue in your browser.
 
 You''re receiving this because you subscribed to Code & Coffee Weekly. Unsubscribe any time.', TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:00:00') - INTERVAL 300 MINUTE, 1, 1, 0, 1, 0, 0, TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:00:00') + INTERVAL 0 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:00:00') - INTERVAL 300 MINUTE),
-(137, 1, 1, 10, 'seed-u1-0137', 'Campus Bursar', 'bursar@campus.test', 'Payment received: lab fee', 'We received your payment of $68.69 for the spring lab fee.
-Receipt number: B47035
+(135, 1, 1, 10, 'seed-u1-0135', 'City Transit', 'noreply@citytransit.test', 'Monthly bus pass renewal receipt', 'Your monthly student pass has been renewed.
 
-The official receipt is attached as a PDF.', TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') - INTERVAL 300 MINUTE, 1, 1, 1, 0, 1, 0, TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') + INTERVAL 0 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') - INTERVAL 300 MINUTE),
-(138, 1, 1, NULL, 'seed-u1-0138', 'Code & Coffee Weekly', 'weekly@codeandcoffee.test', 'Issue #143: why your CSS grid is lying to you', 'Good morning, Rosa.
+Amount: $63.68
+Reference: CT-79438
+
+Keep this email for your records.', TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') - INTERVAL 300 MINUTE, 1, 1, 0, 0, 1, 0, TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') + INTERVAL 0 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') - INTERVAL 300 MINUTE),
+(136, 1, 1, NULL, 'seed-u1-0136', 'Code & Coffee Weekly', 'weekly@codeandcoffee.test', 'Issue #143: why your CSS grid is lying to you', 'Good morning, Rosa.
 
 Issue #143: why your CSS grid is lying to you.
 
@@ -1285,40 +1277,11 @@ Here is the short version: three stories worth your time, one chart, and a recom
 Read the full issue in your browser.
 
 You''re receiving this because you subscribed to Code & Coffee Weekly. Unsubscribe any time.', TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '12:00:00') - INTERVAL 300 MINUTE, 1, 1, 0, 1, 0, 0, TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '12:00:00') + INTERVAL 0 MINUTE, NULL, TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '12:00:00') - INTERVAL 300 MINUTE),
-(139, 1, 1, 10, 'seed-u1-0139', 'Campus Bursar', 'bursar@campus.test', 'Payment received: lab fee', 'We received your payment of $54.95 for the spring lab fee.
-Receipt number: B95049
+(137, 1, 1, 10, 'seed-u1-0137', 'Campus Bursar', 'bursar@campus.test', 'Payment received: lab fee', 'We received your payment of $30.27 for the spring lab fee.
+Receipt number: B42338
 
-The official receipt is attached as a PDF.', NOW() - INTERVAL 1236 MINUTE, 0, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 1236 MINUTE),
-(140, 1, 1, NULL, 'seed-u1-0140', 'Code & Coffee Weekly', 'weekly@codeandcoffee.test', 'Issue #142: SQL joins without tears', 'Good morning, Rosa.
-
-Issue #142: SQL joins without tears.
-
-Here is the short version: three stories worth your time, one chart, and a recommendation we can''t stop talking about.
-
-Read the full issue in your browser.
-
-You''re receiving this because you subscribed to Code & Coffee Weekly. Unsubscribe any time.', NOW() - INTERVAL 3514 MINUTE, 0, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 3514 MINUTE),
-(141, 1, 1, 10, 'seed-u1-0141', 'Campus Bursar', 'bursar@campus.test', 'Payment received: lab fee', 'We received your payment of $37.38 for the spring lab fee.
-Receipt number: B98965
-
-The official receipt is attached as a PDF.', NOW() - INTERVAL 5853 MINUTE, 0, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 5853 MINUTE),
-(142, 1, 1, NULL, 'seed-u1-0142', 'Code & Coffee Weekly', 'weekly@codeandcoffee.test', 'Issue #145: a gentle intro to prepared statements', 'Good morning, Rosa.
-
-Issue #145: a gentle intro to prepared statements.
-
-Here is the short version: three stories worth your time, one chart, and a recommendation we can''t stop talking about.
-
-Read the full issue in your browser.
-
-You''re receiving this because you subscribed to Code & Coffee Weekly. Unsubscribe any time.', NOW() - INTERVAL 1040 MINUTE, 0, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 1040 MINUTE),
-(143, 1, 1, 10, 'seed-u1-0143', 'Cactus Coffee Roasters', 'receipts@cactuscoffee.test', 'Your receipt from Cactus Coffee Roasters', 'Thanks for your order!
-
-Order #95314
-1 x Golden Hour blend, 340g ... $62.91
-
-Total charged: $62.91
-A PDF receipt is attached.', NOW() - INTERVAL 6280 MINUTE, 1, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 6280 MINUTE),
-(144, 1, 1, NULL, 'seed-u1-0144', 'Code & Coffee Weekly', 'weekly@codeandcoffee.test', 'Issue #143: why your CSS grid is lying to you', 'Good morning, Rosa.
+The official receipt is attached as a PDF.', NOW() - INTERVAL 3160 MINUTE, 0, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 3160 MINUTE),
+(138, 1, 1, NULL, 'seed-u1-0138', 'Code & Coffee Weekly', 'weekly@codeandcoffee.test', 'Issue #143: why your CSS grid is lying to you', 'Good morning, Rosa.
 
 Issue #143: why your CSS grid is lying to you.
 
@@ -1326,13 +1289,41 @@ Here is the short version: three stories worth your time, one chart, and a recom
 
 Read the full issue in your browser.
 
-You''re receiving this because you subscribed to Code & Coffee Weekly. Unsubscribe any time.', NOW() - INTERVAL 4121 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 4121 MINUTE),
-(145, 1, 1, 10, 'seed-u1-0145', 'City Transit', 'noreply@citytransit.test', 'Monthly bus pass renewal receipt', 'Your monthly student pass has been renewed.
+You''re receiving this because you subscribed to Code & Coffee Weekly. Unsubscribe any time.', NOW() - INTERVAL 4796 MINUTE, 0, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 4796 MINUTE),
+(139, 1, 1, 10, 'seed-u1-0139', 'Cactus Coffee Roasters', 'receipts@cactuscoffee.test', 'Your receipt from Cactus Coffee Roasters', 'Thanks for your order!
 
-Amount: $63.39
-Reference: CT-75881
+Order #62364
+1 x Golden Hour blend, 340g ... $41.50
 
-Keep this email for your records.', NOW() - INTERVAL 1599 MINUTE, 1, 0, 0, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 1599 MINUTE);
+Total charged: $41.50
+A PDF receipt is attached.', NOW() - INTERVAL 6344 MINUTE, 0, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 6344 MINUTE),
+(140, 1, 1, NULL, 'seed-u1-0140', 'Code & Coffee Weekly', 'weekly@codeandcoffee.test', 'Issue #143: why your CSS grid is lying to you', 'Good morning, Rosa.
+
+Issue #143: why your CSS grid is lying to you.
+
+Here is the short version: three stories worth your time, one chart, and a recommendation we can''t stop talking about.
+
+Read the full issue in your browser.
+
+You''re receiving this because you subscribed to Code & Coffee Weekly. Unsubscribe any time.', NOW() - INTERVAL 1312 MINUTE, 0, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 1312 MINUTE),
+(141, 1, 1, 10, 'seed-u1-0141', 'Campus Bursar', 'bursar@campus.test', 'Payment received: lab fee', 'We received your payment of $64.81 for the spring lab fee.
+Receipt number: B33552
+
+The official receipt is attached as a PDF.', NOW() - INTERVAL 5559 MINUTE, 1, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 5559 MINUTE),
+(142, 1, 1, NULL, 'seed-u1-0142', 'Code & Coffee Weekly', 'weekly@codeandcoffee.test', 'Issue #143: why your CSS grid is lying to you', 'Good morning, Rosa.
+
+Issue #143: why your CSS grid is lying to you.
+
+Here is the short version: three stories worth your time, one chart, and a recommendation we can''t stop talking about.
+
+Read the full issue in your browser.
+
+You''re receiving this because you subscribed to Code & Coffee Weekly. Unsubscribe any time.', NOW() - INTERVAL 1799 MINUTE, 1, 0, 0, 1, 0, 0, NULL, NULL, NOW() - INTERVAL 1799 MINUTE),
+(143, 1, 1, 10, 'seed-u1-0143', 'Oasis Books', 'orders@oasisbooks.test', 'Receipt for your Oasis Books order', 'Order #96855
+"Database Design for Mere Mortals" x1
+
+Total: $10.94
+Thanks for supporting an independent bookstore.', NOW() - INTERVAL 5060 MINUTE, 1, 0, 1, 0, 1, 0, NULL, NULL, NOW() - INTERVAL 5060 MINUTE);
 
 INSERT INTO deals (id, user_id, email_id, store, title, promo_code, discount_label, expires_at, status, saved_at, created_at) VALUES
 (1, 2, 17, 'Caravan Travel', 'Members-only 15% off', 'MIRAGE40', '15% off', (TIMESTAMP(CURDATE() - INTERVAL 8 DAY, '12:00:00') - INTERVAL 597 MINUTE) + INTERVAL 25920 MINUTE, 'saved', TIMESTAMP(CURDATE() - INTERVAL 8 DAY, '12:00:00') - INTERVAL 132 MINUTE, TIMESTAMP(CURDATE() - INTERVAL 8 DAY, '12:00:00') - INTERVAL 597 MINUTE),
@@ -1344,23 +1335,23 @@ INSERT INTO deals (id, user_id, email_id, store, title, promo_code, discount_lab
 (7, 2, 48, 'Oasis Books', 'Flash sale, 15% off bestsellers', 'HORIZON18', '15% off', (TIMESTAMP(CURDATE() - INTERVAL 13 DAY, '12:00:00') - INTERVAL 1240 MINUTE) + INTERVAL 360 MINUTE, 'used', TIMESTAMP(CURDATE() - INTERVAL 13 DAY, '12:00:00') - INTERVAL 151 MINUTE, TIMESTAMP(CURDATE() - INTERVAL 13 DAY, '12:00:00') - INTERVAL 1240 MINUTE),
 (8, 2, 50, 'Sandstone Sneakers', 'Members-only 25% off', 'EMBER22', '25% off', (TIMESTAMP(CURDATE() - INTERVAL 14 DAY, '12:00:00') - INTERVAL 1607 MINUTE) + INTERVAL 25920 MINUTE, 'used', TIMESTAMP(CURDATE() - INTERVAL 14 DAY, '12:00:00') + INTERVAL 121 MINUTE, TIMESTAMP(CURDATE() - INTERVAL 14 DAY, '12:00:00') - INTERVAL 1607 MINUTE),
 (9, 2, 55, 'Mirage Electronics', 'Free shipping and 30% off', 'BREEZE10', '30% off + free shipping', (TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') - INTERVAL 1164 MINUTE) + INTERVAL 25920 MINUTE, 'used', TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') - INTERVAL 4 MINUTE, TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') - INTERVAL 1164 MINUTE),
-(10, 2, 61, 'Sandstone Sneakers', 'End-of-season sale, up to 25% off', NULL, 'up to 25% off', (GREATEST(CURDATE(), NOW() - INTERVAL 185 MINUTE)) + INTERVAL 2880 MINUTE, 'new', NULL, GREATEST(CURDATE(), NOW() - INTERVAL 185 MINUTE)),
-(11, 2, 62, 'Cactus Coffee Roasters', 'Flash sale, 40% off bestsellers', 'DUNE20', '40% off', (NOW() - INTERVAL 347 MINUTE) + INTERVAL 180 MINUTE, 'new', NULL, NOW() - INTERVAL 347 MINUTE),
-(12, 2, 64, 'Oasis Books', 'Flash sale, 15% off bestsellers', 'NOMAD15', '15% off', (NOW() - INTERVAL 541 MINUTE) + INTERVAL 720 MINUTE, 'new', NULL, NOW() - INTERVAL 541 MINUTE),
-(13, 2, 67, 'Dune & Co. Outfitters', 'End-of-season sale, up to 20% off', NULL, 'up to 20% off', (NOW() - INTERVAL 1238 MINUTE) + INTERVAL 2880 MINUTE, 'new', NULL, NOW() - INTERVAL 1238 MINUTE),
-(14, 2, 71, 'Nomad Noodle Bar', 'End-of-season sale, up to 40% off', NULL, 'up to 40% off', (NOW() - INTERVAL 1604 MINUTE) + INTERVAL 1440 MINUTE, 'new', NULL, NOW() - INTERVAL 1604 MINUTE),
-(15, 2, 73, 'Dune & Co. Outfitters', 'Flash sale, 25% off bestsellers', 'TWILIGHT20', '25% off', (NOW() - INTERVAL 1850 MINUTE) + INTERVAL 360 MINUTE, 'new', NULL, NOW() - INTERVAL 1850 MINUTE),
-(16, 2, 77, 'Dune & Co. Outfitters', 'Free shipping and 30% off', 'DRIFT12', '30% off + free shipping', (NOW() - INTERVAL 2648 MINUTE) + INTERVAL 2880 MINUTE, 'new', NULL, NOW() - INTERVAL 2648 MINUTE),
-(17, 2, 79, 'Lantern Streaming', 'End-of-season sale, up to 25% off', NULL, 'up to 25% off', (NOW() - INTERVAL 3025 MINUTE) + INTERVAL 7200 MINUTE, 'new', NULL, NOW() - INTERVAL 3025 MINUTE),
-(18, 2, 85, 'Dune & Co. Outfitters', 'Free shipping and 35% off', 'SUNSET25', '35% off + free shipping', (NOW() - INTERVAL 4202 MINUTE) + INTERVAL 10080 MINUTE, 'new', NULL, NOW() - INTERVAL 4202 MINUTE),
-(19, 2, 93, 'Lantern Streaming', 'End-of-season sale, up to 30% off', NULL, 'up to 30% off', (NOW() - INTERVAL 5793 MINUTE) + INTERVAL 8640 MINUTE, 'new', NULL, NOW() - INTERVAL 5793 MINUTE),
-(20, 2, 101, 'Oasis Books', 'Free shipping and 25% off', 'MIRAGE40', '25% off + free shipping', (NOW() - INTERVAL 7204 MINUTE) + INTERVAL 4320 MINUTE, 'new', NULL, NOW() - INTERVAL 7204 MINUTE),
-(21, 2, 109, 'Mirage Electronics', 'End-of-season sale, up to 35% off', NULL, 'up to 35% off', (NOW() - INTERVAL 8407 MINUTE) + INTERVAL 12960 MINUTE, 'new', NULL, NOW() - INTERVAL 8407 MINUTE),
-(22, 3, 111, 'Caravan Travel', 'Members-only 30% off', 'NOODLE5', '30% off', (TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') - INTERVAL 461 MINUTE) + INTERVAL 7200 MINUTE, 'saved', TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') + INTERVAL 20 MINUTE, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') - INTERVAL 461 MINUTE),
-(23, 3, 116, 'Lantern Streaming', '25% off sitewide', 'LANTERN3', '25% off', (TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') - INTERVAL 372 MINUTE) + INTERVAL 10080 MINUTE, 'saved', TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') + INTERVAL 20 MINUTE, TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') - INTERVAL 372 MINUTE),
-(24, 3, 121, 'Dune & Co. Outfitters', 'Flash sale, 25% off bestsellers', 'DUSK35', '25% off', (NOW() - INTERVAL 1889 MINUTE) + INTERVAL 360 MINUTE, 'new', NULL, NOW() - INTERVAL 1889 MINUTE),
-(25, 3, 126, 'Sandstone Sneakers', '10% off sitewide', 'SIFT20', '10% off', (NOW() - INTERVAL 1374 MINUTE) + INTERVAL 4320 MINUTE, 'new', NULL, NOW() - INTERVAL 1374 MINUTE),
-(26, 3, 131, 'Nomad Noodle Bar', 'End-of-season sale, up to 15% off', NULL, 'up to 15% off', (NOW() - INTERVAL 7664 MINUTE) + INTERVAL 4320 MINUTE, 'new', NULL, NOW() - INTERVAL 7664 MINUTE);
+(10, 2, 59, 'Lantern Streaming', 'Flash sale, 15% off bestsellers', 'GLOW25', '15% off', (GREATEST(CURDATE(), NOW() - INTERVAL 180 MINUTE)) + INTERVAL 360 MINUTE, 'new', NULL, GREATEST(CURDATE(), NOW() - INTERVAL 180 MINUTE)),
+(11, 2, 60, 'Dune & Co. Outfitters', 'Members-only 25% off', 'DUNE20', '25% off', (NOW() - INTERVAL 316 MINUTE) + INTERVAL 5760 MINUTE, 'new', NULL, NOW() - INTERVAL 316 MINUTE),
+(12, 2, 63, 'Sandstone Sneakers', 'Flash sale, 40% off bestsellers', 'NOMAD15', '40% off', (NOW() - INTERVAL 579 MINUTE) + INTERVAL 720 MINUTE, 'new', NULL, NOW() - INTERVAL 579 MINUTE),
+(13, 2, 67, 'Nomad Noodle Bar', 'Flash sale, 30% off bestsellers', 'SCARAB30', '30% off', (NOW() - INTERVAL 1208 MINUTE) + INTERVAL 360 MINUTE, 'new', NULL, NOW() - INTERVAL 1208 MINUTE),
+(14, 2, 70, 'Cactus Coffee Roasters', 'Free shipping and 20% off', 'GOLDEN15', '20% off + free shipping', (NOW() - INTERVAL 1566 MINUTE) + INTERVAL 1440 MINUTE, 'new', NULL, NOW() - INTERVAL 1566 MINUTE),
+(15, 2, 73, 'Nomad Noodle Bar', 'End-of-season sale, up to 10% off', NULL, 'up to 10% off', (NOW() - INTERVAL 1804 MINUTE) + INTERVAL 4320 MINUTE, 'new', NULL, NOW() - INTERVAL 1804 MINUTE),
+(16, 2, 79, 'Mirage Electronics', 'End-of-season sale, up to 35% off', NULL, 'up to 35% off', (NOW() - INTERVAL 2688 MINUTE) + INTERVAL 2880 MINUTE, 'new', NULL, NOW() - INTERVAL 2688 MINUTE),
+(17, 2, 83, 'Nomad Noodle Bar', 'Flash sale, 40% off bestsellers', 'ZEPHYR28', '40% off', (NOW() - INTERVAL 3029 MINUTE) + INTERVAL 360 MINUTE, 'new', NULL, NOW() - INTERVAL 3029 MINUTE),
+(18, 2, 85, 'Nomad Noodle Bar', '15% off sitewide', 'SUNSET25', '15% off', (NOW() - INTERVAL 4200 MINUTE) + INTERVAL 10080 MINUTE, 'new', NULL, NOW() - INTERVAL 4200 MINUTE),
+(19, 2, 91, 'Caravan Travel', 'Members-only 10% off', 'OASIS30', '10% off', (NOW() - INTERVAL 5769 MINUTE) + INTERVAL 8640 MINUTE, 'new', NULL, NOW() - INTERVAL 5769 MINUTE),
+(20, 2, 100, 'Nomad Noodle Bar', 'End-of-season sale, up to 15% off', NULL, 'up to 15% off', (NOW() - INTERVAL 7213 MINUTE) + INTERVAL 4320 MINUTE, 'new', NULL, NOW() - INTERVAL 7213 MINUTE),
+(21, 2, 107, 'Oasis Books', '30% off sitewide', 'CARAVAN10', '30% off', (NOW() - INTERVAL 8430 MINUTE) + INTERVAL 12960 MINUTE, 'new', NULL, NOW() - INTERVAL 8430 MINUTE),
+(22, 3, 109, 'Nomad Noodle Bar', 'End-of-season sale, up to 10% off', NULL, 'up to 10% off', (TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') - INTERVAL 163 MINUTE) + INTERVAL 10080 MINUTE, 'saved', TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') + INTERVAL 20 MINUTE, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') - INTERVAL 163 MINUTE),
+(23, 3, 114, 'Sandstone Sneakers', 'Members-only 10% off', 'LANTERN3', '10% off', (TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') - INTERVAL 436 MINUTE) + INTERVAL 8640 MINUTE, 'saved', TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') + INTERVAL 20 MINUTE, TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') - INTERVAL 436 MINUTE),
+(24, 3, 119, 'Caravan Travel', 'Flash sale, 35% off bestsellers', 'DUSK35', '35% off', (NOW() - INTERVAL 3144 MINUTE) + INTERVAL 360 MINUTE, 'new', NULL, NOW() - INTERVAL 3144 MINUTE),
+(25, 3, 124, 'Lantern Streaming', 'Members-only 35% off', 'SIFT20', '35% off', (NOW() - INTERVAL 4935 MINUTE) + INTERVAL 7200 MINUTE, 'new', NULL, NOW() - INTERVAL 4935 MINUTE),
+(26, 3, 129, 'Nomad Noodle Bar', 'Flash sale, 10% off bestsellers', 'CAMEL12', '10% off', (NOW() - INTERVAL 6458 MINUTE) + INTERVAL 360 MINUTE, 'new', NULL, NOW() - INTERVAL 6458 MINUTE);
 
 INSERT INTO xp_events (user_id, email_id, deal_id, kind, points, created_at) VALUES
 (2, 1, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') - INTERVAL 18 MINUTE),
@@ -1429,24 +1420,22 @@ INSERT INTO xp_events (user_id, email_id, deal_id, kind, points, created_at) VAL
 (2, 56, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') - INTERVAL 30 MINUTE),
 (2, 57, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') + INTERVAL 18 MINUTE),
 (2, 58, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') + INTERVAL 38 MINUTE),
-(2, 59, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') + INTERVAL 148 MINUTE),
-(2, 60, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 16 DAY, '12:00:00') - INTERVAL 37 MINUTE),
-(3, 111, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') + INTERVAL 30 MINUTE),
-(3, 111, 22, 'save_deal', 8, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') + INTERVAL 20 MINUTE),
-(3, 112, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:00:00') + INTERVAL 30 MINUTE),
-(3, 113, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') + INTERVAL 30 MINUTE),
-(3, 114, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '12:00:00') + INTERVAL 30 MINUTE),
-(3, 115, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '12:00:00') + INTERVAL 30 MINUTE),
-(3, 116, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') + INTERVAL 30 MINUTE),
-(3, 116, 23, 'save_deal', 8, TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') + INTERVAL 20 MINUTE),
-(1, 136, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:00:00') + INTERVAL 0 MINUTE),
-(1, 137, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') + INTERVAL 0 MINUTE),
-(1, 138, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '12:00:00') + INTERVAL 0 MINUTE);
+(3, 109, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') + INTERVAL 30 MINUTE),
+(3, 109, 22, 'save_deal', 8, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '12:00:00') + INTERVAL 20 MINUTE),
+(3, 110, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:00:00') + INTERVAL 30 MINUTE),
+(3, 111, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') + INTERVAL 30 MINUTE),
+(3, 112, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '12:00:00') + INTERVAL 30 MINUTE),
+(3, 113, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '12:00:00') + INTERVAL 30 MINUTE),
+(3, 114, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') + INTERVAL 30 MINUTE),
+(3, 114, 23, 'save_deal', 8, TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00') + INTERVAL 20 MINUTE),
+(1, 134, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:00:00') + INTERVAL 0 MINUTE),
+(1, 135, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:00:00') + INTERVAL 0 MINUTE),
+(1, 136, NULL, 'archive', 5, TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '12:00:00') + INTERVAL 0 MINUTE);
 
 INSERT INTO reminders (user_id, email_id, remind_at, note, is_done) VALUES
-(2, 66, TIMESTAMP(CURDATE() + INTERVAL 1 DAY, '09:00:00'), 'Reply before the demo', 0),
-(2, 84, TIMESTAMP(CURDATE() + INTERVAL 3 DAY, '08:30:00'), 'Decide on this one', 0),
-(2, 89, NOW() - INTERVAL 70 MINUTE, 'Check the time and room', 0);
+(2, 65, TIMESTAMP(CURDATE() + INTERVAL 1 DAY, '09:00:00'), 'Reply before the demo', 0),
+(2, 66, TIMESTAMP(CURDATE() + INTERVAL 3 DAY, '08:30:00'), 'Decide on this one', 0),
+(2, 81, NOW() - INTERVAL 70 MINUTE, 'Check the time and room', 0);
 
 INSERT INTO deals (user_id, email_id, store, title, promo_code, discount_label, expires_at, status, saved_at) VALUES
 (2, NULL, 'Cactus Coffee Roasters', 'Loyalty card: 10th drink free', NULL, 'free drink', NOW() + INTERVAL 20 DAY, 'saved', NOW() - INTERVAL 2 DAY);

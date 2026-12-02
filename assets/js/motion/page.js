@@ -33,7 +33,8 @@
   });
 
   function headline() {
-    const tl = Siftly.timeline('page-in');
+    const tl = Siftly.timeline('page-in', { paused: true });
+    Siftly.whenSettled(() => tl.play());
     const h = document.querySelector('[data-split]');
     if (h && window.SplitText) {
       const split = new window.SplitText(h, { type: 'words', wordsClass: 'split-word' });

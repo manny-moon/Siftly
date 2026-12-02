@@ -152,7 +152,7 @@ final class InboxController extends Controller
         $email = $this->load();
         $result = (new XpService())->archive($this->userId(), (int) $email['id']);
         $message = $result['points'] > 0
-            ? "Sifted! +{$result['points']} points."
+            ? "Sifted! +{$result['points']} points." . $this->bonusNote($result)
             : 'Archived (no points: already earned).';
         if ($result['leveled_up']) {
             $message .= " Level {$result['summary']['level']}!";
@@ -188,7 +188,7 @@ final class InboxController extends Controller
         // Siftly can't click the sender's real unsubscribe link (we never render email HTML),
         // so it records the decision and reminds the user to finish it in the original email.
         $message = $result['points'] > 0
-            ? "Unsubscribed. +{$result['points']} points."
+            ? "Unsubscribed. +{$result['points']} points." . $this->bonusNote($result)
             : 'Already unsubscribed.';
         $this->respond(['xp' => $this->rewardPayload($result)], 'success', $message, url('inbox', ['action' => 'show', 'id' => $email['id']]));
     }

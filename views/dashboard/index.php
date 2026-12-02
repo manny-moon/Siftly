@@ -72,9 +72,9 @@ $maxSender = max(1, ...array_map(fn ($s) => (int) $s['n'], $topSenders ?: [['n' 
         <strong><?= e(plural($xp['streak'], 'day')) ?></strong>
         <p class="muted" style="margin:0">
           <?php if ($xp['today'] > 0): ?>
-            Today counts.
+            Tomorrow's bonus: +<?= e($xp['next_bonus']) ?> points.
           <?php elseif ($xp['streak'] > 0): ?>
-            Archive something before midnight to keep it.
+            Sift before midnight for +<?= e($xp['next_bonus']) ?> bonus points.
           <?php else: ?>
             Archive something to start one.
           <?php endif; ?>

@@ -11,7 +11,7 @@ $nextForm = match ($monster['form']) {
     'creature' => 'Changes form at level 10.',
     default => 'Fully grown.',
 };
-$kindWords = ['archive' => 'Archived', 'save_deal' => 'Saved a deal', 'unsubscribe' => 'Unsubscribed'];
+$kindWords = ['archive' => 'Archived', 'save_deal' => 'Saved a deal', 'unsubscribe' => 'Unsubscribed', 'streak_bonus' => 'Streak bonus'];
 $earned = count(array_filter($badges, fn ($b) => $b['earned_at'] !== null));
 ?>
 <div class="lair">

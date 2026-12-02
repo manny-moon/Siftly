@@ -3,7 +3,7 @@
 /**
  * Developer tool, not part of the running app.
  *
- * Builds database/siftly.sql from schema.sql plus generated demo data, so the ~145 demo
+ * Builds database/siftly.sql from schema.sql plus generated demo data, so the ~143 demo
  * emails stay consistent with their deals, XP history, achievements and reminders.
  * Every date is written as SQL relative to NOW()/CURDATE(), so the data always looks fresh
  * on the day it is imported.
@@ -329,12 +329,14 @@ function addXp(int $userId, ?int $emailId, ?int $dealId, string $kind, string $a
 // ----- Dana (demo, user 2): the main demo account ---------------------------
 
 $first = 'Dana';
-// Archive history: 60 archives. Days 1-6 ago each get some (a 6-day streak, so archiving
+// Archive history: 58 archives. Days 1-6 ago each get some (a 6-day streak, so archiving
 // once today makes 7 and unlocks "A week of clear skies"). Day 7 is a deliberate gap.
+// Dana ends up at 375 XP: the first archive today pays 5 + a 14-point streak bonus (394),
+// the second reaches 399, and the third crosses 400 for the level-up in the demo.
 $archiveDays = array_merge(
     array_fill(0, 3, 1), array_fill(0, 3, 2), array_fill(0, 2, 3), array_fill(0, 3, 4), array_fill(0, 2, 5), array_fill(0, 2, 6),
     array_fill(0, 6, 8), array_fill(0, 5, 9), array_fill(0, 6, 10), array_fill(0, 5, 11), array_fill(0, 6, 12),
-    array_fill(0, 6, 13), array_fill(0, 5, 14), array_fill(0, 6, 16)
+    array_fill(0, 6, 13), array_fill(0, 5, 14), array_fill(0, 4, 16)
 );
 $archivedTypes = array_merge(array_fill(0, 22, 'newsletter'), array_fill(0, 14, 'deal'), array_fill(0, 10, 'social'), array_fill(0, 8, 'receipt'), array_fill(0, 6, 'personal'));
 shuffle($archivedTypes);

@@ -79,11 +79,12 @@
       }
       f.params.reveal = 0;
       this.entering = true;
-      gsap.timeline({ delay: 0.1, onComplete: () => { this.entering = false; } })
+      const entrance = gsap.timeline({ paused: true, onComplete: () => { this.entering = false; } })
         .to(f.params, { reveal: 1, duration: 1.1, ease: 'power1.inOut' }, 0)
         .fromTo(this.shadow, { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0)
         .fromTo(this.body, { opacity: 0 }, { opacity: 0.42, duration: 0.8, ease: 'power1.inOut' }, 0.7)
         .fromTo(this.faceLayer, { opacity: 0 }, { opacity: 1, duration: 0.35 }, 1.25);
+      Siftly.whenSettled(() => entrance.play());
       this.field.start();
       this.setMood(this.mood, null, true);
       this.idle();

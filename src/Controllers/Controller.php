@@ -98,6 +98,7 @@ abstract class Controller
         $name = (new MonsterRepository())->forUser($userId)['name'];
         return [
             'points' => $result['points'],
+            'bonus' => $result['bonus'],
             'level' => $s['level'],
             'progress' => $s['progress'],
             'spendable' => $s['spendable'],
@@ -110,6 +111,12 @@ abstract class Controller
             'storm' => $health['storm'],
             'unread' => $today['unread'],
         ];
+    }
+
+    /** " Streak bonus +14." when the day's bonus was just paid, otherwise nothing. */
+    protected function bonusNote(array $result): string
+    {
+        return $result['bonus'] > 0 ? " Streak bonus +{$result['bonus']}." : '';
     }
 
     /** After a POST, send the browser back to a safe page on this site. */

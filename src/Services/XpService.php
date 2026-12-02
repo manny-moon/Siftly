@@ -19,11 +19,17 @@ use Siftly\Repositories\ShopRepository;
  *   2. insert a row into xp_events (the unique keys stop a second reward for the same email),
  *   3. check achievements,
  * and either all three happen or none do.
+ *
+ * Streak bonus: the first reward of each day also pays a bonus that grows with the streak
+ * (2 points per day in a row, up to 20). The unique key on (user_id, bonus_day) means it
+ * can only be paid once a day, however many tabs are open.
  */
 final class XpService
 {
     public const POINTS = ['archive' => 5, 'save_deal' => 8, 'unsubscribe' => 15];
     public const XP_PER_LEVEL = 100;
+    public const BONUS_PER_DAY = 2;
+    public const BONUS_MAX = 20;
 
     private PDO $db;
 
@@ -35,6 +41,12 @@ final class XpService
     public static function levelFor(int $totalXp): int
     {
         return intdiv(max(0, $totalXp), self::XP_PER_LEVEL) + 1;
+    }
+
+    /** The bonus for the Nth day in a row: 2, 4, 6 ... up to 20. */
+    public static function streakBonus(int $day): int
+    {
+        return min(self::BONUS_MAX, max(1, $day) * self::BONUS_PER_DAY);
     }
 
     /** The monster's body changes at level 5 and level 10. */
@@ -86,6 +98,7 @@ final class XpService
         $spent = (new ShopRepository())->spent($userId);
         $level = self::levelFor($total);
         $into = $total - ($level - 1) * self::XP_PER_LEVEL;
+        $streak = $this->streak($userId);
         return [
             'total' => $total,
             'spent' => $spent,
@@ -96,7 +109,9 @@ final class XpService
             'progress' => (int) round($into / self::XP_PER_LEVEL * 100),
             'form' => self::formFor($level),
             'today' => $this->todayXp($userId),
-            'streak' => $this->streak($userId),
+            'streak' => $streak,
+            // The next bonus to earn: tomorrow's if today already counts, otherwise today's.
+            'next_bonus' => self::streakBonus($streak + 1),
         ];
     }
 
@@ -159,6 +174,20 @@ final class XpService
     }
 
     /**
+     * Pay today's streak bonus if it hasn't been paid yet. Called right after a reward, so
+     * the streak already includes today. INSERT IGNORE + uq_xp_bonus makes it once a day.
+     */
+    private function awardStreakBonus(int $userId): int
+    {
+        $points = self::streakBonus($this->streak($userId));
+        $stmt = $this->db->prepare(
+            "INSERT IGNORE INTO xp_events (user_id, kind, points, bonus_day) VALUES (?, 'streak_bonus', ?, CURDATE())"
+        );
+        $stmt->execute([$userId, $points]);
+        return $stmt->rowCount() === 1 ? $points : 0;
+    }
+
+    /**
      * Runs $work in a transaction, then checks achievements and reports what changed,
      * including whether the user levelled up or the monster changed form.
      */
@@ -168,6 +197,7 @@ final class XpService
         $this->db->beginTransaction();
         try {
             $result = $work();
+            $result['bonus'] = $result['awarded'] > 0 ? $this->awardStreakBonus($userId) : 0;
             $newBadges = $result['awarded'] > 0 ? $this->checkAchievements($userId) : [];
             $this->db->commit();
         } catch (\Throwable $e) {

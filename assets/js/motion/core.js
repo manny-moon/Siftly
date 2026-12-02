@@ -58,6 +58,40 @@
     }
   });
 
+  // ----- Wait for a calm moment before the big entrances ----------------------
+  // Right after a page loads, the browser spends a few frames on fonts, painting and
+  // compositing (measured: 100ms, 100ms, then ~275ms frames, even with no animation running).
+  // An entrance that starts during those frames stutters, so the monster and headline wait
+  // until the page has loaded and four frames in a row have been quick (or 1.2s at most).
+  let settled = null;
+  Siftly.whenSettled = (fn) => {
+    if (!settled) {
+      settled = new Promise((resolve) => {
+        const begin = () => {
+          const t0 = performance.now();
+          let last = t0;
+          let calm = 0;
+          const check = (now) => {
+            calm = now - last < 25 ? calm + 1 : 0;
+            last = now;
+            if (calm >= 4 || now - t0 > 1200) {
+              resolve();
+            } else {
+              requestAnimationFrame(check);
+            }
+          };
+          requestAnimationFrame(check);
+        };
+        const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+        const loaded = document.readyState === 'complete'
+          ? Promise.resolve()
+          : new Promise((r) => window.addEventListener('load', r, { once: true }));
+        Promise.all([fonts, loaded]).then(begin);
+      });
+    }
+    settled.then(fn);
+  };
+
   // ----- Named timelines, killed on navigation --------------------------------
   const timelines = new Map();
   Siftly.timeline = (name, vars) => {

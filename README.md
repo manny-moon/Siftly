@@ -28,7 +28,7 @@ No Apache? From the folder *above* `siftly`, run `php -S localhost:8000` and ope
 
 | Role  | Email               | Password    | Notes |
 |-------|---------------------|-------------|-------|
-| User  | `demo@siftly.test`  | `Demo123!`  | Main demo: 110 emails, deals, rules, 6-day streak, level 4 (15 points from level 5) |
+| User  | `demo@siftly.test`  | `Demo123!`  | Main demo: 110 emails, deals, rules, 6-day streak, level 4 (25 points from level 5) |
 | User  | `sam@siftly.test`   | `Sam12345!` | Smaller inbox, used to show access control |
 | Admin | `admin@siftly.test` | `Admin123!` | Admin page: user management and audit log |
 
