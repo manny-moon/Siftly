@@ -19,7 +19,6 @@ $weather = ['auto' => 'Automatic', 'clear' => 'Clear', 'breezy' => 'Breezy', 'st
     <form method="post" action="<?= e(url('demo', ['action' => 'seed'])) ?>" class="demo-panel__group">
       <?= csrf_field() ?>
       <h2>Sample data</h2>
-      <p class="demo-panel__hint">Adds categories, rules and about 24 fictional emails to this account.</p>
       <button class="btn" type="submit">Load sample data</button>
     </form>
 
