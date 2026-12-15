@@ -1,8 +1,7 @@
 <?php /** Import from files. @var float $maxMb */ ?>
 <div class="page-head">
   <div>
-    <h1>Import mail</h1>
-    <p>Duplicates are skipped. Rules and the deal finder run on new mail.</p>
+    <h1>Import</h1>
   </div>
   <div class="page-head__actions"><a class="btn btn--ghost" href="<?= e(url('inbox')) ?>"><?= icon('arrow-left') ?> Inbox</a></div>
 </div>
@@ -10,8 +9,8 @@
 <div class="dash-grid">
   <section class="panel span-6" aria-labelledby="csv-title">
     <div class="panel-title"><h2 id="csv-title">CSV file</h2></div>
-    <p class="muted">Required columns: <code>from_email</code>, <code>subject</code>. Optional: <code>from_name</code>, <code>body</code>, <code>date</code>, <code>has_attachment</code>. Max 500 rows.</p>
-    <p><a href="<?= e(base_path() . '/assets/samples/sample-inbox.csv') ?>" download>Download a sample CSV</a></p>
+    <p class="muted">Columns: <code>from_email</code> and <code>subject</code>, plus optional <code>from_name</code>, <code>body</code>, <code>date</code>, <code>has_attachment</code>. Up to 500 rows.</p>
+    <p><a href="<?= e(base_path() . '/assets/samples/sample-inbox.csv') ?>" download>Sample CSV</a></p>
     <form class="form" method="post" action="<?= e(url('import', ['action' => 'csv'])) ?>" enctype="multipart/form-data">
       <?= csrf_field() ?>
       <div class="field">
@@ -23,8 +22,8 @@
   </section>
 
   <section class="panel span-6" aria-labelledby="eml-title">
-    <div class="panel-title"><h2 id="eml-title">One .eml message</h2></div>
-    <p><a href="<?= e(base_path() . '/assets/samples/sample-deal.eml') ?>" download>Download a sample .eml</a></p>
+    <div class="panel-title"><h2 id="eml-title">.eml file</h2></div>
+    <p><a href="<?= e(base_path() . '/assets/samples/sample-deal.eml') ?>" download>Sample .eml</a></p>
     <form class="form" method="post" action="<?= e(url('import', ['action' => 'eml'])) ?>" enctype="multipart/form-data">
       <?= csrf_field() ?>
       <div class="field">

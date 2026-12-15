@@ -9,18 +9,18 @@ $action = $editing ? url('rules', ['action' => 'edit', 'id' => $rule['id']]) : u
 $active = is_post() ? isset($_POST['is_active']) : (int) ($rule['is_active'] ?? 1) === 1;
 $sel = fn (string $field, string $value, string $default) => old($field, $rule[$field] ?? $default) === $value ? ' selected' : '';
 $options = [
-    'match_field' => ['sender' => 'sender', 'subject' => 'subject', 'body' => 'message text'],
-    'match_operator' => ['contains' => 'contains', 'equals' => 'is exactly', 'starts_with' => 'starts with', 'ends_with' => 'ends with'],
+    'match_field' => ['sender' => 'Sender', 'subject' => 'Subject', 'body' => 'Message text'],
+    'match_operator' => ['contains' => 'Contains', 'equals' => 'Is exactly', 'starts_with' => 'Starts with', 'ends_with' => 'Ends with'],
     'action' => [
-        'categorize' => 'file it under a category',
-        'mark_read' => 'mark it read',
-        'mark_newsletter' => 'tag it as a newsletter',
-        'mark_receipt' => 'tag it as a receipt',
-        'archive' => 'archive it (no points)',
+        'categorize' => 'Categorize',
+        'mark_read' => 'Mark read',
+        'mark_newsletter' => 'Tag newsletter',
+        'mark_receipt' => 'Tag receipt',
+        'archive' => 'Archive (no points)',
     ],
 ];
 $defaults = ['match_field' => 'sender', 'match_operator' => 'contains', 'action' => 'categorize'];
-$labels = ['match_field' => 'If the…', 'match_operator' => '…', 'action' => 'Then…'];
+$labels = ['match_field' => 'Field', 'match_operator' => 'Match', 'action' => 'Action'];
 ?>
 <div class="page-head">
   <div>
@@ -32,8 +32,8 @@ $labels = ['match_field' => 'If the…', 'match_operator' => '…', 'action' => 
 <form class="form form--wide panel" method="post" action="<?= e($action) ?>" novalidate>
   <?= csrf_field() ?>
   <div class="field">
-    <label for="name">Rule name</label>
-    <input class="input" id="name" name="name" required maxlength="80" placeholder="Campus mail goes to School" value="<?= e(old('name', $rule['name'] ?? '')) ?>"<?= invalid('name') ?>>
+    <label for="name">Name</label>
+    <input class="input" id="name" name="name" required maxlength="80" placeholder="Campus mail" value="<?= e(old('name', $rule['name'] ?? '')) ?>"<?= invalid('name') ?>>
     <?= field_error('name') ?>
   </div>
   <div class="field-row">
@@ -49,7 +49,7 @@ $labels = ['match_field' => 'If the…', 'match_operator' => '…', 'action' => 
       </div>
     <?php endforeach; ?>
     <div class="field">
-      <label for="match_value">…this text</label>
+      <label for="match_value">Text</label>
       <input class="input" id="match_value" name="match_value" required maxlength="190" placeholder="@campus.test" value="<?= e(old('match_value', $rule['match_value'] ?? '')) ?>"<?= invalid('match_value') ?>>
       <?= field_error('match_value') ?>
     </div>
@@ -65,7 +65,7 @@ $labels = ['match_field' => 'If the…', 'match_operator' => '…', 'action' => 
       <?= field_error('action') ?>
     </div>
     <div class="field">
-      <label for="category_id">Category (for "file it")</label>
+      <label for="category_id">Category</label>
       <select class="select" id="category_id" name="category_id"<?= invalid('category_id') ?>>
         <option value="">Choose…</option>
         <?php foreach ($categories as $c): ?>
@@ -73,14 +73,14 @@ $labels = ['match_field' => 'If the…', 'match_operator' => '…', 'action' => 
         <?php endforeach; ?>
       </select>
       <?= field_error('category_id') ?>
-      <?php if ($categories === []): ?><p class="hint">No categories yet. <a href="<?= e(url('categories')) ?>">Make one first</a>.</p><?php endif; ?>
+      <?php if ($categories === []): ?><p class="hint"><a href="<?= e(url('categories')) ?>">New category</a></p><?php endif; ?>
     </div>
     <div class="field">
-      <label for="priority">Order (1 runs first)</label>
+      <label for="priority">Order</label>
       <input class="input" id="priority" name="priority" type="number" min="1" max="999" value="<?= e(old('priority', (string) ($rule['priority'] ?? 100))) ?>"<?= invalid('priority') ?>>
       <?= field_error('priority') ?>
     </div>
   </div>
-  <label class="check"><input type="checkbox" name="is_active" value="1"<?= $active ? ' checked' : '' ?>> Rule is on</label>
+  <label class="check"><input type="checkbox" name="is_active" value="1"<?= $active ? ' checked' : '' ?>> Active</label>
   <div class="btn-row"><button class="btn btn--primary" type="submit"><?= $editing ? 'Save rule' : 'Create rule' ?></button></div>
 </form>

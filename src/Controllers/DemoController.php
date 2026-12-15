@@ -8,6 +8,7 @@ use Siftly\Core\HttpException;
 use Siftly\Core\Validator;
 use Siftly\Repositories\AuditRepository;
 use Siftly\Services\DemoMode;
+use Siftly\Services\SampleData;
 use Siftly\Services\XpService;
 
 /**
@@ -17,7 +18,7 @@ use Siftly\Services\XpService;
  */
 final class DemoController extends Controller
 {
-    public const ACTIONS = ['level' => 'POST', 'mood' => 'POST'];
+    public const ACTIONS = ['level' => 'POST', 'mood' => 'POST', 'seed' => 'POST'];
     public const MAX_LEVEL = 30;
 
     public function __construct()
@@ -60,5 +61,17 @@ final class DemoController extends Controller
         DemoMode::set($v->value('mood'), $v->value('weather'));
         flash('success', 'Mood and weather updated.');
         $this->back(url('dashboard'));
+    }
+
+    /** Fill this account with sample categories, rules and mail (safe to click twice). */
+    public function seed(): void
+    {
+        $r = (new SampleData())->load($this->userId());
+        (new AuditRepository())->log($this->userId(), 'demo.seed', "Loaded sample data: {$r['emails']} emails");
+        flash('success', $r['emails'] === 0
+            ? 'Sample data was already loaded.'
+            : 'Loaded ' . plural($r['emails'], 'email') . ', ' . plural($r['categories'], 'category', 'categories') . ' and ' . plural($r['rules'], 'rule')
+                . ($r['deals'] ? ', including ' . plural($r['deals'], 'deal') : '') . '.');
+        $this->back(url('inbox'));
     }
 }

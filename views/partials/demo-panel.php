@@ -16,17 +16,24 @@ $weather = ['auto' => 'Automatic', 'clear' => 'Clear', 'breezy' => 'Breezy', 'st
 <details class="demo-menu" data-demo-menu>
   <summary class="btn btn--ghost btn--sm">Demo</summary>
   <div class="demo-panel">
+    <form method="post" action="<?= e(url('demo', ['action' => 'seed'])) ?>" class="demo-panel__group">
+      <?= csrf_field() ?>
+      <h2>Sample data</h2>
+      <p class="demo-panel__hint">Adds categories, rules and about 24 fictional emails to this account.</p>
+      <button class="btn" type="submit">Load sample data</button>
+    </form>
+
     <form method="post" action="<?= e(url('demo', ['action' => 'level'])) ?>" class="demo-panel__group">
       <?= csrf_field() ?>
       <input type="hidden" name="return" value="<?= e($here) ?>">
-      <h2>Monster level</h2>
+      <h2>Level</h2>
       <div class="demo-panel__row">
         <div class="field">
           <label for="demo-level">Level</label>
           <input class="input" id="demo-level" name="level" type="number" min="1" max="<?= e(DemoController::MAX_LEVEL) ?>" required value="<?= e($xp['level']) ?>">
         </div>
         <div class="field">
-          <label for="demo-into">Points in</label>
+          <label for="demo-into">Points</label>
           <input class="input" id="demo-into" name="into" type="number" min="0" max="<?= e(XpService::XP_PER_LEVEL - 1) ?>" required value="<?= e($xp['into_level']) ?>">
         </div>
         <button class="btn btn--primary" type="submit">Set</button>
@@ -59,9 +66,9 @@ $weather = ['auto' => 'Automatic', 'clear' => 'Clear', 'breezy' => 'Breezy', 'st
     </form>
 
     <div class="demo-panel__group demo-panel__play" data-demo-play-group>
-      <h2>Play</h2>
+      <h2>Animations</h2>
       <div class="btn-row">
-        <button class="btn btn--sm" type="button" data-demo-play="levelup">Level-up morph</button>
+        <button class="btn btn--sm" type="button" data-demo-play="levelup">Level up</button>
         <button class="btn btn--sm" type="button" data-demo-play="sneeze">Sneeze</button>
         <button class="btn btn--sm" type="button" data-demo-play="burst">Sand burst</button>
       </div>

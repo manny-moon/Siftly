@@ -1,5 +1,5 @@
 <?php /** Login form. Errors and old input come from form_state(). */ ?>
-<h2>Log in</h2>
+<h1>Sign in</h1>
 
 <form class="form" method="post" action="<?= e(url('login')) ?>" novalidate>
   <?= csrf_field() ?>
@@ -15,16 +15,7 @@
     <?= field_error('password') ?>
   </div>
   <div class="btn-row">
-    <button class="btn btn--primary" type="submit">Log in</button>
-    <a class="btn btn--ghost" href="<?= e(url('register')) ?>">I'm new here</a>
+    <button class="btn btn--primary" type="submit">Sign in</button>
+    <a class="btn btn--ghost" href="<?= e(url('register')) ?>">Create account</a>
   </div>
 </form>
-
-<aside class="test-logins" aria-label="Test accounts">
-  <strong>Test accounts</strong>
-  <ul>
-    <li><code>demo@siftly.test</code> / <code>Demo123!</code></li>
-    <li><code>sam@siftly.test</code> / <code>Sam12345!</code></li>
-    <li><code>admin@siftly.test</code> / <code>Admin123!</code> (admin)</li>
-  </ul>
-</aside>

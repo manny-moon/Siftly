@@ -40,7 +40,7 @@ final class DealController extends Controller
 
     public function create(): void
     {
-        $data = ['title' => 'Add a deal', 'deal' => null];
+        $data = ['title' => 'Add deal', 'deal' => null];
         if (!is_post()) {
             $this->render('deals/form', $data);
             return;
@@ -101,7 +101,7 @@ final class DealController extends Controller
             redirect(url('deals'));
         }
         $this->deals->setStatus($this->userId(), (int) $deal['id'], $status);
-        $words = ['used' => 'Marked as used.', 'dismissed' => 'Dismissed.', 'new' => 'Back on the live list.'];
+        $words = ['used' => 'Marked as used.', 'dismissed' => 'Dismissed.', 'new' => 'Restored.'];
         $this->respond([], 'info', $words[$status], url('deals'));
     }
 

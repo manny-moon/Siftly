@@ -117,7 +117,7 @@ final class ConnectController extends Controller
     private function viewData(): array
     {
         return [
-            'title' => 'Connect an inbox',
+            'title' => 'Connect',
             'accounts' => $this->accounts->allForUser($this->userId()),
             'imapReady' => ImapSource::extensionLoaded(),
             'fetchLimit' => (int) config('imap.fetch_limit', 100),

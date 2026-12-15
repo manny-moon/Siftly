@@ -1,6 +1,7 @@
 <?php
 /**
- * Layout for the login and sign-up pages: a dune scene on one side, the form on the other.
+ * Layout for the login and sign-up pages: the form centred on the page, with the ambient
+ * sand drifting behind it across the whole screen.
  * @var string $content
  * @var array  $flashes
  */
@@ -11,24 +12,16 @@
 <?php require SIFTLY_ROOT . '/views/layout/head.php'; ?>
 </head>
 <body data-page="<?= e($currentPage) ?>" data-storm="0.15">
-<a class="skip-link" href="#main">Skip to the form</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <?php require SIFTLY_ROOT . '/views/partials/icons.php'; ?>
 <canvas class="ambient" data-ambient aria-hidden="true"></canvas>
 
 <div class="auth">
-  <section class="auth__scene" aria-labelledby="scene-title">
-    <a class="wordmark" href="<?= e(url('login')) ?>">
-      <?php require SIFTLY_ROOT . '/views/partials/logo.php'; ?>
-      <span>Siftly</span>
-    </a>
-    <div>
-      <h1 id="scene-title" data-split>Let the junk fall through.</h1>
-      <p>Sort the inbox, keep the deals, feed the monster.</p>
-    </div>
-    <?php require SIFTLY_ROOT . '/views/partials/dunes.php'; ?>
-  </section>
-
-  <main id="main" class="auth__form" tabindex="-1">
+  <a class="wordmark" href="<?= e(url('login')) ?>">
+    <?php require SIFTLY_ROOT . '/views/partials/logo.php'; ?>
+    <span>Siftly</span>
+  </a>
+  <main id="main" class="auth__card" tabindex="-1">
     <?php require SIFTLY_ROOT . '/views/partials/flashes.php'; ?>
     <?= $content ?>
   </main>

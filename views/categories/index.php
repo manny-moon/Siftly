@@ -8,7 +8,7 @@
 
 <div class="dash-grid">
   <section class="span-7" aria-labelledby="cat-list">
-    <h2 id="cat-list" class="visually-hidden">Your categories</h2>
+    <h2 id="cat-list" class="visually-hidden">All categories</h2>
     <?php if ($categories === []): ?>
       <div class="panel empty">
         <?php require SIFTLY_ROOT . '/views/partials/empty-dune.php'; ?>

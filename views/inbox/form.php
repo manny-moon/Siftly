@@ -14,7 +14,7 @@ $checked = function (string $field) use ($email): string {
 ?>
 <div class="page-head">
   <div>
-    <h1><?= $editing ? 'Edit email' : 'Add an email' ?></h1>
+    <h1><?= $editing ? 'Edit email' : 'Add email' ?></h1>
     <p><?= $editing ? 'Fix a sender, re-file it, or correct what it is.' : 'Paste in something you got elsewhere. Your rules and the deal finder run on it as soon as you save.' ?></p>
   </div>
   <div class="page-head__actions">
@@ -42,7 +42,7 @@ $checked = function (string $field) use ($email): string {
     <?= field_error('subject') ?>
   </div>
   <div class="field">
-    <label for="body_text">Message (plain text)</label>
+    <label for="body_text">Message</label>
     <textarea class="textarea" id="body_text" name="body_text" required maxlength="60000"<?= invalid('body_text') ?>><?= e(old('body_text', $email['body_text'] ?? '')) ?></textarea>
     <?= field_error('body_text') ?>
   </div>
@@ -58,13 +58,13 @@ $checked = function (string $field) use ($email): string {
       <?= field_error('category_id') ?>
     </div>
     <fieldset class="field">
-      <legend>It is…</legend>
+      <legend>Tags</legend>
       <div class="btn-row">
-        <label class="check"><input type="checkbox" name="is_newsletter" value="1"<?= $checked('is_newsletter') ?>> a newsletter</label>
-        <label class="check"><input type="checkbox" name="is_receipt" value="1"<?= $checked('is_receipt') ?>> a receipt</label>
-        <label class="check"><input type="checkbox" name="has_attachment" value="1"<?= $checked('has_attachment') ?>> with an attachment</label>
+        <label class="check"><input type="checkbox" name="is_newsletter" value="1"<?= $checked('is_newsletter') ?>> Newsletter</label>
+        <label class="check"><input type="checkbox" name="is_receipt" value="1"<?= $checked('is_receipt') ?>> Receipt</label>
+        <label class="check"><input type="checkbox" name="has_attachment" value="1"<?= $checked('has_attachment') ?>> Attachment</label>
         <?php if ($editing): ?>
-          <label class="check"><input type="checkbox" name="is_read" value="1"<?= $checked('is_read') ?>> read</label>
+          <label class="check"><input type="checkbox" name="is_read" value="1"<?= $checked('is_read') ?>> Read</label>
         <?php endif; ?>
       </div>
     </fieldset>

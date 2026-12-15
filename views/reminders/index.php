@@ -18,7 +18,7 @@
   <div class="panel empty">
     <?php require SIFTLY_ROOT . '/views/partials/empty-dune.php'; ?>
     <h3>Nothing snoozed</h3>
-    <a class="btn" href="<?= e(url('inbox')) ?>"><?= icon('inbox') ?> Go to the inbox</a>
+    <a class="btn" href="<?= e(url('inbox')) ?>"><?= icon('inbox') ?> Inbox</a>
   </div>
 <?php else: ?>
   <div class="table-wrap">

@@ -5,12 +5,11 @@ use Siftly\Services\RuleEngine;
 <div class="page-head">
   <div>
     <h1>Rules</h1>
-    <p>Rules run on new mail, in order.</p>
   </div>
   <div class="page-head__actions">
     <form method="post" action="<?= e(url('rules', ['action' => 'run'])) ?>" class="inline">
       <?= csrf_field() ?>
-      <button class="btn" type="submit"><?= icon('refresh') ?> Run rules now</button>
+      <button class="btn" type="submit"><?= icon('refresh') ?> Run rules</button>
     </form>
     <a class="btn btn--primary" href="<?= e(url('rules', ['action' => 'create'])) ?>"><?= icon('plus') ?> New rule</a>
   </div>

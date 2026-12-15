@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Siftly\Controllers;
 
-use Siftly\Core\Auth;
 use Siftly\Repositories\DealRepository;
 use Siftly\Repositories\ReminderRepository;
 use Siftly\Services\StatsService;
@@ -25,7 +24,6 @@ final class DashboardController extends Controller
 
         $this->render('dashboard/index', [
             'title' => 'Dashboard',
-            'firstName' => explode(' ', Auth::user()['name'])[0],
             'week' => $stats->week($userId),
             'topSenders' => $stats->topSenders($userId),
             'recommendations' => $stats->recommendations($userId, $today),

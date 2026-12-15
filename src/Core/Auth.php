@@ -115,7 +115,7 @@ final class Auth
         if (!self::check()) {
             // Only remember (and mention) deep links; a bare visit to the home page needs no nagging.
             if (isset($_GET['page']) && !is_post()) {
-                flash('info', 'Log in to continue.');
+                flash('info', 'Sign in to continue.');
                 Session::set('_intended', $_SERVER['REQUEST_URI'] ?? url());
             }
             redirect(url('login'));

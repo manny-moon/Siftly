@@ -16,7 +16,7 @@ $countFor = ['active' => $counts['active'] ?? 0, 'saved' => $counts['saved'] ?? 
     <?php endif; ?>
   </div>
   <div class="page-head__actions">
-    <a class="btn btn--primary" href="<?= e(url('deals', ['action' => 'create'])) ?>"><?= icon('plus') ?> Add a deal</a>
+    <a class="btn btn--primary" href="<?= e(url('deals', ['action' => 'create'])) ?>"><?= icon('plus') ?> Add deal</a>
   </div>
 </div>
 
@@ -33,7 +33,7 @@ $countFor = ['active' => $counts['active'] ?? 0, 'saved' => $counts['saved'] ?? 
       <?php endforeach; ?>
     </fieldset>
     <div class="field">
-      <label for="dq" class="visually-hidden">Search deals</label>
+      <label for="dq" class="visually-hidden">Search</label>
       <input class="input" id="dq" name="q" type="search" maxlength="80" placeholder="Store, deal or code" value="<?= e($q) ?>">
     </div>
     <button class="btn" type="submit"><?= icon('search') ?> Search</button>
@@ -45,11 +45,11 @@ $countFor = ['active' => $counts['active'] ?? 0, 'saved' => $counts['saved'] ?? 
     <?php require SIFTLY_ROOT . '/views/partials/empty-dune.php'; ?>
     <?php if ($q !== ''): ?>
       <h3>No deals match "<?= e($q) ?>"</h3>
-      <p><a href="<?= e(url('deals', ['show' => $show])) ?>">Clear the search</a></p>
+      <p><a href="<?= e(url('deals', ['show' => $show])) ?>">Clear search</a></p>
     <?php elseif ($show === 'saved'): ?>
-      <h3>Nothing saved yet</h3>
+      <h3>No saved deals</h3>
     <?php else: ?>
-      <h3>No deals here</h3>
+      <h3>No deals</h3>
     <?php endif; ?>
   </div>
 <?php else: ?>
@@ -97,7 +97,7 @@ $countFor = ['active' => $counts['active'] ?? 0, 'saved' => $counts['saved'] ?? 
             <form method="post" action="<?= e(url('deals', ['action' => 'status', 'id' => $d['id']])) ?>">
               <?= csrf_field() ?>
               <input type="hidden" name="status" value="used">
-              <button class="btn btn--sm" type="submit">Used it<span class="visually-hidden">: <?= e($d['title']) ?></span></button>
+              <button class="btn btn--sm" type="submit">Used<span class="visually-hidden">: <?= e($d['title']) ?></span></button>
             </form>
           <?php endif; ?>
           <?php if (!$done): ?>

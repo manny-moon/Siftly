@@ -58,15 +58,15 @@ $firstName = explode(' ', $me['name'] ?? '')[0];
           <?php require SIFTLY_ROOT . '/views/partials/demo-panel.php'; ?>
         <?php endif; ?>
         <a class="xp-chip" href="<?= e(url('monster')) ?>" data-xp-chip
-           aria-label="Level <?= e($xp['level']) ?>, <?= e($xp['spendable']) ?> points to spend. Open your monster.">
+           aria-label="Level <?= e($xp['level']) ?>, <?= e($xp['spendable']) ?> points">
           <span class="xp-chip__level">Lv <span data-xp-level><?= e($xp['level']) ?></span></span>
           <span class="xp-chip__points"><span data-xp-points><?= e($xp['spendable']) ?></span> pts</span>
           <span class="xp-chip__bar" style="--progress: <?= e($xp['progress']) ?>%"><span data-xp-bar></span></span>
         </a>
         <form method="post" action="<?= e(url('logout')) ?>" class="inline">
           <?= csrf_field() ?>
-          <button class="btn btn--ghost btn--icon" type="submit" title="Log out <?= e($firstName) ?>">
-            <?= icon('logout', 'Log out') ?>
+          <button class="btn btn--ghost btn--icon" type="submit" title="Sign out">
+            <?= icon('logout', 'Sign out') ?>
           </button>
         </form>
       </div>

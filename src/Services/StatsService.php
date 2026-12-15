@@ -131,9 +131,9 @@ final class StatsService
             $recs[] = [
                 'text' => count($ending) > 1
                     ? count($ending) . ' deals end in the next two days, starting with ' . $first['store'] . ' ' . time_until($first['expires_at']) . '.'
-                    : $first['store'] . "'s " . strtolower($first['discount_label'] ?: 'deal') . ' ends ' . time_until($first['expires_at']) . '.',
+                    : $first['store'] . (str_ends_with($first['store'], 's') ? "' " : "'s ") . strtolower($first['discount_label'] ?: 'deal') . ' ends ' . time_until($first['expires_at']) . '.',
                 'link' => url('deals'),
-                'cta' => 'See deals',
+                'cta' => 'Deals',
             ];
         }
 
@@ -146,23 +146,23 @@ final class StatsService
         if ($noisy) {
             [$name, $email, $count] = explode("\x1F", (string) $noisy);
             $recs[] = [
-                'text' => "$count unread newsletters from $name. Unsubscribe for 15 points.",
+                'text' => "$count unread newsletters from $name.",
                 'link' => url('inbox', ['sender' => $email]),
-                'cta' => 'Review them',
+                'cta' => 'View',
             ];
         }
 
         if ($today['unread'] >= 10) {
             $recs[] = [
-                'text' => "{$today['unread']} unread emails. Newsletters are quickest to clear.",
+                'text' => "{$today['unread']} unread emails.",
                 'link' => url('inbox', ['unread' => 1, 'newsletters' => 1]),
-                'cta' => 'Sift newsletters',
+                'cta' => 'Newsletters first',
             ];
         }
 
         if ($recs === []) {
             $recs[] = [
-                'text' => 'Nothing urgent. A rule can sort new mail for you.',
+                'text' => 'Nothing urgent.',
                 'link' => url('rules', ['action' => 'create']),
                 'cta' => 'New rule',
             ];

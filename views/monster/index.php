@@ -16,7 +16,7 @@ $earned = count(array_filter($badges, fn ($b) => $b['earned_at'] !== null));
 ?>
 <div class="lair">
   <section aria-labelledby="monster-title">
-    <h1 id="monster-title" class="visually-hidden">Your monster</h1>
+    <h1 id="monster-title" class="visually-hidden">Monster</h1>
     <?php require SIFTLY_ROOT . '/views/partials/monster.php'; ?>
     <div class="panel" style="margin-top: var(--s-5)">
       <div class="panel-title">
@@ -79,7 +79,7 @@ $earned = count(array_filter($badges, fn ($b) => $b['earned_at'] !== null));
                 <form method="post" action="<?= e(url('monster', ['action' => 'equip', 'id' => $item['id']])) ?>">
                   <?= csrf_field() ?>
                   <button class="btn btn--sm<?= $on ? ' btn--primary' : '' ?>" type="submit" aria-pressed="<?= $on ? 'true' : 'false' ?>">
-                    <?= $on ? icon('check') . ' Wearing' : 'Wear it' ?><span class="visually-hidden">: <?= e($item['name']) ?></span>
+                    <?= $on ? icon('check') . ' Wearing' : 'Wear' ?><span class="visually-hidden">: <?= e($item['name']) ?></span>
                   </button>
                 </form>
               <?php else: ?>

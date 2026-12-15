@@ -34,7 +34,7 @@ $returnTo = url('inbox', $query + ($page > 1 ? ['p' => $page] : []));
     <form method="post" action="<?= e(url('inbox', ['action' => 'rules'])) ?>" class="inline">
       <?= csrf_field() ?>
       <input type="hidden" name="return" value="<?= e($returnTo) ?>">
-      <button class="btn" type="submit"><?= icon('rules') ?> Run my rules</button>
+      <button class="btn" type="submit"><?= icon('rules') ?> Run rules</button>
     </form>
     <a class="btn" href="<?= e(url('import')) ?>"><?= icon('upload') ?> Import</a>
     <a class="btn btn--primary" href="<?= e(url('inbox', ['action' => 'create'])) ?>"><?= icon('plus') ?> Add email</a>
@@ -56,7 +56,7 @@ $returnTo = url('inbox', $query + ($page > 1 ? ['p' => $page] : []));
         </div>
         <div class="field" style="flex-grow: 2">
           <label for="f-q">Search</label>
-          <input class="input" id="f-q" name="q" type="search" maxlength="100" placeholder="Subject, sender or words inside" value="<?= e($filters['q']) ?>">
+          <input class="input" id="f-q" name="q" type="search" maxlength="100" placeholder="Subject, sender or text" value="<?= e($filters['q']) ?>">
         </div>
       </div>
       <details class="filters__more"<?= ($filters['sender'] || $filters['from'] || $filters['to'] || $filters['category']) ? ' open' : '' ?>>
@@ -65,24 +65,24 @@ $returnTo = url('inbox', $query + ($page > 1 ? ['p' => $page] : []));
           <div class="field">
             <label for="f-sender">Sender</label>
             <select class="select" id="f-sender" name="sender">
-              <option value="">Anyone</option>
+              <option value="">All</option>
               <?php foreach ($senders as $s): ?>
                 <option value="<?= e($s['sender_email']) ?>"<?= $filters['sender'] === $s['sender_email'] ? ' selected' : '' ?>><?= e(($s['sender_name'] ?: $s['sender_email']) . ' (' . $s['n'] . ')') ?></option>
               <?php endforeach; ?>
             </select>
           </div>
           <div class="field">
-            <label for="f-from">From date</label>
+            <label for="f-from">From</label>
             <input class="input" id="f-from" name="from" type="date" value="<?= e($filters['from']) ?>">
           </div>
           <div class="field">
-            <label for="f-to">To date</label>
+            <label for="f-to">To</label>
             <input class="input" id="f-to" name="to" type="date" value="<?= e($filters['to']) ?>">
           </div>
           <div class="field">
             <label for="f-cat">Category</label>
             <select class="select" id="f-cat" name="category">
-              <option value="">Any</option>
+              <option value="">All</option>
               <?php foreach ($categories as $c): ?>
                 <option value="<?= e($c['id']) ?>"<?= $filters['category'] === (int) $c['id'] ? ' selected' : '' ?>><?= e($c['name']) ?></option>
               <?php endforeach; ?>
@@ -121,9 +121,9 @@ $returnTo = url('inbox', $query + ($page > 1 ? ['p' => $page] : []));
           <?php elseif ($view === 'inbox'): ?>
             <h3>Inbox zero</h3>
           <?php elseif ($view === 'snoozed'): ?>
-            <h3>Nothing buried</h3>
+            <h3>Nothing snoozed</h3>
           <?php else: ?>
-            <h3>Nothing here yet</h3>
+            <h3>No mail</h3>
           <?php endif; ?>
         </div>
       <?php else: ?>

@@ -8,7 +8,7 @@ $action = $editing ? url('deals', ['action' => 'edit', 'id' => $deal['id']]) : u
 ?>
 <div class="page-head">
   <div>
-    <h1><?= $editing ? 'Edit deal' : 'Add a deal' ?></h1>
+    <h1><?= $editing ? 'Edit deal' : 'Add deal' ?></h1>
   </div>
   <div class="page-head__actions"><a class="btn btn--ghost" href="<?= e(url('deals')) ?>"><?= icon('arrow-left') ?> Deals</a></div>
 </div>
@@ -22,7 +22,7 @@ $action = $editing ? url('deals', ['action' => 'edit', 'id' => $deal['id']]) : u
       <?= field_error('store') ?>
     </div>
     <div class="field">
-      <label for="title">What the deal is</label>
+      <label for="title">Deal</label>
       <input class="input" id="title" name="title" required maxlength="190" placeholder="25% off sneakers" value="<?= e(old('title', $deal['title'] ?? '')) ?>"<?= invalid('title') ?>>
       <?= field_error('title') ?>
     </div>

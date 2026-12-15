@@ -95,7 +95,7 @@ components:
 
 A working inbox tool set in a desert in late afternoon light. Sun-bleached sand grounds under a golden sky, deep umber ink, data and highlights in sand tones, and one turquoise accent for anything you can act on. The world shows up in four places only: type, palette, the sieve over the monster, and the sand itself (ambient grains and the monster's body). Layout, navigation and controls are ordinary web controls.
 
-Copy is short. Labels name the action, empty states give one line, and there is no help text a person doesn't need.
+Copy is short and plain. Labels and headings are nouns, buttons are a verb or a noun, empty states give one line, and nothing explains itself.
 
 **Key Characteristics:**
 - Light sand ground, never neutral gray or flat beige: a sky glow at the top, dunes on the horizon, drifting grains everywhere.
@@ -137,7 +137,7 @@ Restrained: tinted neutrals, a sand ramp for data, one sharp accent.
 **Character:** a sharp, carved serif for headings and numerals against a highly legible humanist sans.
 
 ### Hierarchy
-- **Display** (400, fluid 2.15–3.75rem, 1.12): page greeting and auth headline only.
+- **Display** (400, fluid 2.15–3.75rem, 1.12): the dashboard's date heading only.
 - **Headline** (400, 1.75–2.6rem): page titles, email subject on its own page.
 - **Title** (400, 1.18–1.375rem): panel titles, deal titles.
 - **Body** (400, 1–1.0625rem, 1.55): text; max 68ch.
@@ -148,7 +148,7 @@ Restrained: tinted neutrals, a sand ramp for data, one sharp accent.
 
 ## Layout
 
-Single centered column, max 1240px, 24px side padding (16px under 640px). The dashboard uses a 12-column grid that collapses to one column under 1080px. The inbox is list + sticky monster dock on the right; under 1080px the dock pins to the bottom of the viewport. Spacing follows the 4px-based scale in the frontmatter; more space above headings than below. Works from 360px with no horizontal scroll.
+Single centered column, max 1240px, 24px side padding (16px under 640px). The dashboard uses a 12-column grid that collapses to one column under 1080px. The inbox is list + sticky monster dock on the right; under 1080px the dock pins to the bottom of the viewport. Spacing follows the 4px-based scale in the frontmatter; more space above headings than below. Works from 360px with no horizontal scroll. Sign in and Create account are one centred card (max 26rem) over the full-screen drifting sand, with the wordmark above it and nothing else.
 
 ## Elevation & Depth
 
@@ -177,10 +177,21 @@ Small, consistent radii: 6px for controls, 10px for panels and lists. Pill shape
 - Field well, strong hairline (3:1 against the field), 6px radius, 44px tall. Focus: oasis outline. Error: danger border plus a bold message linked by `aria-describedby`.
 
 ### Navigation
-- Top bar on `surface` with the wordmark, text links (current page underlined in sand-2), the level chip and log out. Under 860px the links become a horizontally scrolling row.
+- Top bar on `surface` with the wordmark, text links (current page underlined in sand-2), the level chip and sign out. Under 860px the links become a horizontally scrolling row.
 
 ### The Sieve and the Monster (signature)
 - The monster is drawn three ways: a static SVG (fallback), sand grains on canvas over a faint solid body, and a vector face and gear layer. With JavaScript on, the body and face stay hidden at first; grains pour up out of the ground a few at a time, bottom of the body first, the faint body fills in under them, and the face opens last. Level-ups hide the body, morph it while hidden, and bring it back once the grains settle, so no outline is ever drawn. Archiving breaks a row into grains that land on the sieve over the monster and fall through into it. Mood (calm, thrilled, worried) changes how the grains move, and is always stated in text with its reason. The level lives in the top bar chip, not under the monster.
+
+## Copy
+
+- **Labels are short nouns.** "Name", "Order", "Category", "Until". Never a label plus an instruction ("Order (1 runs first)", "Category (for file it)", "Name for this mailbox").
+- **Headings name what's there,** not the job: "Mailboxes", "IMAP", "Import", not "Connect an inbox" or "Your mailboxes". Page titles match their button: "Add deal", not "Add a deal".
+- **Buttons say the action in a word or two:** "Sign in", "Run rules", "Find deal", "Unarchive". No "Start sifting", "I'm new here", "Used it".
+- **No help text under fields.** A rule people can't guess (password strength) is stated in the error message when they break it. The one exception is a fact the user needs before acting: the CSV columns, and that Gmail needs an app password.
+- **No greetings or filler.** No "Welcome back", no "Morning, Dana", no "here you can…", no subtitles that explain the page.
+- **Placeholders are examples,** never instructions: "Campus mail", "Reply by Friday", not "e.g. …" or "Pick a …".
+- **"Sign in / Sign out"**, never "log in", "login" or "log out". "Email", not "Email address".
+- **Every number is real.** No invented stats.
 
 ## Do's and Don'ts
 
@@ -190,7 +201,7 @@ Small, consistent radii: 6px for controls, 10px for panels and lists. Pill shape
 - **Do** honor `prefers-reduced-motion` with instant state changes and a still monster.
 
 ### Don't:
-- **Don't** add help text under fields unless the field has a rule people can't guess (password strength, required CSV columns).
+- **Don't** add help text under fields. Rules go in the error message; see Copy.
 - **Don't** add subtitles that restate the heading, or eyebrow labels above headings.
 - **Don't** put cards inside cards or icon tiles above headings.
 - **Don't** use the accent for decoration or gradients on text.

@@ -42,13 +42,12 @@ if (is_post()) {
       <?= field_error('role') ?>
     </div>
     <div class="field">
-      <label for="password"><?= $editing ? 'New password (optional)' : 'Password' ?></label>
-      <input class="input" id="password" name="password" type="password" autocomplete="new-password" maxlength="72" aria-describedby="pw-hint"<?= invalid('password') ?>>
-      <p class="hint" id="pw-hint">8+ characters, with a letter and a number.<?= $editing ? ' Leave blank to keep the current one.' : '' ?></p>
+      <label for="password"><?= $editing ? 'New password' : 'Password' ?></label>
+      <input class="input" id="password" name="password" type="password" autocomplete="new-password" maxlength="72"<?= $editing ? ' placeholder="Unchanged"' : '' ?><?= invalid('password') ?>>
       <?= field_error('password') ?>
     </div>
   </div>
-  <label class="check"><input type="checkbox" name="is_active" value="1"<?= $active === '1' ? ' checked' : '' ?>> Account is active (can log in)</label>
+  <label class="check"><input type="checkbox" name="is_active" value="1"<?= $active === '1' ? ' checked' : '' ?>> Active</label>
   <div class="btn-row">
     <button class="btn btn--primary" type="submit"><?= $editing ? 'Save changes' : 'Create user' ?></button>
     <a class="btn btn--ghost" href="<?= e(url('admin')) ?>">Cancel</a>

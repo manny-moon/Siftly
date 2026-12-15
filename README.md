@@ -36,7 +36,7 @@ All demo mail is fictional and uses `.test` domains.
 
 ## Features
 
-- **Accounts:** register, log in, log out; user and admin roles; login throttling; admin can create, edit, switch off and delete users.
+- **Accounts:** register, sign in, sign out; user and admin roles; login throttling; admin can create, edit, switch off and delete users.
 - **Inbox:** search and filter by unread, deals, newsletters, receipts, attachments, sender, date range and category; view, add, edit, delete, archive, mark read/unread, snooze, unsubscribe.
 - **Connect an inbox:** demo mailbox (always works), CSV or `.eml` import, or IMAP with an app password (stored encrypted with AES-256-GCM). Missing `imap` extension is detected and explained.
 - **Rules:** "if sender/subject/body contains/equals/starts with/ends with X, then file it / mark read / tag / archive". They run on every new email or on demand.
@@ -50,19 +50,22 @@ All demo mail is fictional and uses `.test` domains.
 ## Project layout
 
 ```
-index.php           front controller: index.php?page=...&action=...
-config/             config.php (local defaults), config.example.php
-src/Core/           Database, Auth, Session, Csrf, Validator, View, Router, ErrorHandler, Logger, Crypto
-src/Repositories/   one class per table group; every query is a prepared statement scoped by user_id
-src/Services/       XpService, StatsService, RuleEngine, DealDetector, ImportService, MonsterShapes
-src/Mail/           EmailSource interface, DemoSource, ImapSource, EmlParser
-src/Controllers/    one controller per page
-views/              PHP templates, one folder per page
-assets/             css, js (motion/ for GSAP + canvas), vendor/gsap, fonts, samples
-database/           siftly.sql (+ tools/ to regenerate it)
-tests/              http_test.php (end-to-end), security_scan.php (static checks)
-docs/               PLAN, DECISIONS, WALKTHROUGH, OWNERSHIP
-storage/            logs/ and the generated encryption key (not in the ZIP)
+siftly/
+├── index.php        Front controller: route table + dispatch
+├── config/          Settings (config.php, config.example.php)
+├── src/
+│   ├── bootstrap.php, helpers.php
+│   ├── Core/          Router, Auth, Session, Csrf, Database, Validator, View, ErrorHandler
+│   ├── Controllers/   One per page
+│   ├── Repositories/  All SQL (prepared statements)
+│   ├── Services/      Points, rules, deal detection, import
+│   └── Mail/          Demo, IMAP and .eml sources
+├── views/           PHP templates (layouts, partials, one folder per page)
+├── assets/          CSS, JavaScript, GSAP, fonts, sample files
+├── database/        siftly.sql (import this)
+├── tests/           http_test.php, security_scan.php
+├── docs/            Architecture, decisions, walkthrough
+└── storage/         Logs and the generated encryption key
 ```
 
 ## Tests

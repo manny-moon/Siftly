@@ -45,8 +45,7 @@ final class AuthController extends Controller
 
         (new AuditRepository())->log(Auth::id(), 'auth.login', 'Signed in.');
         $user = Auth::user();
-        flash('success', 'Welcome back, ' . explode(' ', $user['name'])[0] . '.');
-
+        
         $intended = Session::get('_intended');
         Session::forget('_intended');
         redirect(safe_return(is_string($intended) ? $intended : null, url('dashboard')));

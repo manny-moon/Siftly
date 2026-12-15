@@ -110,7 +110,7 @@ final class Validator
             return $this;
         }
         if (strlen($value) < 8 || !preg_match('/[A-Za-z]/', $value) || !preg_match('/\d/', $value)) {
-            $this->add($field, "$label needs 8+ characters with at least one letter and one number.");
+            $this->add($field, "$label needs at least 8 characters, including a letter and a number.");
         }
         if (strlen($value) > 72) {
             // bcrypt ignores everything past 72 bytes, so refuse rather than silently truncate.

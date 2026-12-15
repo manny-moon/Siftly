@@ -36,7 +36,7 @@ final class ReminderController extends Controller
     public function edit(): void
     {
         $reminder = $this->load();
-        $data = ['title' => 'Change reminder', 'reminder' => $reminder];
+        $data = ['title' => 'Edit reminder', 'reminder' => $reminder];
         if (!is_post()) {
             $this->render('reminders/edit', $data);
             return;

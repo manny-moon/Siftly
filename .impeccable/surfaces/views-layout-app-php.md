@@ -19,7 +19,7 @@ OWN-WORLD: Late-afternoon desert light (switched from dusk to a light theme at t
 
 STORY: The user sees what came in and what is due, archives or snoozes, and watches the monster react. They believe cleanup pays and do more of it.
 
-FIRST VIEWPORT: Sticky top bar (wordmark left, nav center, level and points chip right). Dashboard: dune parallax horizon behind a headline greeting and today's numbers; right column holds the monster with its mood line. Inbox: filter bar over a list framed as a sieve; the monster dock sits beside it on desktop and below on mobile.
+FIRST VIEWPORT: Sticky top bar (wordmark left, nav center, level and points chip right). Dashboard: dune parallax horizon behind today's date and numbers; right column holds the monster with its mood line. Inbox: filter bar over a list framed as a sieve; the monster dock sits beside it on desktop and below on mobile.
 
 FORM: brief-pinned golden-hour desert world. seed: none (pinned). "a golden-hour desert world where the inbox is a sieve and the pet is a creature made of sand" and "golden hour and dusk, deep warm darks, one sharp accent".
 

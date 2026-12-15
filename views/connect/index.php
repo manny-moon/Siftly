@@ -15,7 +15,7 @@ $providerWords = ['demo' => 'Demo mailbox', 'import' => 'File imports', 'imap' =
 
 <div class="dash-grid">
   <section class="span-7 stack" aria-labelledby="boxes-title">
-    <h2 id="boxes-title">Your mailboxes</h2>
+    <h2 id="boxes-title">Mailboxes</h2>
     <div class="table-wrap">
       <table class="table">
         <caption class="visually-hidden">Connected mailboxes</caption>
@@ -59,18 +59,18 @@ $providerWords = ['demo' => 'Demo mailbox', 'import' => 'File imports', 'imap' =
   </section>
 
   <section class="panel span-5" aria-labelledby="imap-title">
-    <div class="panel-title"><h2 id="imap-title">Connect with IMAP</h2></div>
+    <div class="panel-title"><h2 id="imap-title">IMAP</h2></div>
     <?php if (!$imapReady): ?>
       <div class="flash flash--info" style="margin-bottom: var(--s-4)">
         <?= icon('info') ?>
-        <p>PHP's <code>imap</code> extension isn't installed, so syncing is off. Enable <code>extension=imap</code> in <code>php.ini</code>, or use Import.</p>
+        <p>Syncing is off: PHP's <code>imap</code> extension isn't installed. Enable <code>extension=imap</code> in <code>php.ini</code>, or use Import.</p>
       </div>
     <?php endif; ?>
-    <p class="muted">Gmail needs an <strong>app password</strong> (requires 2-Step Verification), not your account password.</p>
+    <p class="muted">Gmail: use an <strong>app password</strong>, not your account password.</p>
     <form class="form" method="post" action="<?= e(url('connect', ['action' => 'imap'])) ?>" novalidate autocomplete="off">
       <?= csrf_field() ?>
       <div class="field">
-        <label for="label">Name for this mailbox</label>
+        <label for="label">Name</label>
         <input class="input" id="label" name="label" required maxlength="80" placeholder="School Gmail" value="<?= e(old('label')) ?>"<?= invalid('label') ?>>
         <?= field_error('label') ?>
       </div>
@@ -87,7 +87,7 @@ $providerWords = ['demo' => 'Demo mailbox', 'import' => 'File imports', 'imap' =
         </div>
       </div>
       <div class="field">
-        <label for="username">Email address</label>
+        <label for="username">Email</label>
         <input class="input" id="username" name="username" type="email" required maxlength="190" value="<?= e(old('username')) ?>"<?= invalid('username') ?>>
         <?= field_error('username') ?>
       </div>

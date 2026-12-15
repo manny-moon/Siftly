@@ -17,7 +17,7 @@
     <h1><?= e($title) ?></h1>
     <p><?= e($message) ?></p>
     <div class="btn-row" style="justify-content:center">
-      <a class="btn btn--primary" href="<?= e(url('dashboard')) ?>"><?= icon('home') ?> Go to the dashboard</a>
+      <a class="btn btn--primary" href="<?= e(url('dashboard')) ?>"><?= icon('home') ?> Home</a>
     </div>
   </div>
 </main>

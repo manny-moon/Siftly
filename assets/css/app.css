@@ -441,7 +441,7 @@ form.inline { display: inline; }
 .field { display: grid; gap: var(--s-1); }
 .field label, .field legend { font-weight: 700; font-size: var(--step--1); color: var(--ink); }
 .field .hint { color: var(--ink-3); font-size: var(--step--1); margin: 0; }
-.field-row { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.field-row { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); align-items: start; }
 
 .input, .select, .textarea {
   width: 100%;
@@ -547,38 +547,28 @@ form.inline { display: inline; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ---------- Auth screens ---------- */
+/* ---------- Auth screens: one centred card over the drifting sand ---------- */
 .auth {
   position: relative;
   z-index: 1;
   min-height: 100vh;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: min(26rem, 100%);
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-5);
+  padding: var(--s-6) var(--s-4);
 }
-.auth__scene {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+.auth__card {
+  width: 100%;
   padding: var(--s-6);
-  overflow: hidden;
-  min-height: 22rem;
-}
-.auth__scene h1 { font-size: var(--step-4); max-width: 12ch; margin-top: var(--s-7); }
-.auth__scene p { color: var(--ink-2); font-size: var(--step-1); max-width: 30ch; }
-.auth__dunes { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 45%; pointer-events: none; }
-.auth__form {
-  display: grid;
-  align-content: center;
-  padding: var(--s-6) clamp(var(--s-5), 6vw, var(--s-8));
   background: var(--surface);
-  border-left: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
-.auth__form h2 { font-size: var(--step-3); }
-.auth__form .form { max-width: 26rem; }
-.test-logins { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--line); font-size: var(--step--1); color: var(--ink-2); max-width: 26rem; }
-.test-logins ul { padding-left: 1.1rem; margin: var(--s-2) 0 0; }
-.test-logins code { color: var(--sand-ink); }
+.auth__card h1 { font-size: var(--step-3); }
+.auth__card .btn-row { justify-content: space-between; }
 
 /* ---------- Dashboard ---------- */
 .horizon {
@@ -603,8 +593,8 @@ form.inline { display: inline; }
   overflow: hidden;
 }
 .horizon__dunes svg { position: absolute; left: -5%; bottom: 0; width: 110%; max-width: none; height: 100%; }
-.horizon__greeting h1 { font-size: var(--step-4); max-width: 16ch; margin-bottom: var(--s-4); }
-.horizon__greeting .lede { font-size: var(--step-1); color: var(--ink-2); max-width: 40ch; }
+.horizon__today h1 { font-size: var(--step-4); max-width: 16ch; margin-bottom: var(--s-4); }
+.horizon__today .lede { font-size: var(--step-1); color: var(--ink-2); max-width: 40ch; }
 
 .today {
   display: flex;
@@ -976,10 +966,6 @@ form.inline { display: inline; }
   .horizon .monster-stage { max-width: 16rem; }
   .horizon__dunes { height: 15rem; }
   .lair { grid-template-columns: 1fr; }
-  .auth { grid-template-columns: 1fr; }
-  .auth__scene { min-height: 0; padding-bottom: 9rem; }
-  .auth__scene h1 { margin-top: var(--s-5); }
-  .auth__form { border-left: 0; border-top: 1px solid var(--line); }
 }
 
 @media (max-width: 640px) {
@@ -1004,9 +990,8 @@ form.inline { display: inline; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
 
-/* ---------- Dunes (auth scene + dashboard horizon) ---------- */
+/* ---------- Dunes (dashboard horizon) ---------- */
 .dunes { display: block; }
-.auth__scene .dunes { position: absolute; left: 0; bottom: 0; width: 100%; height: 42%; pointer-events: none; }
 .dune-sun { fill: var(--sand-2); opacity: 0.55; }
 .dune-far { fill: oklch(0.885 0.065 70); }
 .dune-mid { fill: oklch(0.915 0.05 74); }
@@ -1024,5 +1009,4 @@ html[data-sky="day"] .dune-sun { opacity: 0.4; }
 .monster-stage { transform-origin: 50% 100%; }
 [aria-busy="true"] .mail-list { opacity: 0.6; transition: opacity 200ms; }
 .sieve__head a { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 44px; font-weight: 700; }
-.auth__scene > :not(.dunes) { position: relative; z-index: 1; }
 .page-head a:not(.btn) { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 44px; font-weight: 700; }

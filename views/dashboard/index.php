@@ -1,26 +1,18 @@
 <?php
 /**
  * Dashboard.
- * @var string $firstName
  * @var array $week, $topSenders, $recommendations, $dueReminders, $endingDeals
  * @var array $today, $xp, $monster, $health (shared)
  */
-$hour = (int) date('G');
-$greeting = match (true) {
-    $hour < 5 => 'Up late',
-    $hour < 12 => 'Morning',
-    $hour < 17 => 'Afternoon',
-    default => 'Evening',
-};
 $maxDay = max(1, ...array_map(fn ($d) => max($d['received'], $d['archived']), $week));
 $weekIn = array_sum(array_column($week, 'received'));
 $weekOut = array_sum(array_column($week, 'archived'));
 $maxSender = max(1, ...array_map(fn ($s) => (int) $s['n'], $topSenders ?: [['n' => 1]]));
 ?>
-<section class="horizon" aria-labelledby="greeting">
+<section class="horizon" aria-labelledby="today-title">
   <div class="horizon__dunes"><?php require SIFTLY_ROOT . '/views/partials/dunes.php'; ?></div>
-  <div class="horizon__greeting">
-    <h1 id="greeting" data-split><?= e("$greeting, $firstName.") ?></h1>
+  <div class="horizon__today">
+    <h1 id="today-title" data-split><?= e(date('l, F j')) ?></h1>
     <p class="lede"><?= e($xp['to_next']) ?> points to level <?= e($xp['level'] + 1) ?>.</p>
     <ul class="today" aria-label="Today">
       <li><strong data-count="<?= e($today['received']) ?>"><?= e($today['received']) ?></strong> received</li>
@@ -29,8 +21,8 @@ $maxSender = max(1, ...array_map(fn ($s) => (int) $s['n'], $topSenders ?: [['n' 
       <li><strong data-count="<?= e($xp['today']) ?>"><?= e($xp['today']) ?></strong> points today</li>
     </ul>
     <div class="btn-row" style="margin-top: var(--s-5)">
-      <a class="btn btn--primary" href="<?= e(url('inbox')) ?>"><?= icon('inbox') ?> Start sifting</a>
-      <a class="btn" href="<?= e(url('deals')) ?>"><?= icon('tag') ?> See deals</a>
+      <a class="btn btn--primary" href="<?= e(url('inbox')) ?>"><?= icon('inbox') ?> Inbox</a>
+      <a class="btn" href="<?= e(url('deals')) ?>"><?= icon('tag') ?> Deals</a>
     </div>
   </div>
   <div class="horizon__monster">
@@ -42,7 +34,7 @@ $maxSender = max(1, ...array_map(fn ($s) => (int) $s['n'], $topSenders ?: [['n' 
   <section class="panel span-8" aria-labelledby="week-title" data-reveal>
     <div class="panel-title">
       <h2 id="week-title">This week</h2>
-      <span class="subtle"><?= e($weekIn) ?> in, <?= e($weekOut) ?> sifted out</span>
+      <span class="subtle"><?= e($weekIn) ?> received, <?= e($weekOut) ?> archived</span>
     </div>
     <ul class="week-chart" data-week-chart>
       <?php foreach ($week as $day): ?>
@@ -71,13 +63,7 @@ $maxSender = max(1, ...array_map(fn ($s) => (int) $s['n'], $topSenders ?: [['n' 
       <div>
         <strong><?= e(plural($xp['streak'], 'day')) ?></strong>
         <p class="muted" style="margin:0">
-          <?php if ($xp['today'] > 0): ?>
-            Tomorrow's bonus: +<?= e($xp['next_bonus']) ?> points.
-          <?php elseif ($xp['streak'] > 0): ?>
-            Sift before midnight for +<?= e($xp['next_bonus']) ?> bonus points.
-          <?php else: ?>
-            Archive something to start one.
-          <?php endif; ?>
+          <?= e($xp['today'] > 0 ? "Tomorrow's" : "Today's") ?> bonus: +<?= e($xp['next_bonus']) ?> points
         </p>
       </div>
     </div>
@@ -118,7 +104,7 @@ $maxSender = max(1, ...array_map(fn ($s) => (int) $s['n'], $topSenders ?: [['n' 
   <section class="panel span-6" aria-labelledby="due-title" data-reveal>
     <div class="panel-title">
       <h2 id="due-title">Due now</h2>
-      <a href="<?= e(url('reminders')) ?>">All snoozed</a>
+      <a href="<?= e(url('reminders')) ?>">Snoozed</a>
     </div>
     <?php if ($dueReminders === []): ?>
       <p class="muted">Nothing due.</p>
@@ -137,10 +123,10 @@ $maxSender = max(1, ...array_map(fn ($s) => (int) $s['n'], $topSenders ?: [['n' 
   <section class="panel span-6" aria-labelledby="ending-title" data-reveal>
     <div class="panel-title">
       <h2 id="ending-title">Ending soon</h2>
-      <a href="<?= e(url('deals')) ?>">All deals</a>
+      <a href="<?= e(url('deals')) ?>">Deals</a>
     </div>
     <?php if ($endingDeals === []): ?>
-      <p class="muted">Nothing ends in the next three days.</p>
+      <p class="muted">Nothing ending.</p>
     <?php else: ?>
       <ul class="list-plain">
         <?php foreach ($endingDeals as $d): ?>

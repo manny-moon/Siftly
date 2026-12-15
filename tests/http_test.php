@@ -178,11 +178,11 @@ $r = $guest->get('page=dashboard');
 check($r['status'] === 302 && str_contains($r['location'], 'page=login'), 'guest is sent to login');
 check($guest->get('page=login')['status'] === 200, 'login page renders from a subfolder URL');
 
-foreach ([['admin@siftly.test', 'Admin123!', 'Rosa'], ['demo@siftly.test', 'Demo123!', 'Dana'], ['sam@siftly.test', 'Sam12345!', 'Sam']] as [$email, $pw, $name]) {
+foreach ([['admin@siftly.test', 'Admin123!'], ['demo@siftly.test', 'Demo123!'], ['sam@siftly.test', 'Sam12345!']] as [$email, $pw]) {
     $c = new Client($base);
     $r = $c->login($email, $pw);
     $dash = $c->follow($r);
-    check($r['status'] === 302 && $dash['status'] === 200 && str_contains($dash['body'], $name), "login works: $email");
+    check($r['status'] === 302 && $dash['status'] === 200 && str_contains($dash['body'], 'Signed in as ' . $email), "sign-in works: $email");
 }
 
 $c = new Client($base);

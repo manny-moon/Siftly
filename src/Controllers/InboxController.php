@@ -81,7 +81,7 @@ final class InboxController extends Controller
     public function create(): void
     {
         $userId = $this->userId();
-        $data = ['title' => 'Add an email', 'email' => null, 'categories' => (new CategoryRepository())->allForUser($userId)];
+        $data = ['title' => 'Add email', 'email' => null, 'categories' => (new CategoryRepository())->allForUser($userId)];
         if (!is_post()) {
             $this->render('inbox/form', $data);
             return;
@@ -209,7 +209,7 @@ final class InboxController extends Controller
     public function rules(): void
     {
         $changed = (new RuleEngine())->applyToInbox($this->userId());
-        flash('success', $changed === 0 ? 'Rules ran. Nothing matched.' : 'Rules sorted ' . plural($changed, 'email') . '.');
+        flash('success', $changed === 0 ? 'No matches.' : 'Rules sorted ' . plural($changed, 'email') . '.');
         $this->back(url('inbox'));
     }
 

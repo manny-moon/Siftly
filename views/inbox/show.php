@@ -24,7 +24,7 @@ $m = $email; // for the shared tags partial
       <form method="post" action="<?= e(url('inbox', ['action' => 'unarchive', 'id' => $id])) ?>" class="inline">
         <?= csrf_field() ?>
         <input type="hidden" name="return" value="<?= e(url('inbox', ['action' => 'show', 'id' => $id])) ?>">
-        <button class="btn" type="submit"><?= icon('undo') ?> Move back to inbox</button>
+        <button class="btn" type="submit"><?= icon('undo') ?> Unarchive</button>
       </form>
     <?php endif; ?>
     <form method="post" action="<?= e(url('inbox', ['action' => 'read', 'id' => $id])) ?>" class="inline">
@@ -69,7 +69,7 @@ $m = $email; // for the shared tags partial
         <p class="muted">None found.</p>
         <form method="post" action="<?= e(url('inbox', ['action' => 'deal', 'id' => $id])) ?>">
           <?= csrf_field() ?>
-          <button class="btn btn--sm" type="submit"><?= icon('search') ?> Look for a deal</button>
+          <button class="btn btn--sm" type="submit"><?= icon('search') ?> Find deal</button>
         </form>
       <?php endif; ?>
     </section>
@@ -82,22 +82,22 @@ $m = $email; // for the shared tags partial
       <form class="form" method="post" action="<?= e(url('inbox', ['action' => 'snooze', 'id' => $id])) ?>">
         <?= csrf_field() ?>
         <div class="field">
-          <label for="until">Bring it back</label>
+          <label for="until">Until</label>
           <select class="select" id="until" name="until" data-snooze-select>
             <option value="later">In 3 hours</option>
             <option value="tomorrow" selected>Tomorrow, 9am</option>
             <option value="weekend">Saturday morning</option>
             <option value="nextweek">Next Monday</option>
-            <option value="custom">Pick a date and time…</option>
+            <option value="custom">Custom…</option>
           </select>
         </div>
         <div class="field">
-          <label for="custom">Custom time</label>
+          <label for="custom">Date and time</label>
           <input class="input" id="custom" name="custom" type="datetime-local" min="<?= e(date('Y-m-d\TH:i')) ?>">
         </div>
         <div class="field">
-          <label for="note">Note (optional)</label>
-          <input class="input" id="note" name="note" maxlength="190" placeholder="e.g. Reply before the demo">
+          <label for="note">Note</label>
+          <input class="input" id="note" name="note" maxlength="190" placeholder="Reply by Friday">
         </div>
         <button class="btn" type="submit"><?= icon('clock') ?> Snooze</button>
       </form>
@@ -109,7 +109,7 @@ $m = $email; // for the shared tags partial
         <?php if ($email['unsubscribed_at']): ?>
           <p class="muted">Unsubscribed <?= e(time_ago($email['unsubscribed_at'])) ?>.</p>
         <?php else: ?>
-          <p class="muted">Siftly records it. Finish with the sender's own unsubscribe link.</p>
+          <p class="muted">Recorded in Siftly only. The sender's own link stops the mail.</p>
           <form method="post" action="<?= e(url('inbox', ['action' => 'unsubscribe', 'id' => $id])) ?>" data-xp-form>
             <?= csrf_field() ?>
             <button class="btn" type="submit"><?= icon('bell-off') ?> Unsubscribe (+15)</button>

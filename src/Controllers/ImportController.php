@@ -19,7 +19,7 @@ final class ImportController extends Controller
 
     public function index(): void
     {
-        $this->render('import/index', ['title' => 'Import mail', 'maxMb' => round(config('uploads.max_bytes') / 1048576, 1)]);
+        $this->render('import/index', ['title' => 'Import', 'maxMb' => round(config('uploads.max_bytes') / 1048576, 1)]);
     }
 
     public function csv(): void

@@ -12,7 +12,7 @@ Where each rubric area lives, and talking points for the demo. Line numbers are 
 | GET + POST forms with validation | Inbox filter form (GET); every edit form (POST); submit an empty form to see errors | `src/Core/Validator.php`; e.g. `InboxController::validate()` |
 | **Code quality (20)** | | Thin controllers, repositories for SQL, services for logic. Base `Repository` helpers (`src/Repositories/Repository.php`). Header comment on every class. |
 | **Database design (15)** | phpMyAdmin: 15 tables with foreign keys | `database/tools/schema.sql`; unique key that enforces "one reward per email": `xp_events.uq_xp_email` (schema.sql ~line 200) |
-| **Security (15)** | Log in as sam, open `index.php?page=inbox&action=show&id=1` → 403 | See "Security" below |
+| **Security (15)** | Sign in as sam, open `index.php?page=inbox&action=show&id=1` → 403 | See "Security" below |
 | **UI & experience (10)** | Archive an email in the Inbox; 360px layout; reduced motion | `assets/css/app.css` (tokens at the top), `assets/js/motion/*`, `DESIGN.md` |
 | **Testing & error handling (10)** | `index.php?page=nope` → friendly 404; stop MySQL → friendly 500 | `src/Core/ErrorHandler.php`, `storage/logs/siftly.log`, `tests/http_test.php` (124 checks), `tests/security_scan.php` |
 | **Docs & presentation (5)** | | `README.md`, this file, `docs/DECISIONS.md` |
@@ -49,7 +49,7 @@ Where each rubric area lives, and talking points for the demo. Line numbers are 
 2. `POST` → `Router` verifies the token → `AuthController` validates the fields → `Auth::attempt()`:
    checks throttling, loads the user by email, `password_verify`, records the attempt.
 3. On success, `Auth::login()` regenerates the session ID, stores only `user_id` in `$_SESSION`, and rotates the CSRF token.
-4. On every request, `Auth::user()` reloads the user from the database, so a deactivated or deleted user is logged out on their next click.
+4. On every request, `Auth::user()` reloads the user from the database, so a deactivated or deleted user is signed out on their next click.
 5. Logout is a POST (with CSRF) that destroys the session and its cookie.
 
 ## Talking points
@@ -63,10 +63,10 @@ Where each rubric area lives, and talking points for the demo. Line numbers are 
 
 ## Demo script (5 minutes)
 
-1. Log in as **demo**. The dashboard greets Dana; the monster is *worried* (15+ unread) and the ambient sand is stormy.
+1. Sign in as **demo**. The dashboard opens on today's date and numbers; the monster is *worried* (15+ unread) and the ambient sand is stormy.
 2. Inbox → archive three emails. Each one breaks into sand and falls through the sieve into the monster. On the third, Dana hits level 5: the monster morphs from a mound into a creature, and two badges unlock (Shapeshifter, A week of clear skies). The mood turns *thrilled* and the storm calms.
 3. Filter by Deals, then open Deals: codes unscramble; deals ending soon rise out of the sand. Save one (+8).
 4. Rules → run rules. Import → upload `assets/samples/sample-deal.eml`; a deal is found.
-5. Log out, log in as **sam**, open `index.php?page=inbox&action=show&id=1` → 403.
+5. Sign out, sign in as **sam**, open `index.php?page=inbox&action=show&id=1` → 403.
 6. Open **Demo** in the top bar: set the level to 10 to show the guardian form, set Mood to Worried and Weather to Sandstorm, then put both back on Automatic.
-7. Log in as **admin** → Admin: edit a user, see the audit log, including sam's denied access.
+7. Sign in as **admin** → Admin: edit a user, see the audit log, including sam's denied access.

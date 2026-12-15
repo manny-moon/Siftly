@@ -84,7 +84,7 @@ final class RuleController extends Controller
     public function run(): void
     {
         $changed = (new RuleEngine())->applyToInbox($this->userId());
-        flash('success', $changed === 0 ? 'Rules ran. Nothing in the inbox matched.' : 'Rules sorted ' . plural($changed, 'email') . '.');
+        flash('success', $changed === 0 ? 'No matches.' : 'Rules sorted ' . plural($changed, 'email') . '.');
         redirect(url('rules'));
     }
 

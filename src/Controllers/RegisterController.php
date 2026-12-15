@@ -28,7 +28,7 @@ final class RegisterController extends Controller
         $v->required('name', 'Name')->maxLength('name', 80, 'Name')
           ->required('email', 'Email')->email('email')->maxLength('email', 190, 'Email')
           ->required('password', 'Password')->password('password')
-          ->required('password_confirm', 'Password confirmation')->matches('password_confirm', 'password', 'Password confirmation');
+          ->required('password_confirm', 'Confirm password')->matches('password_confirm', 'password', 'Password');
         if (!$v->fails() && $users->emailTaken($v->value('email'))) {
             $v->addError('email', 'That email already has an account.');
         }
