@@ -1,4 +1,3 @@
-<?php /** Categories list + add form. @var array $categories */ ?>
 <div class="page-head">
   <div>
     <h1>Categories</h1>

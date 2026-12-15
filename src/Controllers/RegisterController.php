@@ -9,9 +9,7 @@ use Siftly\Core\Validator;
 use Siftly\Repositories\AuditRepository;
 use Siftly\Repositories\UserRepository;
 
-/**
- * Sign-up page. New accounts are always regular users; only an admin can make an admin.
- */
+// sign-up. new accounts are always regular users, only an admin can make an admin
 final class RegisterController extends Controller
 {
     public const ACTIONS = ['index' => 'ANY'];

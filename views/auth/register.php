@@ -1,4 +1,3 @@
-<?php /** Sign-up form. */ ?>
 <h1>Create account</h1>
 
 <form class="form" method="post" action="<?= e(url('register')) ?>" novalidate>

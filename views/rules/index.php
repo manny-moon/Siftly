@@ -1,5 +1,4 @@
 <?php
-/** Rules list. @var array $rules */
 use Siftly\Services\RuleEngine;
 ?>
 <div class="page-head">

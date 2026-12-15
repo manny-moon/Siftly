@@ -6,13 +6,9 @@ namespace Siftly\Mail;
 
 use RuntimeException;
 
-/**
- * ImapSource: reads the newest messages from a real mailbox over IMAP (e.g. Gmail).
- *
- * Needs PHP's imap extension, which many installs don't have. unavailableReason()
- * says so in plain words instead of letting a missing function crash the page.
- * Opens the mailbox read-only and fetches with FT_PEEK, so Siftly never marks mail as read.
- */
+// reads the newest messages from a real mailbox (e.g. gmail). needs php's imap extension, which
+// a lot of installs don't have, so unavailableReason() says that instead of crashing. opens the
+// mailbox read-only and fetches with FT_PEEK so we never mark anything as read
 final class ImapSource implements EmailSource
 {
     public function __construct(
@@ -28,7 +24,7 @@ final class ImapSource implements EmailSource
         return extension_loaded('imap') && function_exists('imap_open');
     }
 
-    /** Hostnames only (letters, digits, dots, dashes), so nothing odd ends up in the mailbox string. */
+    // hostnames only (letters, digits, dots, dashes) so nothing weird gets into the mailbox string
     public static function validHost(string $host): bool
     {
         return (bool) preg_match('/^(?=.{1,190}$)[a-z0-9]([a-z0-9\-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]*[a-z0-9])?)+$/i', $host);
@@ -55,7 +51,7 @@ final class ImapSource implements EmailSource
         imap_timeout(IMAP_OPENTIMEOUT, 15);
         imap_timeout(IMAP_READTIMEOUT, 20);
         $mailbox = sprintf('{%s:%d/imap/ssl/novalidate-cert}INBOX', $this->host, $this->port);
-        // @ because imap_open warns on bad passwords; we turn that into a clear message below.
+        // @ because imap_open warns on a bad password, we turn that into a clear message below
         $stream = @imap_open($mailbox, $this->username, $this->password, OP_READONLY, 1);
         if ($stream === false) {
             $error = imap_last_error() ?: 'unknown error';
@@ -72,7 +68,7 @@ final class ImapSource implements EmailSource
                 $uid = imap_uid($stream, $i);
                 $raw = imap_fetchheader($stream, $i, FT_PREFETCHTEXT) . imap_body($stream, $i, FT_PEEK);
                 $message = EmlParser::parse($raw, 'imap-' . $this->host . '-' . $uid);
-                // Prefer the server UID: Message-IDs are sometimes missing or reused.
+                // prefer the server uid, message-ids are sometimes missing or reused
                 $message['uid'] = 'imap-' . $this->host . '-' . $this->username . '-' . $uid;
                 $messages[] = $message;
             }

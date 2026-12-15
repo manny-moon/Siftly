@@ -9,10 +9,8 @@ use Siftly\Core\Database;
 use Siftly\Repositories\DealRepository;
 use Siftly\Repositories\ReminderRepository;
 
-/**
- * StatsService: the numbers behind the dashboard (today, this week, top senders),
- * the recommendations, and the inbox "health" that sets the monster's mood and the weather.
- */
+// the numbers behind the dashboard, the suggestions, and the inbox "health" that sets the
+// monster's mood and the weather
 final class StatsService
 {
     private PDO $db;
@@ -22,7 +20,7 @@ final class StatsService
         $this->db = Database::connection();
     }
 
-    /** Today's counts. Inbox numbers leave out archived and snoozed mail. */
+    // inbox numbers leave out archived and snoozed mail
     public function today(int $userId): array
     {
         $row = $this->row(
@@ -38,9 +36,7 @@ final class StatsService
         return array_map('intval', $row + ['received' => 0, 'archived' => 0, 'unread' => 0, 'in_inbox' => 0]);
     }
 
-    /**
-     * The last 7 days, oldest first: [['date' => 'Y-m-d', 'label' => 'Mon', 'received' => n, 'archived' => n], ...]
-     */
+    // last 7 days, oldest first: date, label ('Mon'), received, archived
     public function week(int $userId): array
     {
         $received = $this->countsByDay('SELECT DATE(received_at) d, COUNT(*) n FROM emails WHERE user_id = ? AND received_at >= CURDATE() - INTERVAL 6 DAY GROUP BY d', $userId);
@@ -60,7 +56,7 @@ final class StatsService
         return $days;
     }
 
-    /** Who fills the inbox most right now. */
+    // who's filling the inbox right now
     public function topSenders(int $userId, int $limit = 5): array
     {
         $stmt = $this->db->prepare(
@@ -73,12 +69,10 @@ final class StatsService
         return $stmt->fetchAll();
     }
 
-    /**
-     * Inbox health 0-100 and the monster's mood.
-     *   thrilled: they've earned 20+ points today (cleanup in progress)
-     *   worried:  15+ unread emails, or a reminder is overdue by a day
-     *   calm:     everything else
-     */
+    // inbox health 0-100 and the mood:
+    //   thrilled: 20+ points today
+    //   worried:  15+ unread, or a reminder overdue by a day
+    //   calm:     anything else
     public function health(int $userId, array $today, int $xpToday): array
     {
         $overdue = (int) $this->value(
@@ -91,13 +85,12 @@ final class StatsService
             $today['unread'] >= 15 || $overdue > 0 => 'worried',
             default => 'calm',
         };
-        // Weather: 0 (clear skies) to 1 (full sandstorm), driven by unread mail.
+        // weather: 0 is clear, 1 is a full sandstorm, driven by unread mail
         $storm = round(min(1, max(0, ($today['unread'] - 4) / 26)), 2);
         return ['score' => $score, 'mood' => $mood, 'storm' => $storm, 'overdue' => $overdue, 'xp_today' => $xpToday];
     }
 
-    /** Words for the status line under the monster. */
-    /** The monster's mood and the reason for it, e.g. "Dune is worried: 16 unread emails." */
+    // the mood and why, e.g. "Dune is worried: 16 unread emails."
     public static function moodLine(array $health, string $name, int $unread): string
     {
         return match (true) {
@@ -110,9 +103,7 @@ final class StatsService
         };
     }
 
-    /**
-     * Up to 4 concrete suggestions, most useful first. Each: ['text' => ..., 'link' => url, 'cta' => ...]
-     */
+    // up to 4 suggestions, most useful first. each one: text, link, cta
     public function recommendations(int $userId, array $today): array
     {
         $recs = [];

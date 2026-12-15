@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Siftly\Repositories;
 
-/**
- * Email accounts: where a user's mail comes from (demo, file import, IMAP).
- * The IMAP app password is stored encrypted; this class never sees it in plain text.
- */
+// where a user's mail comes from (demo, import, imap). the imap password is stored
+// encrypted, this class never sees it in plain text
 final class AccountRepository extends Repository
 {
     public function allForUser(int $userId): array
@@ -26,7 +24,7 @@ final class AccountRepository extends Repository
         return $this->one('SELECT * FROM email_accounts WHERE id = ? AND user_id = ?', [$id, $userId]);
     }
 
-    /** The user's account of a given provider, created if it doesn't exist yet. */
+    // gets the user's account for a provider, making it if it's not there yet
     public function ensure(int $userId, string $provider, string $label): int
     {
         $id = $this->scalar('SELECT id FROM email_accounts WHERE user_id = ? AND provider = ? ORDER BY id LIMIT 1', [$userId, $provider]);
@@ -52,7 +50,7 @@ final class AccountRepository extends Repository
 
     public function delete(int $userId, int $id): bool
     {
-        // Emails from this account stay; their account_id becomes NULL.
+        // the emails stay, their account_id just goes NULL
         return $this->run("DELETE FROM email_accounts WHERE id = ? AND user_id = ? AND provider = 'imap'", [$id, $userId]) === 1;
     }
 }

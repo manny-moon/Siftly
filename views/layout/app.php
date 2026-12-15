@@ -1,11 +1,4 @@
 <?php
-/**
- * Main layout for signed-in pages: top bar, ambient sand canvas, flash messages, page content.
- * @var string $content  the rendered page
- * @var array  $flashes
- * @var array  $me, $xp, $today, $health, $monster  (shared by Controller::render)
- * @var ?array $demo  Demo panel overrides, or null when demo tools are off
- */
 $nav = [
     'dashboard' => ['Home', 'home'],
     'inbox' => ['Inbox', 'inbox'],

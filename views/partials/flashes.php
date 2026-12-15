@@ -1,5 +1,4 @@
 <?php
-/** One-time messages from the last action. @var array $flashes */
 $flashIcons = ['success' => 'check', 'error' => 'alert', 'info' => 'info'];
 ?>
 <?php if (!empty($flashes)): ?>

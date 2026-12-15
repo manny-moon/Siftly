@@ -1,8 +1,5 @@
 <?php
-/**
- * Friendly error page. Standalone on purpose: it must work even when the database is down,
- * so it uses no shared layout data. @var int $status @var string $title @var string $message
- */
+// standalone on purpose: it has to work with the database down, so no shared layout data
 ?>
 <!doctype html>
 <html lang="en" data-sky="dusk">

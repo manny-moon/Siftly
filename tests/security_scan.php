@@ -1,22 +1,19 @@
 <?php
 
-/**
- * Static security checks (developer tool). Run: php tests/security_scan.php
- *
- * 1. Every <?= in a template prints through e() or a helper that escapes internally,
- *    or prints a value that can only be a number/boolean computed in the template.
- * 2. Every POST form includes csrf_field().
- * 3. No SQL string is glued together with request input ($_GET/$_POST/input()).
- */
+// static security checks: php tests/security_scan.php
+// 1. every <?= in a template goes through e() (or a helper that escapes), or prints a number
+//    worked out in the template
+// 2. every post form has csrf_field()
+// 3. no sql string has request input ($_GET/$_POST/input()) glued into it
 
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
 $problems = [];
 
-// Helpers that escape their own output (see src/helpers.php), plus the layout's pre-rendered page.
+// helpers that escape their own output (see src/helpers.php), plus the layout's rendered page
 $safe = '/^(e|csrf_field|icon|field_error|invalid|nav_current|\$checked|\$sel)\(|^\$content$/';
-// Numbers computed inside templates (SVG coordinates, counters) that never contain user text.
+// numbers worked out in templates (svg coordinates, counters) that can't hold user text
 $numeric = '/^(\$cx|\$a\[|\$hatY|\$scarfY|\$sw|\$side|\$scarfColor|max\(|round\()/';
 
 $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/views'));
@@ -32,11 +29,11 @@ foreach ($it as $file) {
         if (preg_match($safe, $expr) || preg_match($numeric, $expr)) {
             continue;
         }
-        // "condition ? ' selected' : ''" prints only one of two literal strings.
+        // "condition ? ' selected' : ''" only ever prints one of two fixed strings
         if (preg_match("/\?\s*'[^']*'\s*:\s*'[^']*'$/", $expr)) {
             continue;
         }
-        // Ternaries whose branches are only string literals or e()/icon() calls are safe too.
+        // same for ternaries where both sides are string literals or e()/icon() calls
         $stripped = preg_replace(["/'(?:[^'\\\\]|\\\\.)*'/", '/"(?:[^"\\\\]|\\\\.)*"/', '/\b(e|icon|plural)\([^()]*(\([^()]*\))?[^()]*\)/'], ['S', 'S', 'S'], $expr);
         if (preg_match('/^[^?]+\?\s*S(\s*\.\s*S)*\s*:\s*S(\s*\.\s*S)*$/', $stripped)) {
             continue;

@@ -1,9 +1,3 @@
-<?php
-/**
- * Admin: users and the audit log.
- * @var array $users, $events, $me
- */
-?>
 <div class="page-head">
   <div>
     <h1>Admin</h1>

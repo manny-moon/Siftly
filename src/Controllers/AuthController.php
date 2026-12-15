@@ -9,10 +9,7 @@ use Siftly\Core\Session;
 use Siftly\Core\Validator;
 use Siftly\Repositories\AuditRepository;
 
-/**
- * Login page. GET shows the form; POST checks the password with password_verify
- * (inside Auth::attempt), which also handles throttling and session_regenerate_id.
- */
+// sign-in page. Auth::attempt does the real work: password_verify, throttling, new session id
 final class AuthController extends Controller
 {
     public const ACTIONS = ['index' => 'ANY'];

@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Siftly\Repositories;
 
-/**
- * Users and login attempts. Used by Auth, registration and the admin page.
- * Password hashes never leave this class except for password_verify in Auth.
- */
+// users and sign-in attempts. password hashes never leave this class except for the
+// password_verify in Auth
 final class UserRepository extends Repository
 {
     public function find(int $id): ?array
@@ -25,7 +23,7 @@ final class UserRepository extends Repository
         return (bool) $this->scalar('SELECT COUNT(*) FROM users WHERE email = ? AND id <> ?', [strtolower($email), $exceptId]);
     }
 
-    /** Admin list: every user with a few numbers about their account. */
+    // for the admin list, with a few numbers per account
     public function allWithStats(): array
     {
         return $this->all(
@@ -37,7 +35,7 @@ final class UserRepository extends Repository
         );
     }
 
-    /** Creates the user and their sand monster together. Returns the new user id. */
+    // makes the user and their monster together
     public function create(string $name, string $email, string $password, string $role = 'user', bool $active = true): int
     {
         $this->db->beginTransaction();
@@ -71,7 +69,7 @@ final class UserRepository extends Repository
 
     public function delete(int $id): void
     {
-        // Foreign keys with ON DELETE CASCADE remove their emails, deals, monster and so on.
+        // ON DELETE CASCADE takes their emails, deals, monster and the rest with them
         $this->run('DELETE FROM users WHERE id = ?', [$id]);
     }
 
@@ -93,7 +91,7 @@ final class UserRepository extends Repository
         );
     }
 
-    /** Failed logins for this email from this IP since the last success, inside the window. */
+    // failed sign-ins for this email from this ip since the last success, inside the window
     public function recentFailedLogins(string $email, string $ip, int $minutes): int
     {
         return (int) $this->scalar(

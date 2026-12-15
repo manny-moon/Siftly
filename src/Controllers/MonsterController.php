@@ -10,10 +10,7 @@ use Siftly\Repositories\AchievementRepository;
 use Siftly\Repositories\MonsterRepository;
 use Siftly\Repositories\ShopRepository;
 
-/**
- * Monster page: the creature itself, its level, badges, the shop (buy and equip),
- * and renaming / choosing a species.
- */
+// the monster page: level, badges, the shop (buy and wear), name and species
 final class MonsterController extends Controller
 {
     public const ACTIONS = ['index' => 'GET', 'rename' => 'POST', 'buy' => 'POST', 'equip' => 'POST'];

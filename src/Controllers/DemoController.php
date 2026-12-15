@@ -11,11 +11,9 @@ use Siftly\Services\DemoMode;
 use Siftly\Services\SampleData;
 use Siftly\Services\XpService;
 
-/**
- * The Demo panel's forms. Each one changes only the signed-in user's own data, is a POST with
- * a CSRF token like every other form, and goes back to the page it was sent from.
- * Returns 404 when 'demo_tools' is off in config.
- */
+// the demo panel's forms. they only touch the signed-in user's own data, they're normal
+// posts with a csrf token, and they send you back where you were.
+// 404s when demo_tools is off in config
 final class DemoController extends Controller
 {
     public const ACTIONS = ['level' => 'POST', 'mood' => 'POST', 'seed' => 'POST'];
@@ -28,7 +26,7 @@ final class DemoController extends Controller
         }
     }
 
-    /** Set the monster's level and how far into it, by writing one adjustment to the points ledger. */
+    // sets the level by writing one adjustment row to the points ledger
     public function level(): void
     {
         $v = new Validator($_POST);
@@ -48,7 +46,7 @@ final class DemoController extends Controller
         $this->back(url('dashboard'));
     }
 
-    /** Pin the monster's mood and the sandstorm, or put them back on Automatic. */
+    // pin the mood and the sandstorm, or put them back on automatic
     public function mood(): void
     {
         $v = new Validator($_POST);
@@ -63,7 +61,7 @@ final class DemoController extends Controller
         $this->back(url('dashboard'));
     }
 
-    /** Fill this account with sample categories, rules and mail (safe to click twice). */
+    // fills the account with sample categories, rules and mail. clicking it twice is fine
     public function seed(): void
     {
         $r = (new SampleData())->load($this->userId());

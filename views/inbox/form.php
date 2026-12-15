@@ -1,12 +1,7 @@
 <?php
-/**
- * Add or edit an email by hand.
- * @var array|null $email  null when adding
- * @var array $categories
- */
 $editing = $email !== null;
 $action = $editing ? url('inbox', ['action' => 'edit', 'id' => $email['id']]) : url('inbox', ['action' => 'create']);
-/** Checkbox state: the posted form if re-showing after an error, else the saved email. */
+// the posted value if the form is being re-shown, otherwise the saved email
 $checked = function (string $field) use ($email): string {
     $on = is_post() ? isset($_POST[$field]) : (int) ($email[$field] ?? 0) === 1;
     return $on ? ' checked' : '';

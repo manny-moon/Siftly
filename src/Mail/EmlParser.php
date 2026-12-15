@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Siftly\Mail;
 
-/**
- * EmlParser: turns a raw email (an .eml file, or what IMAP returns) into Siftly's message array.
- *
- * It reads the headers, walks multipart bodies, decodes base64 / quoted-printable,
- * and keeps only plain text. If a message has only HTML, the tags are stripped,
- * because Siftly never renders email HTML (that's how tracking pixels and scripts get in).
- */
+// turns a raw email (.eml or what imap gives us) into our message array. reads headers, walks
+// multipart bodies, decodes base64/quoted-printable and keeps plain text only. html-only mail
+// gets its tags stripped since we never render email html (that's how tracking pixels and
+// scripts get in)
 final class EmlParser
 {
     public static function parse(string $raw, string $fallbackUid = ''): array
@@ -39,14 +36,14 @@ final class EmlParser
         ];
     }
 
-    /** Split at the first blank line: headers above, body below. */
+    // headers above the first blank line, body below
     private static function split(string $raw): array
     {
         $pos = strpos($raw, "\n\n");
         return $pos === false ? [$raw, ''] : [substr($raw, 0, $pos), substr($raw, $pos + 2)];
     }
 
-    /** Header names lower-cased; folded (indented) lines joined back on. */
+    // lowercased names, folded lines joined back up
     private static function parseHeaders(string $text): array
     {
         $text = preg_replace("/\n[ \t]+/", ' ', $text);
@@ -61,7 +58,7 @@ final class EmlParser
         return $headers;
     }
 
-    /** Recursively collect the first text/plain part, first text/html part, and count attachments. */
+    // grabs the first text/plain and text/html parts and counts attachments
     private static function walk(array $headers, string $body, array &$parts, int $depth = 0): void
     {
         if ($depth > 10) {
@@ -112,7 +109,7 @@ final class EmlParser
         return $body;
     }
 
-    /** "=?UTF-8?B?...?=" encoded words in headers, decoded to UTF-8 text. */
+    // decodes "=?UTF-8?B?...?=" bits in headers
     public static function decodeHeader(string $value): string
     {
         $decoded = function_exists('iconv_mime_decode') ? @iconv_mime_decode($value, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8') : false;
@@ -122,7 +119,7 @@ final class EmlParser
         return trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $decoded) ?? '');
     }
 
-    /** '"Maya Okafor" <maya@mail.test>' => ['Maya Okafor', 'maya@mail.test'] */
+    // '"Maya Okafor" <maya@mail.test>' => ['Maya Okafor', 'maya@mail.test']
     public static function parseAddress(string $value): array
     {
         $value = self::decodeHeader($value);
@@ -139,7 +136,7 @@ final class EmlParser
         return [mb_substr($name, 0, 120), mb_substr($email, 0, 190)];
     }
 
-    /** Last resort for HTML-only mail: drop scripts and styles, strip tags, keep line breaks. */
+    // last resort for html-only mail: drop scripts and styles, strip tags, keep line breaks
     public static function htmlToText(string $html): string
     {
         $html = preg_replace('#<(script|style|head)\b[^>]*>.*?</\1>#is', '', $html) ?? '';
@@ -148,7 +145,7 @@ final class EmlParser
         return html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
-    /** Normalise whitespace, drop control characters, and cap the size. */
+    // tidy whitespace, drop control characters, cap the size
     private static function clean(string $text): string
     {
         $text = mb_convert_encoding($text, 'UTF-8', 'UTF-8'); // replaces invalid byte sequences

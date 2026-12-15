@@ -15,11 +15,9 @@ use Siftly\Repositories\AccountRepository;
 use Siftly\Repositories\AuditRepository;
 use Siftly\Services\ImportService;
 
-/**
- * Connect an inbox: the demo mailbox (always available), file import, or a real IMAP
- * mailbox using an app password. The password is encrypted with AES-256-GCM before it
- * is stored, and Siftly explains clearly when PHP's imap extension is missing.
- */
+// where mail comes from: the demo mailbox, file import, or real imap with an app password.
+// the password gets encrypted before it's stored. if php's imap extension is missing we say so
+// instead of crashing
 final class ConnectController extends Controller
 {
     public const ACTIONS = ['index' => 'GET', 'imap' => 'POST', 'sync' => 'POST', 'delete' => 'POST'];
@@ -104,7 +102,7 @@ final class ConnectController extends Controller
             }
             $result = (new ImportService())->fromSource($userId, (int) $account['id'], $source, (int) config('imap.fetch_limit', 100));
         } catch (RuntimeException $e) {
-            // IMAP and decryption problems are expected (bad password, no network): explain and carry on.
+            // bad password, no network etc. are normal here, so explain and move on
             Logger::warning('Sync failed for account #' . $account['id'] . ': ' . $e->getMessage());
             flash('error', $e->getMessage());
             redirect(url('connect'));

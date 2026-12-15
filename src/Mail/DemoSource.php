@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Siftly\Mail;
 
-/**
- * DemoSource: the default mailbox. The seeded mail is already in the database, so
- * "checking" the demo inbox delivers a few fresh, fictional messages from this pool.
- * Each has a fixed uid, so syncing twice never duplicates them.
- */
+// the built-in mailbox. "checking" it delivers a few fictional messages from this pool.
+// each has a fixed uid, so syncing twice never duplicates them
 final class DemoSource implements EmailSource
 {
     public function unavailableReason(): ?string

@@ -1,6 +1,3 @@
-<?php
-/** Shared <head> for both layouts. $title is optional. */
-?>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">

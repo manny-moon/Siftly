@@ -1,15 +1,9 @@
 <?php
 
-/**
- * Developer tool, not part of the running app.
- *
- * Builds database/siftly.sql from schema.sql plus the one account that ships: the admin.
- * Everyone else registers. To fill an account with mail, use "Load sample data" in the
- * Demo panel (src/Services/SampleData.php).
- *
- * Run from the project root:  php database/tools/build_seed.php
- * You never need to run this to use Siftly; the generated siftly.sql is committed.
- */
+// dev tool, not part of the app. builds database/siftly.sql from schema.sql plus the one account
+// that ships, the admin. everyone else registers and can use "load sample data" in the demo panel.
+// run from the project root: php database/tools/build_seed.php
+// you don't need this to use siftly, the generated siftly.sql is committed
 
 declare(strict_types=1);
 

@@ -8,10 +8,7 @@ use ErrorException;
 use PDOException;
 use Throwable;
 
-/**
- * Global error handling: turns PHP warnings into exceptions, logs every unexpected
- * failure with full detail, and shows the user a friendly page with no internals.
- */
+// warnings become exceptions, the real details go to the log, and the user gets a friendly page
 final class ErrorHandler
 {
     public static function register(string $logDir): void
@@ -27,7 +24,7 @@ final class ErrorHandler
 
         set_exception_handler([self::class, 'handle']);
 
-        // Fatal errors skip the exception handler, so catch them on the way out.
+        // fatal errors skip the exception handler, so catch them on shutdown
         register_shutdown_function(function (): void {
             $error = error_get_last();
             if ($error !== null && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
@@ -61,7 +58,7 @@ final class ErrorHandler
 
     public static function render(int $status, string $message): void
     {
-        // Throw away any half-rendered page so the error page isn't glued onto it.
+        // drop the half-rendered page so the error page isn't tacked onto the end of it
         while (ob_get_level() > 0) {
             ob_end_clean();
         }

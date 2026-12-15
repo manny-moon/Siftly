@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Siftly\Core;
 
-/**
- * Logger: appends one line per event to storage/logs/siftly.log.
- * The log is where real error details go, so the browser only ever sees a friendly message.
- */
+// one line per event in storage/logs/siftly.log. real error details go here, never to the browser
 final class Logger
 {
     private static string $dir = '';
@@ -42,11 +39,11 @@ final class Logger
             "[%s] %s: %s%s\n",
             date('Y-m-d H:i:s'),
             $level,
-            // Strip newlines so one event stays on one line and nobody can forge log entries.
+            // no newlines, so one event is one line and nobody can fake extra entries
             str_replace(["\r", "\n"], ' ', $message),
             $context ? ' ' . json_encode($context, JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR) : ''
         );
-        // @ because a read-only folder must never turn a logged error into a second, visible one.
+        // @ so a read-only log folder doesn't turn one error into two
         @file_put_contents($dir . '/siftly.log', $line, FILE_APPEND | LOCK_EX);
     }
 }

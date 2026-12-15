@@ -1,9 +1,4 @@
 <?php
-/**
- * Dashboard.
- * @var array $week, $topSenders, $recommendations, $dueReminders, $endingDeals
- * @var array $today, $xp, $monster, $health (shared)
- */
 $maxDay = max(1, ...array_map(fn ($d) => max($d['received'], $d['archived']), $week));
 $weekIn = array_sum(array_column($week, 'received'));
 $weekOut = array_sum(array_column($week, 'archived'));

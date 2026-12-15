@@ -1,8 +1,6 @@
 <?php
-/**
- * Streak hourglass. The top bulb holds what's left of today; page.js draws the glass with
- * DrawSVG, drains it in real time, and flips/refills it at midnight.
- */
+// the top bulb is what's left of today. page.js draws the glass, drains it in real time and
+// flips it at midnight
 $dayLeft = 1 - (time() - strtotime('today')) / 86400;
 $fill = 46 * (1 - $dayLeft);
 ?>

@@ -1,4 +1,3 @@
-<?php /** Import from files. @var float $maxMb */ ?>
 <div class="page-head">
   <div>
     <h1>Import</h1>

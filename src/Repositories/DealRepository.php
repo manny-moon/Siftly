@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace Siftly\Repositories;
 
-/**
- * Deals: offers and promo codes, found in mail by DealDetector or added by hand.
- */
+// offers and promo codes, found by DealDetector or added by hand
 final class DealRepository extends Repository
 {
     public const STATUSES = ['new', 'saved', 'used', 'dismissed'];
 
-    /**
-     * Deals grouped for the Deals page. $show: active | saved | expired | all
-     */
+    // $show: active | saved | expired | all
     public function listForUser(int $userId, string $show = 'active', string $q = ''): array
     {
         $where = ['d.user_id = ?'];
@@ -38,7 +34,7 @@ final class DealRepository extends Repository
         );
     }
 
-    /** Live deals ending within $hours, soonest first (dashboard and recommendations). */
+    // live deals ending within $hours, soonest first
     public function expiringSoon(int $userId, int $hours = 48, int $limit = 5): array
     {
         return $this->all(
@@ -66,7 +62,7 @@ final class DealRepository extends Repository
         return $owner === false ? null : (int) $owner;
     }
 
-    /** INSERT IGNORE: an email that already has a deal keeps the one it has. Returns id or 0. */
+    // INSERT IGNORE: an email that already has a deal keeps it. returns the id or 0
     public function create(int $userId, array $d): int
     {
         $count = $this->run(
@@ -86,7 +82,7 @@ final class DealRepository extends Repository
         );
     }
 
-    /** Mark as saved. Returns true only on the first save. */
+    // true only the first time
     public function markSaved(int $userId, int $id): bool
     {
         return $this->run(

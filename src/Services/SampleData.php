@@ -8,12 +8,9 @@ use Siftly\Repositories\AccountRepository;
 use Siftly\Repositories\CategoryRepository;
 use Siftly\Repositories\RuleRepository;
 
-/**
- * SampleData: fills a fresh account with categories, rules and a batch of fictional mail,
- * for demos and testing. The mail goes through ImportService::ingest like any other import,
- * so the rules and the deal detector really run. Safe to run twice: categories and rules are
- * matched by name and each email has a fixed uid, so nothing is duplicated.
- */
+// fills an account with categories, rules and some fictional mail, for demos and testing.
+// it goes through ImportService::ingest like any import, so the rules and deal detector really
+// run. clicking twice is fine: categories and rules match by name and every email has a fixed uid
 final class SampleData
 {
     private const CATEGORIES = [
@@ -23,7 +20,7 @@ final class SampleData
         'Travel' => 'sienna',
     ];
 
-    /** name, field, operator, value, action, category (or null) */
+    // name, field, operator, value, action, category (or null)
     private const RULES = [
         ['Campus mail to School', 'sender', 'contains', 'campus.test', 'categorize', 'School'],
         ['Bookstore and sales to Shopping', 'sender', 'contains', 'oasisbooks', 'categorize', 'Shopping'],
@@ -33,7 +30,7 @@ final class SampleData
         ['Newsletters', 'body', 'contains', 'unsubscribe', 'mark_newsletter', null],
     ];
 
-    /** name, email, subject, body, hours ago, attachment, already read */
+    // name, email, subject, body, hours ago, attachment, already read
     private const MAIL = [
         ['Oasis Books', 'offers@oasisbooks.test', 'Weekend reads: 20% off with code READ20', "Pick any two paperbacks and take 20% off with code READ20.\n\nOffer ends in 3 days.", 3, false, false],
         ['Oasis Books', 'offers@oasisbooks.test', 'Flash sale: free shipping today', "Free shipping on every order today only. Use code SHIPFREE at checkout.\n\nEnds tonight at midnight.", 20, false, false],
@@ -61,7 +58,6 @@ final class SampleData
         ['Pixel Print', 'hello@pixelprint.test', 'Welcome to Pixel Print', "Thanks for joining. Unsubscribe any time.", 200, false, true],
     ];
 
-    /** @return array{emails: int, deals: int, categories: int, rules: int} */
     public function load(int $userId): array
     {
         $categories = new CategoryRepository();

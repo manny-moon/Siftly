@@ -1,6 +1,6 @@
-# Ownership
+# Who did what
 
-Who built what. Fill in before submitting.
+Fill this in before submitting.
 
 ## Student 1
 

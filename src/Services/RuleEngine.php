@@ -7,13 +7,9 @@ namespace Siftly\Services;
 use Siftly\Repositories\EmailRepository;
 use Siftly\Repositories\RuleRepository;
 
-/**
- * RuleEngine: applies a user's rules to emails.
- *
- * A rule is "if <field> <operator> <value>, then <action>". Rules run in priority order
- * (lowest number first) and every matching rule applies. Matching is case-insensitive.
- * Archiving by rule earns no points on purpose: points are for cleanup you do yourself.
- */
+// a rule is "if <field> <operator> <value>, then <action>". they run in priority order (lowest
+// first), every match applies, and matching ignores case. archiving by rule pays nothing on
+// purpose, points are for cleanup you do yourself
 final class RuleEngine
 {
     private EmailRepository $emails;
@@ -25,7 +21,7 @@ final class RuleEngine
         $this->rules = new RuleRepository();
     }
 
-    /** Pure check, no database: does this rule match this email? */
+    // no db, just: does this rule match this email?
     public static function matches(array $rule, array $email): bool
     {
         $haystack = match ($rule['match_field']) {
@@ -40,7 +36,7 @@ final class RuleEngine
             return false;
         }
 
-        // For "sender equals/ends with" compare against the address itself, which is what people mean.
+        // "sender equals/ends with" checks the address itself, that's what people mean
         if ($rule['match_field'] === 'sender' && in_array($rule['match_operator'], ['equals', 'ends_with', 'starts_with'], true)) {
             $haystack = mb_strtolower($email['sender_email'] ?? '');
         }
@@ -54,10 +50,8 @@ final class RuleEngine
         };
     }
 
-    /**
-     * Apply all active rules to one email. Returns the number of rules that matched.
-     * $rules can be passed in to avoid re-loading them for every email in a batch.
-     */
+    // returns how many rules matched. pass $rules in when doing a batch so they're not
+    // reloaded for every email
     public function applyToEmail(int $userId, array $email, ?array $rules = null): int
     {
         $rules ??= $this->rules->activeForUser($userId);
@@ -73,7 +67,7 @@ final class RuleEngine
         return $matched;
     }
 
-    /** "Run my rules now" over everything in the inbox. Returns how many emails changed. */
+    // "run rules" over the whole inbox. returns how many emails changed
     public function applyToInbox(int $userId): int
     {
         $rules = $this->rules->activeForUser($userId);
@@ -103,7 +97,7 @@ final class RuleEngine
         };
     }
 
-    /** Human sentence for a rule, used in the rules list. */
+    // the rule as a sentence, for the rules list
     public static function describe(array $rule): string
     {
         $op = str_replace('_', ' ', $rule['match_operator']);

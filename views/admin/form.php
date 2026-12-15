@@ -1,8 +1,4 @@
 <?php
-/**
- * Create or edit a user (admin).
- * @var array|null $user  null when creating
- */
 $editing = $user !== null;
 $action = $editing ? url('admin', ['action' => 'edit', 'id' => $user['id']]) : url('admin', ['action' => 'create']);
 $active = old('is_active', $editing ? (string) $user['is_active'] : '1');

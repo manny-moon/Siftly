@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Siftly\Repositories;
 
-/**
- * Rules: a user's "if this, then that" sorting rules.
- */
+// a user's sorting rules
 final class RuleRepository extends Repository
 {
     public const FIELDS = ['sender', 'subject', 'body'];
@@ -23,7 +21,7 @@ final class RuleRepository extends Repository
         );
     }
 
-    /** Active rules in the order they run (lowest priority number first). */
+    // active ones, in the order they run (lowest priority number first)
     public function activeForUser(int $userId): array
     {
         return $this->all(

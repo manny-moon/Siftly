@@ -1,15 +1,8 @@
-/*
- * The sand monster.
- *
- * 1. Read the silhouette path (an SVG path string from PHP's MonsterShapes).
- * 2. Rasterise it with Path2D and sample random points inside it: each point becomes a grain's home.
- * 3. A SandField in 'home' mode pulls grains to their homes; the monster's mood changes how
- *    (calm breathes, thrilled swirls, worried leaks and sags).
- * 4. The eyes, mouth and gear are a crisp SVG layer on top, so the face always reads clearly.
- *
- * If canvas fails, the static SVG body underneath simply stays visible.
- * With reduced motion, the grains are drawn once and never move.
- */
+// the sand monster. takes the outline path from MonsterShapes, samples random points inside it
+// (each one is a grain's home) and lets a SandField pull the grains home. the mood changes how:
+// calm breathes, thrilled swirls, worried leaks and sags. the face and gear are svg on top so
+// they stay crisp. if canvas fails the plain svg underneath just stays, and with reduced motion
+// the grains are drawn once and never move
 (function () {
   'use strict';
 
@@ -55,7 +48,7 @@
         return; // no canvas: the SVG body stays as the fallback
       }
 
-      // On resize, grains jump to their new homes, except mid-entrance, where they keep flying.
+      // on resize grains jump to their new homes, unless it's mid-entrance, then they keep flying
       this.field.onResized = () => this.resample(!this.entering);
       this.resample(true);
       stage.classList.add('is-live');
@@ -65,10 +58,9 @@
         return;
       }
 
-      // Entrance: grains pour up out of the ground a few at a time, bottom of the body first,
-      // so the shape piles up like sand instead of lurching up all at once. `reveal` lets grains
-      // join in order; each one springs from the ground to its home on its own.
-      // The faint body fills in under them as they arrive, then the face opens.
+      // entrance: grains pour up out of the ground a few at a time, bottom first, so it piles up like
+      // sand instead of lurching up all at once. `reveal` lets them join in order and each one springs
+      // home on its own. the faint body fills in under them, then the face opens
       const f = this.field;
       f.orderFromGround();
       for (let i = 0; i < f.count; i++) {
@@ -90,7 +82,7 @@
       this.idle();
     }
 
-    /** Sample the current form's path into grain homes. */
+    // sample the current form's path into grain homes
     resample(jump) {
       const shape = this.config.shapes[this.form];
       const w = this.field.width;
@@ -110,7 +102,7 @@
       this.scale = scale;
     }
 
-    /** Random points inside an SVG path (in the path's own 200x200 space). */
+    // random points inside an svg path, in the path's own 200x200 space
     static sample(d, n) {
       const ctx = document.createElement('canvas').getContext('2d');
       const path = new Path2D(d);
@@ -127,10 +119,8 @@
       return out;
     }
 
-    /**
-     * Change mood. `line` is the sentence for the status text ("Dune is calm: inbox zero."); it comes
-     * from the server so the words always match what PHP would print.
-     */
+    // `line` is the status text ("Dune is calm: inbox zero."). it comes from the server so the
+    // words always match what php prints
     setMood(mood, line, instant) {
       this.mood = MOODS[mood] ? mood : 'calm';
       const target = MOODS[this.mood];
@@ -139,7 +129,7 @@
       } else {
         gsap.to(this.field.params, { ...target, duration: 0.8, ease: 'power2.out', overwrite: 'auto' });
       }
-      // The face layer was drawn for the starting form; moveFace() shifts the whole layer after a morph.
+      // the face was drawn for the starting form, moveFace() shifts it after a morph
       const a = this.config.shapes[this.config.form].anchors;
       const curve = { calm: 5, thrilled: 8, worried: -4 }[this.mood];
       this.mouth.setAttribute('d', `M94 ${a.mouthY} Q100 ${a.mouthY + curve} 106 ${a.mouthY}`);
@@ -151,7 +141,7 @@
       }
     }
 
-    /** Blinking, watching the cursor, and the occasional sand sneeze. */
+    // blinking, watching the cursor, and the odd sand sneeze
     idle() {
       const lookX = gsap.quickTo(this.eyes, 'x', { duration: 0.5, ease: 'power3.out' });
       const lookY = gsap.quickTo(this.eyes, 'y', { duration: 0.5, ease: 'power3.out' });
@@ -195,7 +185,7 @@
         .to(this.face, { y: 0, scaleY: 1, duration: 0.6, ease: 'slump' });
     }
 
-    /** A satisfied gulp when archived grains arrive. */
+    // a happy gulp when archived grains arrive
     feed() {
       if (Siftly.reduced) {
         return;
@@ -205,18 +195,16 @@
       gsap.to(this.field.params, { turbulence: MOODS[this.mood].turbulence, duration: 0.8 });
     }
 
-    /** Screen-space point where falling grains should land. */
+    // where falling grains should land, in screen space
     mouthPoint() {
       const r = this.canvas.getBoundingClientRect();
       const a = this.config.shapes[this.form].anchors;
       return { x: r.left + r.width / 2, y: r.top + (a.mouthY / 200) * r.height };
     }
 
-    /**
-     * Level up. Same form: a celebratory sand burst. New form: loosen the grains, fade the faint body
-     * away and MorphSVG it into the next silhouette while it's hidden, re-home the grains in the new
-     * shape, and bring the body back once they've slumped into place. No outline is ever drawn.
-     */
+    // level up. same form: a sand burst. new form: loosen the grains, fade the body out, morph it
+    // while it's hidden, re-home the grains in the new shape, and bring the body back once they've
+    // settled. no outline ever gets drawn
     levelUp(newForm) {
       if (Siftly.reduced) {
         if (newForm && this.config.shapes[newForm]) {
@@ -249,12 +237,12 @@
         .to(body, { opacity: 0.42, duration: 0.6, ease: 'power1.out' }, 1.6);
     }
 
-    /** Slide eyes, mouth and gear to where the new body puts them. */
+    // move the eyes, mouth and gear to where the new body puts them
     moveFace(newForm, instant) {
       const from = this.config.shapes[this.faceForm || this.config.form].anchors;
       const to = this.config.shapes[newForm].anchors;
       this.faceForm = newForm;
-      // Relative moves ("+=") because the hat group already has its own translate().
+      // relative moves ("+=") since the hat group already has its own translate()
       const move = (el, dy) => el && gsap.to(el, { y: `+=${dy}`, duration: instant ? 0 : 0.9, ease: 'slump' });
       move(this.face, to.eyeY - from.eyeY);
       move(this.gear.querySelector('[data-hat]'), to.hatY - from.hatY);

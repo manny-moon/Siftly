@@ -1,15 +1,9 @@
-/*
- * Page motion: the parts of each screen that move once, on load or on scroll.
- *
- * - Headline: SplitText reveals it word by word, then the panels stagger in.
- * - Dashboard: numbers count up, the week's bars grow when scrolled into view (ScrollTrigger),
- *   the dune layers drift at different speeds (parallax), and the streak hourglass is drawn
- *   with DrawSVG and drains in real time.
- * - Deals: promo codes unscramble (ScrambleText); deals ending soon get "dug up" from the sand.
- *
- * Content is visible by default in the HTML; animations only start from a hidden state once
- * JavaScript has confirmed it can run them, and reduced motion skips straight to the end.
- */
+// stuff that moves once, on load or scroll. the headline comes in word by word (splittext) and
+// the panels stagger in. on the dashboard the numbers count up, the week's bars grow when they
+// scroll into view, the dunes drift (parallax) and the streak hourglass drains in real time. on
+// deals the codes unscramble and the ones ending soon get dug up out of the sand.
+// everything's visible in the html by default. animations only start hidden once js knows it
+// can run them, and reduced motion skips to the end
 (function () {
   'use strict';
 
@@ -84,12 +78,12 @@
         scrollTrigger: { trigger: '.horizon', start: 'top top', end: 'bottom top', scrub: 0.4 },
       });
     });
-    // A slow, constant drift so the horizon feels alive even when nobody scrolls.
+    // slow constant drift so the horizon feels alive even when nobody scrolls
     gsap.to(svg.querySelector('.dune-far'), { x: -24, duration: 14, ease: 'sine.inOut', yoyo: true, repeat: -1 });
     gsap.to(svg.querySelector('.dune-mid'), { x: 18, duration: 11, ease: 'sine.inOut', yoyo: true, repeat: -1 });
   }
 
-  /** Streak hourglass: top bulb = what's left of today. Drains live and refills at midnight. */
+  // top bulb is what's left of today. drains live, flips at midnight
   function hourglass() {
     const svg = document.querySelector('[data-hourglass]');
     if (!svg) {
@@ -121,7 +115,7 @@
     gsap.delayedCall(30, function tick() {
       const left = levelFor();
       if (left > lastLeft + 0.5) {
-        // Midnight: flip the glass and refill.
+        // midnight: flip it and refill
         gsap.fromTo(svg, { rotation: 0 }, { rotation: 180, duration: 0.8, ease: 'slump', transformOrigin: '50% 50%', onComplete: () => gsap.set(svg, { rotation: 0 }) });
       }
       place(left);
@@ -130,7 +124,7 @@
     });
   }
 
-  /** Promo codes scramble into view, a little like sand settling into letters. */
+  // promo codes scramble in, kind of like sand settling into letters
   function codes() {
     if (!window.ScrambleTextPlugin) {
       return;
@@ -146,10 +140,8 @@
     });
   }
 
-  /**
-   * Delight: deals that end within two days are "dug up" by the monster: they rise out of
-   * a little drift of sand. The rest stay calmly buried in the list.
-   */
+  // deals ending within two days get dug up: they rise out of a little drift of sand.
+  // the rest stay buried
   function digUp() {
     const list = document.querySelectorAll('[data-dig]');
     list.forEach((deal, i) => {

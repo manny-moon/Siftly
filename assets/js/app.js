@@ -1,8 +1,5 @@
-/*
- * Small progressive enhancements that work with or without GSAP:
- * confirm before destructive posts, copy promo codes, the snooze picker, auto-submitting
- * filter chips, toasts, and updating points/level after an action earns XP.
- */
+// small extras that work with or without gsap: confirm before deleting, copy promo codes, the
+// snooze picker, filter chips that submit themselves, toasts, and updating points after a reward
 (function () {
   'use strict';
 
@@ -10,7 +7,7 @@
   const gsap = window.gsap;
 
   document.addEventListener('DOMContentLoaded', () => {
-    // Confirm destructive actions (delete user, delete email...). The server still checks everything.
+    // confirm deletes. the server still checks everything
     document.addEventListener('submit', (e) => {
       const form = e.target.closest('form[data-confirm]');
       if (form && !window.confirm(form.dataset.confirm)) {
@@ -19,8 +16,7 @@
       }
     }, true);
 
-    // Demo panel: replay the monster's animations (nothing is saved), and close the panel
-    // on Escape or a click outside it.
+    // demo panel: replay the monster's animations (nothing gets saved), close on escape or a click outside
     const demoMenu = document.querySelector('[data-demo-menu]');
     if (demoMenu) {
       const playGroup = demoMenu.querySelector('[data-demo-play-group]');
@@ -55,7 +51,6 @@
       });
     }
 
-    // Copy a promo code.
     document.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-copy]');
       if (!btn) {
@@ -69,7 +64,7 @@
       }
     });
 
-    // Snooze: the custom date field only matters for "Pick a date and time".
+    // the custom date field only matters for the custom option
     const snooze = document.querySelector('[data-snooze-select]');
     const custom = document.getElementById('custom');
     if (snooze && custom) {
@@ -82,12 +77,12 @@
       sync();
     }
 
-    // Radio chips that act as tabs submit straight away.
+    // radio chips that act as tabs submit right away
     document.querySelectorAll('[data-autosubmit]').forEach((input) => {
       input.addEventListener('change', () => input.form.submit());
     });
 
-    // Points-earning forms outside the inbox list (save deal, unsubscribe): fetch + reward animation.
+    // point-earning forms outside the inbox list (save deal, unsubscribe): fetch + the reward animation
     document.addEventListener('submit', async (e) => {
       const form = e.target.closest('form[data-xp-form]');
       if (!form || !window.fetch || form.dataset.busy) {
@@ -105,7 +100,7 @@
         const btn = form.querySelector('button');
         btn.disabled = true;
         btn.textContent = 'Done';
-        // Let the counters play, then show the page's fresh state.
+        // let the counters play, then show the page's fresh state
         setTimeout(() => window.location.reload(), Siftly.reduced ? 300 : 1400);
       } catch (err) {
         delete form.dataset.busy;
@@ -114,7 +109,7 @@
     });
   });
 
-  /** A short message in the corner, read out by screen readers (aria-live region). */
+  // a little message in the corner, screen readers read it out too
   Siftly.toast = (html) => {
     const region = document.querySelector('[data-toasts]');
     if (!region) {
@@ -132,7 +127,7 @@
     }
   };
 
-  /** After the server confirms points: tick the counter, fill the bar, level up, change the weather. */
+  // once the server confirms the points: tick the counter, fill the bar, level up, change the weather
   Siftly.applyReward = (data) => {
     Siftly.toast(escapeHtml(data.message));
     const xp = data.xp;

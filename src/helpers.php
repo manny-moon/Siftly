@@ -1,16 +1,13 @@
 <?php
 
-/**
- * Global helper functions used by controllers and templates.
- * Kept as plain functions because templates call them constantly (e(), url(), asset()).
- */
+// plain functions because templates call these constantly (e(), url(), asset())
 
 declare(strict_types=1);
 
 use Siftly\Core\Csrf;
 use Siftly\Core\Session;
 
-/** Keep the loaded config in one place so any class can read it. */
+// loaded config lives here so any class can read it
 function config_store(?array $set = null): array
 {
     static $config = [];
@@ -20,7 +17,7 @@ function config_store(?array $set = null): array
     return $config;
 }
 
-/** Read a config value with dot notation, e.g. config('db.host'). */
+// dot notation, e.g. config('db.host')
 function config(string $key, mixed $default = null): mixed
 {
     $value = config_store();
@@ -33,10 +30,8 @@ function config(string $key, mixed $default = null): mixed
     return $value;
 }
 
-/**
- * The URL folder the app lives in, e.g. "/siftly" or "" at the web root.
- * Worked out from the running script so the app works from any subfolder.
- */
+// the folder the app runs from, like "/siftly", or "" at the web root.
+// worked out from the script path so any folder works
 function base_path(): string
 {
     $dir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php'));
@@ -44,14 +39,14 @@ function base_path(): string
     return $dir === '.' ? '' : $dir;
 }
 
-/** Build a link to a page: url('inbox', ['id' => 4]) => /siftly/index.php?page=inbox&id=4 */
+// url('inbox', ['id' => 4]) => /siftly/index.php?page=inbox&id=4
 function url(string $page = 'dashboard', array $params = []): string
 {
     $query = http_build_query(['page' => $page] + $params);
     return base_path() . '/index.php?' . $query;
 }
 
-/** Link to a static file in /assets, with a version stamp so browsers pick up changes. */
+// adds a version stamp so browsers pick up changes
 function asset(string $path): string
 {
     $path = ltrim($path, '/');
@@ -60,7 +55,7 @@ function asset(string $path): string
     return base_path() . '/assets/' . $path . '?v=' . $version;
 }
 
-/** Escape anything printed into HTML. Every template uses this for every dynamic value. */
+// escape anything printed into html. every dynamic value goes through this
 function e(mixed $value): string
 {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -77,7 +72,7 @@ function is_post(): bool
     return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 }
 
-/** True when the browser asked for JSON (our fetch() calls send this header). */
+// our fetch() calls ask for json
 function wants_json(): bool
 {
     return str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
@@ -91,37 +86,32 @@ function json_response(array $data, int $status = 200): never
     exit;
 }
 
-/** Read a trimmed string from GET or POST input. */
 function input(string $key, string $default = ''): string
 {
     $value = $_POST[$key] ?? $_GET[$key] ?? $default;
     return is_string($value) ? trim($value) : $default;
 }
 
-/** Read a positive integer ID from input, or 0 when it is missing or not a number. */
+// 0 when it's missing or not a number
 function input_id(string $key = 'id'): int
 {
     $value = $_POST[$key] ?? $_GET[$key] ?? '';
     return (is_string($value) && ctype_digit($value)) ? (int) $value : 0;
 }
 
-/** Hidden CSRF input for forms. */
 function csrf_field(): string
 {
     return '<input type="hidden" name="_csrf" value="' . e(Csrf::token()) . '">';
 }
 
-/** Flash a one-time message shown on the next page. Types: success, error, info. */
+// shows once on the next page. types: success, error, info
 function flash(string $type, string $message): void
 {
     Session::flash($type, $message);
 }
 
-/**
- * Form state for re-displaying a form after failed validation.
- * Controllers call form_state($_POST, $errors) and render the same view again;
- * templates read it with old() and field_error().
- */
+// re-showing a form after validation fails: controllers call form_state($_POST, $errors) and
+// render the same view, templates read it back with old() and field_error()
 function form_state(?array $old = null, ?array $errors = null): array
 {
     static $state = ['old' => [], 'errors' => []];
@@ -134,7 +124,7 @@ function form_state(?array $old = null, ?array $errors = null): array
     return $state;
 }
 
-/** The submitted value if the form is being re-shown, otherwise the default (e.g. the saved record). */
+// the posted value if the form's being re-shown, otherwise the default (usually the saved record)
 function old(string $key, mixed $default = ''): string
 {
     $old = form_state()['old'];
@@ -142,7 +132,7 @@ function old(string $key, mixed $default = ''): string
     return is_scalar($value) || $value === null ? (string) $value : '';
 }
 
-/** Error message markup for one field, linked to its input with aria-describedby. */
+// error text for one field, tied to its input with aria-describedby
 function field_error(string $field): string
 {
     $message = form_state()['errors'][$field] ?? null;
@@ -152,7 +142,6 @@ function field_error(string $field): string
     return '<p class="field-error" id="' . e($field) . '-error">' . e($message) . '</p>';
 }
 
-/** aria attributes for an input that has an error. */
 function invalid(string $field): string
 {
     return isset(form_state()['errors'][$field])
@@ -160,14 +149,14 @@ function invalid(string $field): string
         : '';
 }
 
-/** Inline SVG icon from the sprite in views/partials/icons.php. */
+// svg from the sprite in views/partials/icons.php
 function icon(string $name, string $label = ''): string
 {
     $a11y = $label === '' ? ' aria-hidden="true"' : ' role="img" aria-label="' . e($label) . '"';
     return '<svg class="icon"' . $a11y . '><use href="#i-' . e($name) . '"></use></svg>';
 }
 
-/** Rough time of day for the sky colour; JavaScript refines it with the visitor's own clock. */
+// rough time of day for the sky color. js fixes it up with the visitor's own clock
 function sky_phase(?int $hour = null): string
 {
     $hour ??= (int) date('G');
@@ -180,7 +169,7 @@ function sky_phase(?int $hour = null): string
     };
 }
 
-/** A safe local redirect target: only paths on this site, never another domain. */
+// only paths on this site, never another domain
 function safe_return(?string $target, string $fallback): string
 {
     if (is_string($target) && str_starts_with($target, '/') && !str_starts_with($target, '//') && !str_contains($target, '\\')) {
@@ -189,7 +178,7 @@ function safe_return(?string $target, string $fallback): string
     return $fallback;
 }
 
-/** "3h ago", "yesterday", "Nov 12": short and friendly relative dates. */
+// "3h ago", "yesterday", "Nov 12"
 function time_ago(?string $datetime): string
 {
     if ($datetime === null || $datetime === '') {
@@ -213,7 +202,7 @@ function time_ago(?string $datetime): string
     };
 }
 
-/** "in 3h", "in 2 days", "tomorrow" for future dates such as deal expiry. */
+// "in 3h", "tomorrow", "in 2 days", for things like deal expiry
 function time_until(?string $datetime): string
 {
     if ($datetime === null || $datetime === '') {
@@ -236,7 +225,7 @@ function time_until(?string $datetime): string
     };
 }
 
-/** Format a MySQL datetime for a datetime-local input. */
+// mysql datetime to what a datetime-local input wants
 function datetime_local(?string $datetime): string
 {
     if (!$datetime) {
@@ -251,7 +240,6 @@ function plural(int $count, string $singular, ?string $plural = null): string
     return $count . ' ' . ($count === 1 ? $singular : ($plural ?? $singular . 's'));
 }
 
-/** Mark the current nav item for screen readers and styling. */
 function nav_current(string $page, string $current): string
 {
     return $page === $current ? ' aria-current="page"' : '';

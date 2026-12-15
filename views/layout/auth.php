@@ -1,11 +1,3 @@
-<?php
-/**
- * Layout for the login and sign-up pages: the form centred on the page, with the ambient
- * sand drifting behind it across the whole screen.
- * @var string $content
- * @var array  $flashes
- */
-?>
 <!doctype html>
 <html lang="en" data-sky="<?= e(sky_phase()) ?>">
 <head>

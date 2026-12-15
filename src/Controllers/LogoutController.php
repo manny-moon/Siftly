@@ -7,9 +7,7 @@ namespace Siftly\Controllers;
 use Siftly\Core\Auth;
 use Siftly\Repositories\AuditRepository;
 
-/**
- * Logout. POST only (with CSRF), so another site can't log you out with a link or image.
- */
+// post only (with csrf), so another site can't sign you out with a link or an image
 final class LogoutController extends Controller
 {
     public const ACTIONS = ['index' => 'POST'];

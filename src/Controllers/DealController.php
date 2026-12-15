@@ -8,10 +8,7 @@ use Siftly\Core\Validator;
 use Siftly\Repositories\DealRepository;
 use Siftly\Services\XpService;
 
-/**
- * Deals: the deal finder's results plus hand-added deals. Saving a deal earns 8 points
- * once; marking used or dismissed tidies the list.
- */
+// deals the detector found plus ones added by hand. saving one pays 8 points, once
 final class DealController extends Controller
 {
     public const ACTIONS = ['index' => 'GET', 'create' => 'ANY', 'edit' => 'ANY', 'delete' => 'POST', 'save' => 'POST', 'status' => 'POST'];
@@ -111,7 +108,6 @@ final class DealController extends Controller
         return $this->owned($this->deals->find($this->userId(), $id), $this->deals->ownerOf($id), 'deal');
     }
 
-    /** @return array{0: Validator, 1: array} */
     private function validate(bool $editing): array
     {
         $v = new Validator($_POST);

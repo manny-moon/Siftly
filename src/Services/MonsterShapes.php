@@ -4,13 +4,9 @@ declare(strict_types=1);
 
 namespace Siftly\Services;
 
-/**
- * MonsterShapes: the sand monster's silhouettes and where its face and gear sit.
- *
- * One SVG path per species (dune, scarab, fennec) and form (mound, creature, guardian),
- * all on a 200x200 canvas with the ground at y=182. The same paths feed the static SVG
- * fallback (PHP) and the sand-grain renderer (JavaScript samples points inside them).
- */
+// the monster's outlines, and where its face and gear sit. one svg path per species (dune,
+// scarab, fennec) and form (mound, creature, guardian), on a 200x200 canvas with the ground at
+// y=182. php uses them for the plain svg, js samples points inside them for the sand grains
 final class MonsterShapes
 {
     public const FORMS = ['mound', 'creature', 'guardian'];
@@ -33,24 +29,22 @@ final class MonsterShapes
         ],
     ];
 
-    /** eyeY, eye spread, eye size, mouthY, hat [x, y], scarfY, body half-width at the scarf. */
+    // eyeY, eye spread, eye size, mouthY, hat [x, y], scarfY, body half-width at the scarf
     private const ANCHORS = [
         'mound' => ['eyeY' => 140, 'eyeDx' => 15, 'eyeR' => 5, 'mouthY' => 155, 'scarfY' => 164, 'scarfW' => 62],
         'creature' => ['eyeY' => 110, 'eyeDx' => 15, 'eyeR' => 6, 'mouthY' => 127, 'scarfY' => 142, 'scarfW' => 50],
         'guardian' => ['eyeY' => 92, 'eyeDx' => 15, 'eyeR' => 6, 'mouthY' => 108, 'scarfY' => 124, 'scarfW' => 54],
     ];
 
-    /** Where a hat sits (top of the head, between ears/horns). */
+    // top of the head, between the ears or horns
     private const HAT_Y = [
         'dune' => ['mound' => 110, 'creature' => 72, 'guardian' => 34],
         'scarab' => ['mound' => 112, 'creature' => 89, 'guardian' => 85],
         'fennec' => ['mound' => 112, 'creature' => 88, 'guardian' => 80],
     ];
 
-    /**
-     * Grain colours for each tint, lightest to darkest. Hex because every canvas understands it.
-     * Kept a step darker than real sand so the grains still read on the light page.
-     */
+    // grain colors per tint, lightest to darkest. a bit darker than real sand so they still
+    // show up on the light page
     public const TINTS = [
         'sand' => ['#e9c47f', '#d6a058', '#b77d3d', '#8a5a2b'],
         'rose' => ['#ebb6a5', '#d8917e', '#bb6f5f', '#8e4c45'],
@@ -71,7 +65,7 @@ final class MonsterShapes
         return $a;
     }
 
-    /** Everything the JavaScript needs to draw and morph this species. */
+    // everything js needs to draw and morph this species
     public static function forScript(string $species): array
     {
         $out = [];

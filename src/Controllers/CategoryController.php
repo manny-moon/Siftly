@@ -8,10 +8,7 @@ use Siftly\Core\HttpException;
 use Siftly\Core\Validator;
 use Siftly\Repositories\CategoryRepository;
 
-/**
- * Categories: create, rename/recolour, and delete a user's own labels.
- * The list and the "add" form share one page; editing has its own small form.
- */
+// a user's own categories. the list and the add form share a page, editing gets its own
 final class CategoryController extends Controller
 {
     public const ACTIONS = ['index' => 'GET', 'create' => 'POST', 'edit' => 'ANY', 'delete' => 'POST'];

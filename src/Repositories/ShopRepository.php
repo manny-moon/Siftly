@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Siftly\Repositories;
 
-/**
- * Shop: the 10 items, what a user owns, buying and equipping.
- * Buying is guarded inside SQL so points can never go below zero.
- */
+// the 10 shop items, what a user owns, buying and wearing. the buy guard lives in sql so
+// points can't go below zero
 final class ShopRepository extends Repository
 {
-    /** Every item with whether this user owns it and has it on. */
+    // every item, plus whether this user owns it and has it on
     public function itemsForUser(int $userId): array
     {
         return $this->all(
@@ -36,15 +34,11 @@ final class ShopRepository extends Repository
         return (int) $this->scalar('SELECT COALESCE(SUM(price_paid), 0) FROM user_items WHERE user_id = ?', [$userId]);
     }
 
-    /**
-     * Buy an item. Returns true if bought, false if the user can't afford it.
-     *
-     * Two guards, both in the database:
-     * 1. SELECT ... FOR UPDATE locks the user's row, so two purchases at the same
-     *    moment run one after the other instead of both seeing the same balance.
-     * 2. The INSERT ... SELECT only inserts when price <= (total XP - already spent).
-     *    If the balance is short, the SELECT returns no row and nothing is inserted.
-     */
+    // false if they can't afford it. two guards, both in the db:
+    // 1. SELECT ... FOR UPDATE locks the user's row, so two buys at the same moment run one after
+    //    the other instead of both seeing the same balance
+    // 2. INSERT ... SELECT only inserts when price <= (total points - already spent). short on
+    //    points means the select finds no row and nothing gets inserted
     public function buy(int $userId, int $itemId): bool
     {
         $this->db->beginTransaction();
@@ -68,7 +62,7 @@ final class ShopRepository extends Repository
         }
     }
 
-    /** Put an item on (taking off whatever was in that slot), or take it off if already on. */
+    // put it on (taking off whatever was in that slot), or take it off if it's already on
     public function toggleEquip(int $userId, int $itemId): bool
     {
         $item = $this->findItem($itemId);
@@ -94,7 +88,7 @@ final class ShopRepository extends Repository
         }
     }
 
-    /** slot => style for what the monster is wearing, e.g. ['hat' => 'straw', 'tint' => 'rose']. */
+    // slot => style, e.g. ['hat' => 'straw', 'tint' => 'rose']
     public function equipped(int $userId): array
     {
         $rows = $this->all(

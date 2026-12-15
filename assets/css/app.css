@@ -1,8 +1,5 @@
-/* ==========================================================================
-   Siftly: golden hour in the dunes.
-   Tokens first (OKLCH, tinted neutrals, fluid type), then base, shell,
-   components, and screens. No framework; every class is used by a view.
-   ========================================================================== */
+/* siftly. tokens first, then base, the shell, components and each screen.
+   no framework, every class here is used by a view */
 
 /* ---------- Fonts (self-hosted, see assets/fonts/LICENSE-*) ---------- */
 @font-face {
@@ -46,7 +43,7 @@
 :root {
   color-scheme: light;
 
-  /* Ground: sun-bleached sand. Every neutral carries the sand hue (never neutral gray). */
+  /* ground: sun-bleached sand. every neutral is tinted toward sand, no plain grays */
   --ground: oklch(0.948 0.03 80);
   --surface: oklch(0.982 0.014 84);
   --raised: oklch(0.935 0.028 78);
@@ -55,19 +52,19 @@
   --line: oklch(0.55 0.05 60 / 0.24);
   --line-strong: oklch(0.66 0.05 60);
 
-  /* Ink: deep umber, every step at least 4.5:1 on --raised. */
+  /* ink: deep brown, each step at least 4.5:1 on --raised */
   --ink: oklch(0.25 0.04 45);
   --ink-2: oklch(0.41 0.045 50);
   --ink-3: oklch(0.5 0.045 55);
 
-  /* Sand: data, grains, and warm highlights. --sand-ink is the one safe for text. */
+  /* sand: charts, grains, warm highlights. only --sand-ink is ok for text */
   --sand-1: oklch(0.87 0.075 84);
   --sand-2: oklch(0.77 0.125 74);
   --sand-3: oklch(0.66 0.14 58);
   --sand-4: oklch(0.54 0.135 44);
   --sand-ink: oklch(0.47 0.11 52);
 
-  /* The one sharp accent: oasis turquoise, deepened so it holds 4.5:1 on sand. */
+  /* the one accent: oasis teal, dark enough to hold 4.5:1 on sand */
   --accent: oklch(0.5 0.1 195);
   --accent-strong: oklch(0.43 0.09 198);
   --accent-ink: oklch(0.99 0.01 190);
@@ -77,7 +74,7 @@
   --danger-soft: oklch(0.6 0.17 30 / 0.12);
   --success: oklch(0.5 0.12 150);
 
-  /* Category swatches (names match the categories.color ENUM). */
+  /* category colors, names match the categories.color enum */
   --cat-dune: oklch(0.82 0.08 84);
   --cat-ochre: var(--sand-2);
   --cat-sienna: oklch(0.6 0.14 44);
@@ -85,11 +82,11 @@
   --cat-rose: oklch(0.7 0.12 14);
   --cat-stone: oklch(0.64 0.03 62);
 
-  /* Sky: changed by time of day (data-sky on <html>). */
+  /* sky, changes with the time of day (data-sky on <html>) */
   --sky-glow: oklch(0.86 0.12 66 / 0.6);
   --sky-high: oklch(0.89 0.07 64);
 
-  /* Fluid type scale (~1.2 ratio at small sizes, opening up on wide screens). */
+  /* fluid type scale, about 1.2x per step on small screens, more on wide ones */
   --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
   --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
   --step-1: clamp(1.18rem, 1.1rem + 0.4vw, 1.375rem);
@@ -101,7 +98,7 @@
   --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
 
-  /* Space: 4px base. */
+  /* spacing, 4px base */
   --s-1: 0.25rem;
   --s-2: 0.5rem;
   --s-3: 0.75rem;
@@ -547,7 +544,7 @@ form.inline { display: inline; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ---------- Auth screens: one centred card over the drifting sand ---------- */
+/* ---------- Sign in / create account ---------- */
 .auth {
   position: relative;
   z-index: 1;
@@ -681,12 +678,12 @@ form.inline { display: inline; }
 }
 .monster-stage canvas { z-index: 1; }
 .monster-stage .monster-face { z-index: 2; pointer-events: none; overflow: visible; }
-/* With JavaScript on, the static monster stays hidden so the grains build the shape from nothing.
-   If the sand version never starts (no canvas, a script failed), it fades in after 2.5s anyway. */
+/* with js on, the plain monster stays hidden so the grains build it from nothing. if the sand
+   version never starts (no canvas, a script broke) it fades in after 2.5s anyway */
 .js .monster-stage:not(.is-live) .monster-body,
 .js .monster-stage:not(.is-live) .monster-face { opacity: 0; animation: monster-fallback 0.4s 2.5s forwards; }
 @keyframes monster-fallback { to { opacity: 1; } }
-/* Live: a faint solid body under the grains gives the face something to sit on (monster.js fades it in). */
+/* a faint solid body under the grains so the face has something to sit on (monster.js fades it in) */
 .monster-stage.is-live .monster-svg .monster-body { opacity: 0.42; }
 .monster-svg .monster-body { fill: url(#sand-fill); }
 .monster-svg .monster-shadow { fill: oklch(0.4 0.06 50 / 0.22); }
@@ -767,7 +764,7 @@ form.inline { display: inline; }
   color: var(--ink-2);
   font-size: var(--step--1);
 }
-/* The sieve over the monster: the one ornament. Archived mail falls through its mesh. */
+/* the sieve over the monster. archived mail falls through it */
 .dock__sieve {
   width: 72%;
   height: 30px;
@@ -836,7 +833,7 @@ form.inline { display: inline; }
 .dock .monster-stage { max-width: 15rem; }
 .dock__hint { font-size: var(--step--1); color: var(--ink-3); text-align: center; margin: var(--s-3) auto 0; }
 
-/* Email detail */
+/* one email */
 .letter { max-width: 52rem; }
 .letter__meta { display: grid; grid-template-columns: auto 1fr; gap: var(--s-1) var(--s-4); margin: 0 0 var(--s-5); font-size: var(--step--1); }
 .letter__meta dt { color: var(--ink-3); }
@@ -926,7 +923,7 @@ form.inline { display: inline; }
 .footer { position: relative; z-index: 1; max-width: var(--shell-max); margin: 0 auto; padding: var(--s-5); color: var(--ink-3); font-size: var(--step--1); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: var(--s-3); justify-content: space-between; }
 .footer p { margin: 0; }
 
-/* Live region for the monster, toasts for XP. */
+/* toasts */
 .toast-region { position: fixed; right: var(--s-4); bottom: var(--s-4); z-index: 50; display: grid; gap: var(--s-2); pointer-events: none; }
 .toast { padding: var(--s-3) var(--s-4); border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--shadow); font-weight: 700; max-width: 22rem; }
 .toast strong { color: var(--sand-ink); font-family: var(--font-display); font-weight: 400; }
@@ -985,7 +982,7 @@ form.inline { display: inline; }
   .dock__hint { display: none; }
 }
 
-/* Motion off: everything shows in its final state instantly. */
+/* reduced motion: everything just shows up in its final state */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }

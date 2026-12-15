@@ -1,19 +1,13 @@
-/*
- * Ambient sand: the fixed canvas behind every page.
- *
- * - Grains drift on a breeze and part around the cursor.
- * - Scrolling fast whips up extra wind for a moment.
- * - Weather (a delight): body[data-storm] is 0..1 from unread mail. A messy inbox brings a
- *   sandstorm (more grains, more wind); a tidy one gives clear skies. It updates live as you archive.
- * - Footprints (a delight): little paw prints follow the cursor across the sand and fade.
- * - Time of day (a delight): the sky colour follows the visitor's own clock.
- */
+// the sand canvas behind every page. grains drift on a breeze and move around the cursor, scrolling
+// fast kicks up wind, and body[data-storm] (0..1, from unread mail) turns a messy inbox into a
+// sandstorm, live as you archive. paw prints follow the cursor, and the sky color follows the
+// visitor's own clock
 (function () {
   'use strict';
 
   const Siftly = (window.Siftly = window.Siftly || {});
 
-  // Sky follows the local clock even without GSAP: dawn, day, golden hour, dusk, night.
+  // the sky follows the local clock even without gsap: dawn, day, golden hour, dusk, night
   const hour = new Date().getHours();
   const sky = hour >= 5 && hour < 8 ? 'dawn'
     : hour < 16 && hour >= 8 ? 'day'
@@ -48,7 +42,7 @@
     field.scatter();
     Siftly.ambient = field;
 
-    // ----- Weather ---------------------------------------------------------------
+    // weather
     const weather = { storm: 0, base: 0 };
     Siftly.setWeather = (storm, instant) => {
       weather.storm = Math.max(0, Math.min(1, storm));
@@ -72,7 +66,7 @@
       return;
     }
 
-    // ----- Scroll wind -----------------------------------------------------------
+    // scroll wind
     let lastY = window.scrollY;
     let lastT = performance.now();
     window.addEventListener('scroll', () => {
@@ -86,7 +80,7 @@
       }
     }, { passive: true });
 
-    // ----- Footprints ------------------------------------------------------------
+    // footprints
     const prints = [];
     let travelled = 0;
     let lastPx = null;

@@ -1,10 +1,4 @@
 <?php
-/**
- * Connect an inbox.
- * @var array $accounts
- * @var bool $imapReady
- * @var int $fetchLimit
- */
 $providerWords = ['demo' => 'Demo mailbox', 'import' => 'File imports', 'imap' => 'IMAP'];
 ?>
 <div class="page-head">

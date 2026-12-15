@@ -1,9 +1,7 @@
 <?php
 
-/**
- * Reset the database to the fresh demo state: php database/tools/reset.php
- * Re-imports database/siftly.sql using the connection settings in config/.
- */
+// resets the db to a fresh install: php database/tools/reset.php
+// re-imports database/siftly.sql using the settings in config/
 
 declare(strict_types=1);
 
@@ -14,7 +12,7 @@ if (is_file(SIFTLY_ROOT . '/config/config.local.php')) {
 }
 $db = $config['db'];
 
-// Connect without a database name, because siftly.sql creates the database itself.
+// connect without a db name, siftly.sql creates the database itself
 $pdo = new PDO(sprintf('mysql:host=%s;port=%d;charset=%s', $db['host'], (int) $db['port'], $db['charset']), $db['user'], $db['password'], [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_EMULATE_PREPARES => true, // lets exec() run the whole SQL file at once

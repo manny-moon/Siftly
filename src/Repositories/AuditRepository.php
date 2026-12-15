@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Siftly\Repositories;
 
-/**
- * Audit log: a short history of security-relevant events (logins, admin edits,
- * blocked access attempts) that admins can read on the admin page.
- */
+// short history of security stuff (sign-ins, admin edits, blocked access) for the admin page
 final class AuditRepository extends Repository
 {
     public function log(?int $userId, string $action, string $details = ''): void

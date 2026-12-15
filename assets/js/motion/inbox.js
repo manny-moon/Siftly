@@ -1,15 +1,11 @@
-/*
- * Inbox motion: the archive moment, drag-to-archive, and Flip when filters change.
- *
- * The archive moment (Siftly's signature):
- *   1. The email row breaks into ~150 grains (Physics2D burst on plain objects, drawn on one canvas).
- *   2. The grains arc onto the sieve that sits over the monster, and slip through its mesh.
- *   3. They stream into the monster, which gulps; the points counter ticks up and the level bar fills.
- *   4. The row collapses and the rest of the list slides up (Flip).
- *
- * The plain Archive button is a real form. This file only takes over when GSAP is available,
- * sends the same form with fetch(), and falls back to a normal submit if anything goes wrong.
- */
+// the archive moment, drag to archive, and flip when filters change.
+//
+// archiving: the row breaks into ~150 grains (a physics2d burst drawn on one canvas), they arc onto
+// the sieve over the monster, slip through, and stream into it while the points tick up. then the
+// row closes and the list slides up (flip).
+//
+// the archive button is a real form. this only takes over when gsap is there, sends the same form
+// with fetch(), and falls back to a normal submit if anything goes wrong
 (function () {
   'use strict';
 
@@ -26,9 +22,7 @@
     setupFilters();
   });
 
-  // ---------------------------------------------------------------------------
-  // Archive
-  // ---------------------------------------------------------------------------
+  // archive
 
   function onArchiveSubmit(event) {
     const form = event.target.closest('[data-archive-form]');
@@ -62,17 +56,17 @@
       }
       Siftly.applyReward && Siftly.applyReward(data);
       if (form.hasAttribute('data-archive-single')) {
-        // On an email's own page there's no list to tidy; head back to the inbox.
+        // on an email's own page there's no list to tidy, so head back to the inbox
         gsap.delayedCall(Siftly.reduced ? 0 : 0.6, () => { window.location.href = form.action.replace(/action=archive.*$/, ''); });
       }
     } catch (err) {
-      // Anything unexpected: let the browser do a normal form post instead.
+      // anything weird: let the browser do a normal post
       delete form.dataset.busy;
       form.submit();
     }
   }
 
-  /** Break a row into grains, drop them through the sieve, feed the monster, close the gap. */
+  // crumble the row, drop the grains through the sieve, feed the monster, close the gap
   function sift(row) {
     return new Promise((resolve) => {
       const monster = Siftly.monster;
@@ -87,7 +81,7 @@
       const mesh = document.querySelector('[data-sieve-mesh]');
       const meshRect = mesh && mesh.offsetParent ? mesh.getBoundingClientRect() : null;
       const target = monster ? monster.mouthPoint() : { x: window.innerWidth - 80, y: window.innerHeight - 80 };
-      // Where grains land first: the sieve over the monster, or (no sieve on small screens) just above it.
+      // where grains land first: the sieve, or just above the monster on small screens (no sieve there)
       const sieve = meshRect
         ? { x: meshRect.left + meshRect.width / 2, y: meshRect.top + 6, spread: meshRect.width * 0.8 }
         : { x: target.x, y: target.y - 40, spread: 40 };
@@ -125,14 +119,14 @@
         },
       });
 
-      // 1. The row crumbles away from the top down while the grains burst out of it.
+      // 1. the row crumbles from the top down while the grains burst out
       tl.to(row, { clipPath: 'inset(0 0 100% 0)', opacity: 0, duration: 0.35, ease: 'power2.in' }, 0)
         .to(grains, {
           physics2D: { velocity: 'random(60, 220)', angle: 'random(200, 340)', gravity: 1400 },
           duration: 0.55,
           ease: 'none',
         }, 0)
-        // 2. Onto the sieve: each grain arcs over and lands on the mesh...
+        // 2. each grain arcs over onto the sieve...
         .to(grains, {
           x: () => sieve.x + (Math.random() - 0.5) * sieve.spread,
           y: () => sieve.y + Math.random() * 10,
@@ -140,7 +134,7 @@
           ease: 'power2.inOut',
           stagger: { amount: 0.2, from: 'random' },
         }, 0.4)
-        // 3. ...slips through, and streams into the monster's mouth.
+        // 3. ...slips through and streams into the monster's mouth
         .to(grains, {
           x: () => target.x + (Math.random() - 0.5) * 18,
           y: () => target.y + (Math.random() - 0.5) * 10,
@@ -150,7 +144,7 @@
           stagger: { amount: 0.25, from: 'random' },
         }, 0.9)
         .add(() => monster && monster.feed(), 1.3)
-        // 4. Close the gap where the row was; Flip slides everything below up smoothly.
+        // 4. close the gap, flip slides everything below up
         .add(() => {
           const list = row.parentElement;
           const state = window.Flip ? window.Flip.getState(list.querySelectorAll('[data-mail]')) : null;
@@ -174,9 +168,7 @@
     return c;
   }
 
-  // ---------------------------------------------------------------------------
-  // Drag (or flick) an email onto the monster or the sieve to archive it
-  // ---------------------------------------------------------------------------
+  // drag (or flick) an email onto the monster or the sieve to archive it
 
   function setupDrag() {
     if (!window.Draggable || Siftly.reduced) {
@@ -197,11 +189,11 @@
       const overTarget = (d) => d.hitTest(dock, '15%');
 
       window.Draggable.create(row, {
-        // Mouse: drag anywhere. Touch: swipe sideways only, so the page still scrolls.
+        // mouse drags anywhere, touch only sideways so the page still scrolls
         type: fine ? 'x,y' : 'x',
         inertia: true,
         minimumMovement: 8,
-        // Buttons stay buttons; the subject link can start a drag (a plain click still opens it).
+        // buttons stay buttons. the subject link can start a drag, a plain click still opens it
         dragClickables: false,
         clickableTest: (el) => Boolean(el.closest('button, input, select, textarea, label')),
         zIndexBoost: true,
@@ -226,7 +218,7 @@
         },
         onThrowComplete() {
           if (!form.dataset.busy) {
-            // Not dropped on the monster: slide back home.
+            // missed the monster, slide back
             gsap.to(row, { x: 0, y: 0, duration: 0.35, ease: 'slump', onComplete: cleanup });
           }
         },
@@ -240,9 +232,7 @@
     });
   }
 
-  // ---------------------------------------------------------------------------
-  // Filters: fetch the filtered list and Flip between the old and new rows
-  // ---------------------------------------------------------------------------
+  // filters: fetch the new list and flip between the old and new rows
 
   function setupFilters() {
     const form = document.querySelector('[data-filters]');

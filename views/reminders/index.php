@@ -1,10 +1,3 @@
-<?php
-/**
- * Snoozed mail and reminders.
- * @var array $reminders
- * @var bool $showDone
- */
-?>
 <div class="page-head">
   <div>
     <h1>Snoozed</h1>

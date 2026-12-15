@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Siftly\Repositories;
 
-/**
- * Reminders: snoozed emails. While remind_at is in the future the email hides
- * from the inbox; once it passes, the email is "back" and shows as due.
- */
+// snoozed emails. while remind_at is in the future the email's hidden, after that it's back
+// and shows as due
 final class ReminderRepository extends Repository
 {
     public function listForUser(int $userId, bool $includeDone = false): array
@@ -49,7 +47,7 @@ final class ReminderRepository extends Repository
         );
     }
 
-    /** Snooze an email: update its open reminder or create one. */
+    // updates the open reminder or makes a new one
     public function snooze(int $userId, int $emailId, string $remindAt, ?string $note): int
     {
         $existing = $this->openForEmail($userId, $emailId);

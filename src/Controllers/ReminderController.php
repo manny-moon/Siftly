@@ -8,10 +8,8 @@ use Siftly\Core\HttpException;
 use Siftly\Core\Validator;
 use Siftly\Repositories\ReminderRepository;
 
-/**
- * Snoozed mail: list reminders, change when one comes back, mark done, or unsnooze.
- * (Reminders are created from an email's page with the Snooze form.)
- */
+// snoozed mail: change when it comes back, mark it done, or unsnooze.
+// snoozing itself happens on the email's page
 final class ReminderController extends Controller
 {
     public const ACTIONS = ['index' => 'GET', 'edit' => 'ANY', 'done' => 'POST', 'delete' => 'POST'];

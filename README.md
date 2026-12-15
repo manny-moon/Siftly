@@ -1,85 +1,85 @@
 # Siftly
 
-An email companion that sifts your inbox like sand. It sorts mail with categories and rules, finds deals and promo codes before they expire, shows daily and weekly stats, and rewards cleanup with points for a pet sand monster that grows and changes form.
+Siftly sifts your inbox like sand. It sorts mail with categories and rules, catches deals and promo codes before they expire, shows you daily and weekly stats, and pays you in points for cleaning up. The points feed a little sand monster that grows and changes shape.
 
-CIS 291 final project. Plain PHP 8 + MySQL/MariaDB (PDO), HTML, CSS, vanilla JavaScript and GSAP. No Composer, no npm, no build step, nothing loaded from the internet.
+Our CIS 291 final project. Plain PHP 8 + MySQL/MariaDB (PDO), HTML, CSS, vanilla JS and GSAP. No Composer, no npm, no build step, and nothing loads from the internet.
 
-## Requirements
+## What you need
 
-- PHP 8.0 or newer with `pdo_mysql`, `openssl`, `mbstring` and `fileinfo` (all on by default in XAMPP)
+- PHP 8.0+ with `pdo_mysql`, `openssl`, `mbstring` and `fileinfo` (XAMPP has all of these on)
 - MySQL 5.7+ or MariaDB 10.4+
-- Apache (XAMPP) or any server that runs PHP. `mod_rewrite` is not needed.
-- Optional: PHP's `imap` extension, only for connecting a real mailbox
+- Apache (XAMPP) or anything that runs PHP. No `mod_rewrite` needed.
+- Optional: PHP's `imap` extension, only if you want to connect a real mailbox
 
 ## Setup
 
-1. **Copy the folder.** Unzip so the app is at `C:\xampp\htdocs\siftly\` (any folder name works).
-2. **Create the database.** In phpMyAdmin open **Import**, choose `database/siftly.sql` and click **Go**. Or from a terminal:
+1. **Copy the folder** so the app is at `C:\xampp\htdocs\siftly\` (the folder name doesn't matter).
+2. **Import the database.** In phpMyAdmin go to **Import**, pick `database/siftly.sql` and hit **Go**. Or from a terminal:
    ```
    mysql -u root < database/siftly.sql
    ```
-   The script creates the `siftly` database, all 15 tables and the admin account. Running it again resets everything; it is safe to re-import.
-3. **Check the connection settings.** `config/config.php` assumes a stock XAMPP install: host `127.0.0.1`, port `3306`, user `root`, empty password, database `siftly`. If yours differ, copy `config/config.example.php` to `config/config.local.php` and change only what's different.
-4. **Open the app.** Start Apache and MySQL in the XAMPP control panel, then visit `http://localhost/siftly/`.
+   That creates the `siftly` database, all 15 tables and the admin account. You can re-import any time to reset everything.
+3. **Check the db settings.** `config/config.php` assumes stock XAMPP: host `127.0.0.1`, port `3306`, user `root`, no password, database `siftly`. If yours are different, copy `config/config.example.php` to `config/config.local.php` and change just what's different.
+4. **Open it.** Start Apache and MySQL in XAMPP and go to `http://localhost/siftly/`.
 
-No Apache? From the folder *above* `siftly`, run `php -S localhost:8000` and open `http://localhost:8000/siftly/`.
+No Apache? Run `php -S localhost:8000` from the folder *above* `siftly` and open `http://localhost:8000/siftly/`.
 
 ## Accounts
 
-The one account that ships is the admin: `admin@siftly.test` / `Admin123!`. It opens the Admin page (user management and audit log). New sign-ups are always regular users.
+Only the admin ships: `admin@siftly.test` / `Admin123!`. That's what gets you into the Admin page (users and the audit log). Anyone who signs up is a regular user.
 
-Everyone else registers. To fill an account with mail, open **Demo** in the top bar and click **Load sample data**: 24 fictional emails (all `.test` domains), 4 categories and 6 rules.
+Everyone else just registers. To get some mail to play with, open **Demo** in the top bar and hit **Load sample data**. You get 24 made-up emails (all `.test` addresses), 4 categories and 6 rules.
 
-## Features
+## What it does
 
-- **Accounts:** register, sign in, sign out; user and admin roles; login throttling; admin can create, edit, switch off and delete users.
-- **Inbox:** search and filter by unread, deals, newsletters, receipts, attachments, sender, date range and category; view, add, edit, delete, archive, mark read/unread, snooze, unsubscribe.
-- **Connect an inbox:** demo mailbox (always works), CSV or `.eml` import, or IMAP with an app password (stored encrypted with AES-256-GCM). Missing `imap` extension is detected and explained.
-- **Rules:** "if sender/subject/body contains/equals/starts with/ends with X, then file it / mark read / tag / archive". They run on every new email or on demand.
-- **Deal finder:** detects promo codes, discounts and end dates in mail; save deals, mark used or dismissed, copy codes.
-- **Snooze:** hide an email until later; due reminders come back to the inbox and dashboard.
-- **Dashboard:** today's counts, the week as bars, streak, top senders, due reminders, deals ending soon, and recommendations.
-- **Monster:** archiving earns 5 points, saving a deal 8, unsubscribing 15, each once per email. Level = `floor(points / 100) + 1`. The first reward each day adds a streak bonus (2 points per day in a row, up to 20). The monster changes form at levels 5 and 10, has 8 badges, and a 10-item shop (hats, scarves, sand tints, a charm).
-- **Demo panel:** a **Demo** button in the top bar sets the monster's level and points, pins its mood and the sandstorm, and replays the level-up, sneeze and sand-burst animations. It only changes the signed-in user's own data. Turn it off with `'demo_tools' => false` in `config/config.local.php`.
-- **Sand world:** ambient sand that reacts to the cursor and to how messy the inbox is, a sand monster made of grains, and an archive animation where the email breaks into sand and falls through a sieve into the monster. Everything works without animation, with `prefers-reduced-motion`, and without JavaScript.
+- **Accounts:** register, sign in, sign out, user and admin roles, sign-in throttling. Admins can add, edit, switch off and delete users.
+- **Inbox:** search, and filter by unread, deals, newsletters, receipts, attachments, sender, date and category. Add, edit, delete, archive, mark read/unread, snooze and unsubscribe.
+- **Connect:** the built-in demo mailbox, CSV or `.eml` import, or IMAP with an app password (stored encrypted with AES-256-GCM). If the `imap` extension is missing, it tells you.
+- **Rules:** "if the sender/subject/body contains/is/starts with/ends with X, then file it, mark it read, tag it or archive it". They run on new mail or whenever you hit Run rules.
+- **Deals:** finds promo codes, discounts and end dates in your mail. Save them, mark them used or dismiss them, copy codes.
+- **Snooze:** hide an email until later. When it's due it comes back to the inbox and the dashboard.
+- **Dashboard:** today's numbers, the week as a bar chart, your streak, top senders, what's due, deals ending soon, and a few suggestions.
+- **Monster:** archiving is worth 5 points, saving a deal 8, unsubscribing 15, each once per email. Level = `floor(points / 100) + 1`. Your first reward each day adds a streak bonus (2 points per day in a row, up to 20). It changes shape at levels 5 and 10, and there are 8 badges and a 10-item shop (hats, scarves, sand colors, a charm).
+- **Demo panel:** the **Demo** button in the top bar sets the level and points, pins the mood and the sandstorm, replays the animations and loads sample data. It only touches your own account. Turn it off with `'demo_tools' => false` in `config/config.local.php`.
+- **The sand stuff:** sand drifting in the background that reacts to your cursor and to how messy your inbox is, a monster made of sand grains, and archived emails that crumble into sand and fall through a sieve into the monster. All of it is optional: the app works the same with reduced motion or with JS off.
 
-## Project layout
+## Where things are
 
 ```
 siftly/
-├── index.php        Front controller: route table + dispatch
-├── config/          Settings (config.php, config.example.php)
+├── index.php        every request starts here (route table + dispatch)
+├── config/          settings
 ├── src/
 │   ├── bootstrap.php, helpers.php
-│   ├── Core/          Router, Auth, Session, Csrf, Database, Validator, View, ErrorHandler
-│   ├── Controllers/   One per page
-│   ├── Repositories/  All SQL (prepared statements)
-│   ├── Services/      Points, rules, deal detection, import
-│   └── Mail/          Demo, IMAP and .eml sources
-├── views/           PHP templates (layouts, partials, one folder per page)
-├── assets/          CSS, JavaScript, GSAP, fonts, sample files
+│   ├── Core/          router, auth, session, csrf, database, validation, views, errors
+│   ├── Controllers/   one per page
+│   ├── Repositories/  all the sql (prepared statements)
+│   ├── Services/      points, rules, deal finder, imports
+│   └── Mail/          demo, imap and .eml sources
+├── views/           templates (layouts, partials, a folder per page)
+├── assets/          css, js, gsap, fonts, sample files
 ├── database/        siftly.sql (import this)
 ├── tests/           http_test.php, security_scan.php
-├── docs/            Architecture, decisions, walkthrough
-└── storage/         Logs and the generated encryption key
+├── docs/            decisions, walkthrough
+└── storage/         logs and the generated encryption key
 ```
 
 ## Tests
 
-With the app running on `http://127.0.0.1:8000/siftly`:
+With the app running at `http://127.0.0.1:8000/siftly`:
 
 ```
 php tests/http_test.php http://127.0.0.1:8000/siftly
 php tests/security_scan.php
 ```
 
-`http_test.php` **resets the database** from `siftly.sql`, then runs 128 checks over HTTP: registering two test users, sign-ins, access control, CRUD with empty and hostile input, uploads, XP rules and the shop's balance guard.
+Heads up: `http_test.php` **wipes the database** and re-imports `siftly.sql`. Then it runs 128 checks over HTTP: making two test users, sign-in, access control, CRUD with empty and nasty input, uploads, points and the shop's balance guard.
 
-## Troubleshooting
+## If something's off
 
-- **"Can't reach the database"**: MySQL isn't running, `siftly.sql` wasn't imported, or the port/password in `config/config.local.php` is wrong. Details are in `storage/logs/siftly.log`.
-- **Dates look hours off**: set `'timezone'` in `config.local.php` (e.g. `'America/New_York'`).
-- **IMAP sync is disabled**: enable `extension=imap` in `php.ini` and restart Apache, or use Import.
+- **"Can't reach the database":** MySQL isn't running, `siftly.sql` wasn't imported, or the port or password in `config/config.local.php` is wrong. The details are in `storage/logs/siftly.log`.
+- **Times are a few hours off:** set `'timezone'` in `config.local.php`, e.g. `'America/New_York'`.
+- **IMAP sync is off:** turn on `extension=imap` in `php.ini` and restart Apache, or just use Import.
 
 ## Credits
 

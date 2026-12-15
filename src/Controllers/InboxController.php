@@ -16,10 +16,8 @@ use Siftly\Services\ImportService;
 use Siftly\Services\RuleEngine;
 use Siftly\Services\XpService;
 
-/**
- * Inbox: the filtered list, one email's detail page, add/edit/delete,
- * and the actions that earn points (archive, unsubscribe) or tidy up (snooze, read/unread).
- */
+// the inbox list with filters, a single email, add/edit/delete, and the actions that earn
+// points (archive, unsubscribe) or tidy up (snooze, read/unread)
 final class InboxController extends Controller
 {
     public const ACTIONS = [
@@ -146,7 +144,7 @@ final class InboxController extends Controller
         redirect(url('inbox'));
     }
 
-    /** The signature action: archive and earn 5 points (once per email). */
+    // the main one: archive for 5 points, once per email
     public function archive(): void
     {
         $email = $this->load();
@@ -185,8 +183,8 @@ final class InboxController extends Controller
             $this->respond([], 'error', "That isn't a newsletter.", url('inbox', ['action' => 'show', 'id' => $email['id']]));
         }
         $result = (new XpService())->unsubscribe($this->userId(), (int) $email['id']);
-        // Siftly can't click the sender's real unsubscribe link (we never render email HTML),
-        // so it records the decision and reminds the user to finish it in the original email.
+        // we can't click the sender's real unsubscribe link (we never render email html),
+        // so this just records it and the user finishes it in the original email
         $message = $result['points'] > 0
             ? "Unsubscribed. +{$result['points']} points." . $this->bonusNote($result)
             : 'Already unsubscribed.';
@@ -213,7 +211,7 @@ final class InboxController extends Controller
         $this->back(url('inbox'));
     }
 
-    /** Check the demo mailbox for "new" mail (a fixed pool, deduped by uid). */
+    // "new" mail from the demo mailbox. fixed pool, deduped by uid
     public function sync(): void
     {
         $userId = $this->userId();
@@ -227,7 +225,6 @@ final class InboxController extends Controller
         $this->back(url('inbox'));
     }
 
-    /** Run the deal detector on one email by hand. */
     public function deal(): void
     {
         $email = $this->load();
@@ -236,7 +233,7 @@ final class InboxController extends Controller
         redirect(url('inbox', ['action' => 'show', 'id' => $email['id']]));
     }
 
-    // ----- helpers ----------------------------------------------------------
+    // helpers
 
     private function load(): array
     {
@@ -287,7 +284,7 @@ final class InboxController extends Controller
         return ctype_digit($raw) && (int) $raw > 0 ? (int) $raw : null;
     }
 
-    /** Snooze presets in plain words, or a custom future date. */
+    // the snooze presets, or a custom date in the future
     private function snoozeTime(string $preset, string $custom): ?string
     {
         return match ($preset) {

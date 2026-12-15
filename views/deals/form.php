@@ -1,8 +1,4 @@
 <?php
-/**
- * Add or edit a deal.
- * @var array|null $deal
- */
 $editing = $deal !== null;
 $action = $editing ? url('deals', ['action' => 'edit', 'id' => $deal['id']]) : url('deals', ['action' => 'create']);
 ?>

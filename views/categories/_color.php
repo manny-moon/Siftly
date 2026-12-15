@@ -1,5 +1,4 @@
 <?php
-/** Colour picker as radio buttons. @var string $selected */
 use Siftly\Repositories\CategoryRepository;
 ?>
 <fieldset class="field">

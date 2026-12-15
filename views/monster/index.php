@@ -1,9 +1,4 @@
 <?php
-/**
- * The monster's lair: the creature, its level, its badges and the shop.
- * @var array $items, $badges, $history
- * @var array $monster, $xp (shared)
- */
 use Siftly\Services\MonsterShapes;
 
 $nextForm = match ($monster['form']) {

@@ -1,4 +1,3 @@
-<?php /** Edit one category. @var array $category */ ?>
 <div class="page-head">
   <div><h1>Edit "<?= e($category['name']) ?>"</h1></div>
   <div class="page-head__actions"><a class="btn btn--ghost" href="<?= e(url('categories')) ?>"><?= icon('arrow-left') ?> Categories</a></div>

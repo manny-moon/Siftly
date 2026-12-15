@@ -1,11 +1,5 @@
 <?php
-/**
- * The Demo panel in the top bar: a <details> dropdown, so it opens without JavaScript.
- * Every form posts to DemoController and comes back to this page.
- *
- * @var array $demo  DemoMode::overrides()
- * @var array $xp    summary from XpService
- */
+// a <details> dropdown so it opens without js. every form posts to DemoController and comes back here
 use Siftly\Controllers\DemoController;
 use Siftly\Services\XpService;
 

@@ -1,15 +1,11 @@
 <?php
 
-/**
- * End-to-end HTTP tests for Siftly. Not part of the app: a developer tool.
- *
- * It resets the database from database/siftly.sql, then drives the running app like a browser
- * (cookies, CSRF tokens, form posts) and checks each rubric promise: logins, access control,
- * CRUD with valid / empty / hostile input, imports, XP rules and the shop's balance guard.
- *
- * Usage (with the app running, e.g. php -S 127.0.0.1:8000 from the folder above siftly/):
- *   php tests/http_test.php http://127.0.0.1:8000/siftly
- */
+// end-to-end tests, not part of the app. resets the db from database/siftly.sql, then drives
+// the running app like a browser (cookies, csrf tokens, form posts) and checks sign-in, access
+// control, crud with good/empty/hostile input, imports, points and the shop's balance guard.
+//
+// with the app running (e.g. php -S 127.0.0.1:8000 from the folder above siftly/):
+//   php tests/http_test.php http://127.0.0.1:8000/siftly
 
 declare(strict_types=1);
 
@@ -17,9 +13,6 @@ $base = rtrim($argv[1] ?? 'http://127.0.0.1:8000/siftly', '/');
 $root = dirname(__DIR__);
 $config = require $root . '/config/config.php';
 
-// ---------------------------------------------------------------------------
-// Tiny test harness
-// ---------------------------------------------------------------------------
 
 $passed = 0;
 $failed = [];
@@ -41,7 +34,7 @@ function section(string $title): void
     echo "\n== $title\n";
 }
 
-/** A browser-ish client: keeps cookies, remembers the last CSRF token it saw. */
+// browser-ish client: keeps cookies and the last csrf token it saw
 final class Client
 {
     public string $csrf = '';
@@ -102,7 +95,7 @@ final class Client
         }
     }
 
-    /** GET a page then follow one redirect (for checking flash messages). */
+    // follows one redirect, for checking flash messages
     public function follow(array $res): array
     {
         if ($res['location'] === '') {
@@ -150,7 +143,7 @@ function spentOf(string $email): int
     return (int) scalar('SELECT COALESCE(SUM(i.price_paid),0) FROM siftly.user_items i JOIN siftly.users u ON u.id = i.user_id WHERE u.email = ?', [$email]);
 }
 
-/** A file with given contents in the temp folder, ready to upload. */
+// writes a temp file to upload
 function upload(string $name, string $contents, string $mime = 'text/plain'): CURLFile
 {
     $path = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'siftly-test-' . $name;
@@ -158,9 +151,7 @@ function upload(string $name, string $contents, string $mime = 'text/plain'): CU
     return new CURLFile($path, $mime, $name);
 }
 
-// ---------------------------------------------------------------------------
 section('Reset database from database/siftly.sql (twice, to prove it re-imports)');
-// ---------------------------------------------------------------------------
 $sql = file_get_contents($root . '/database/siftly.sql');
 db()->exec($sql);
 db()->exec($sql);
@@ -170,15 +161,13 @@ check((int) scalar("SELECT COUNT(*) FROM information_schema.tables WHERE table_s
 check((int) scalar('SELECT COUNT(*) FROM siftly.achievements') === 8 && (int) scalar('SELECT COUNT(*) FROM siftly.shop_items') === 10, '8 achievements, 10 shop items');
 check((int) scalar("SELECT COUNT(*) FROM siftly.monsters WHERE species NOT IN ('dune','scarab','fennec')") === 0, 'monster species are sand forms only');
 
-// ---------------------------------------------------------------------------
-section('Phase 3: auth, sessions, roles');
-// ---------------------------------------------------------------------------
+section('Sign-in, sessions, roles');
 $guest = new Client($base);
 $r = $guest->get('page=dashboard');
 check($r['status'] === 302 && str_contains($r['location'], 'page=login'), 'guest is sent to login');
 check($guest->get('page=login')['status'] === 200, 'login page renders from a subfolder URL');
 
-// Only the admin ships, so the tests make their own two users and fill them with sample data.
+// only the admin ships, so make two users and fill them with sample data
 foreach ([['Dana Reyes', 'demo@siftly.test', 'Demo123!'], ['Sam Okoro', 'sam@siftly.test', 'Sam12345!']] as [$name, $email, $pw]) {
     $u = new Client($base);
     $u->get('page=register');
@@ -269,9 +258,7 @@ $reg->get('page=register');
 $r = $reg->post('page=register', ['name' => 'Dupe', 'email' => 'demo@siftly.test', 'password' => 'Sifting123', 'password_confirm' => 'Sifting123']);
 check($r['status'] === 422 && str_contains($r['body'], 'already has an account'), 'duplicate email is refused at sign-up');
 
-// ---------------------------------------------------------------------------
-section('Phase 4: inbox, filters, CRUD, imports, rules, deals, snooze');
-// ---------------------------------------------------------------------------
+section('Inbox, filters, CRUD, imports, rules, deals, snooze');
 $demo = new Client($base);
 $demo->follow($demo->login('demo@siftly.test', 'Demo123!'));
 $demoCat = (int) scalar('SELECT id FROM siftly.categories WHERE user_id = 2 LIMIT 1');
@@ -389,11 +376,9 @@ check(str_contains($demo->follow($r)['body'], 'arrived'), 'demo mailbox sync del
 $r = $demo->post('page=inbox&action=sync');
 check(str_contains($demo->follow($r)['body'], 'Nothing new'), 'second sync dedupes by message_uid');
 
-// ---------------------------------------------------------------------------
-section('Phase 5: XP, levels, achievements, shop');
-// ---------------------------------------------------------------------------
-// Give Dana a week of history: archives on each of the last 6 days and 375 points in all.
-// The first archive today then pays the day-7 streak bonus, and the third crosses 400.
+section('Points, levels, badges, shop');
+// give dana a week of history: archives on each of the last 6 days, 375 points total.
+// then the first archive today pays the day-7 streak bonus and the third crosses 400
 $history = db()->prepare('INSERT INTO siftly.xp_events (user_id, kind, points, created_at) VALUES (2, ?, ?, ?)');
 foreach (range(1, 6) as $d) {
     $history->execute(['archive', 5, date('Y-m-d 12:00:00', strtotime("-$d days"))]);
@@ -410,7 +395,7 @@ $r = $demo->post("page=inbox&action=archive&id=$archiveId", [], true, ['Accept: 
 $json = json_decode($r['body'], true);
 check(($json['xp']['points'] ?? null) === 0 && xpOf('demo@siftly.test') === $before + 5 + 14, 'archiving the same email twice pays once');
 
-// Two more archives cross 400 XP: level 5, a new form, and the 7-day streak badge.
+// two more archives cross 400: level 5, a new form, and the 7-day streak badge
 $ids = db()->query('SELECT id FROM siftly.emails WHERE user_id = 2 AND is_archived = 0 ORDER BY received_at DESC LIMIT 3')->fetchAll(PDO::FETCH_COLUMN);
 $last = [];
 foreach ($ids as $id) {
@@ -441,7 +426,7 @@ $samXp = xpOf('sam@siftly.test') - spentOf('sam@siftly.test');
 $r = $sam->post('page=monster&action=buy&id=9'); // costs 150; sam has 0
 check(str_contains($sam->follow($r)['body'], 'Not enough points') && spentOf('sam@siftly.test') === 0, "sam can't buy what he can't afford ($samXp pts)");
 
-// Fire every purchase at once in parallel. The SQL guard must keep the balance >= 0.
+// fire every purchase at once. the sql guard has to keep the balance >= 0
 $demo->get('page=monster');
 $multi = curl_multi_init();
 $handles = [];
@@ -469,9 +454,7 @@ $r = $demo->post('page=monster&action=rename', ['name' => 'X', 'species' => 'dra
 check(scalar('SELECT species FROM siftly.monsters WHERE user_id = 2') === 'fennec', 'invalid species refused');
 check(str_contains($demo->get('page=monster')['body'], 'Duney &lt;McDuneface&gt;'), 'monster name is escaped');
 
-// ---------------------------------------------------------------------------
 section('Demo panel');
-// ---------------------------------------------------------------------------
 $r = $sam->post('page=demo&action=level', ['level' => '12', 'into' => '30', 'return' => '/']);
 check(xpOf('sam@siftly.test') === 1130, 'demo panel sets level 12, 30 points in (1130 XP)');
 check(str_contains($sam->get('page=monster')['body'], 'Demo adjustment'), 'the adjustment shows in the points history');
@@ -489,8 +472,7 @@ check(str_contains($sam->follow($r)['body'], 'Pick a valid mood'), 'unknown mood
 $sam->post('page=demo&action=mood', ['mood' => 'auto', 'weather' => 'auto']);
 check(!str_contains($sam->get('page=dashboard')['body'], 'demo mode'), 'Automatic puts the real mood back');
 
-section('Phase 7: IMAP without the extension');
-// ---------------------------------------------------------------------------
+section('IMAP without the extension');
 $demo->get('page=connect');
 $r = $demo->post('page=connect&action=imap', ['label' => 'Test Gmail', 'host' => 'imap.gmail.com', 'port' => '993', 'username' => 'someone@example.test', 'app_password' => 'abcd efgh ijkl mnop']);
 $secret = (string) scalar("SELECT secret_encrypted FROM siftly.email_accounts WHERE user_id = 2 AND provider = 'imap'");
@@ -500,7 +482,6 @@ check(extension_loaded('imap') || str_contains($page, 'imap'), 'missing imap ext
 $r = $demo->post('page=connect&action=imap', ['label' => 'x', 'host' => 'bad host/}', 'port' => '99999', 'username' => 'nope', 'app_password' => '']);
 check($r['status'] === 422 && substr_count($r['body'], 'field-error') >= 4, 'bad IMAP settings refused');
 
-// ---------------------------------------------------------------------------
 echo "\n" . $passed . ' passed, ' . count($failed) . " failed\n";
 foreach ($failed as $f) {
     echo "  - $f\n";

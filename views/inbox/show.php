@@ -1,11 +1,6 @@
 <?php
-/**
- * One email. The body is printed as escaped plain text inside a pre-wrapped block:
- * Siftly never renders email HTML, so no remote images, scripts or tracking pixels.
- *
- * @var array $email, $categories
- * @var array|null $deal, $reminder
- */
+// the body is printed as escaped plain text. we never render email html, so no remote images,
+// scripts or tracking pixels
 $id = (int) $email['id'];
 $archived = (int) $email['is_archived'] === 1;
 $m = $email; // for the shared tags partial

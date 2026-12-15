@@ -1,12 +1,6 @@
 <?php
-/**
- * Inbox list with filters. The list sits in a "sieve": archived mail falls through its mesh
- * into the monster dock. Every action is a real form, so it all works without JavaScript.
- *
- * @var array $filters, $views, $flags, $emails, $senders, $categories
- * @var int $total, $page, $pages
- * @var bool $filtered
- */
+// the list sits in a "sieve": archived mail falls through it into the monster dock.
+// every action is a real form, so it all works without js
 $view = $filters['view'];
 $query = array_filter([
     'view' => $view !== 'inbox' ? $view : null,

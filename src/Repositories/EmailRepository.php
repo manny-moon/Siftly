@@ -4,24 +4,17 @@ declare(strict_types=1);
 
 namespace Siftly\Repositories;
 
-/**
- * Emails: the inbox list with filters, single emails, and their CRUD.
- * Every method takes the user id and puts it in the WHERE clause, so one user
- * can never read or change another user's mail, even by editing an ID in the URL.
- */
+// the inbox. every method takes the user id and puts it in the WHERE, so nobody can read or
+// change someone else's mail, even by editing the id in the url
 final class EmailRepository extends Repository
 {
-    /** A snoozed email hides until its reminder time. Used inside WHERE clauses. */
+    // snoozed mail hides until its reminder time
     private const NOT_SNOOZED = 'NOT EXISTS (SELECT 1 FROM reminders r
         WHERE r.email_id = e.id AND r.is_done = 0 AND r.remind_at > NOW())';
 
-    /**
-     * The filtered inbox. $filters keys (all optional):
-     *   view: inbox | archived | snoozed | all
-     *   q, sender, from (date), to (date), category (id)
-     *   attachments, deals, newsletters, receipts, unread (booleans)
-     * Returns ['rows' => [...], 'total' => int].
-     */
+    // $filters (all optional): view (inbox | archived | snoozed | all), q, sender, from, to,
+    // category, and the booleans attachments, deals, newsletters, receipts, unread.
+    // returns ['rows' => [...], 'total' => n]
     public function search(int $userId, array $filters, int $page = 1, int $perPage = 25): array
     {
         $where = ['e.user_id = ?'];
@@ -58,7 +51,7 @@ final class EmailRepository extends Repository
             $where[] = 'e.category_id = ?';
             $params[] = (int) $filters['category'];
         }
-        // Each checkbox maps to one fixed column, never to user text.
+        // each checkbox maps to a fixed column, never to anything the user typed
         $flags = [
             'attachments' => 'e.has_attachment = 1',
             'deals'       => 'e.is_deal = 1',
@@ -105,14 +98,14 @@ final class EmailRepository extends Repository
         );
     }
 
-    /** Who owns an email id (used only to tell "not yours" apart from "doesn't exist"). */
+    // only used to tell "not yours" apart from "doesn't exist"
     public function ownerOf(int $id): ?int
     {
         $owner = $this->scalar('SELECT user_id FROM emails WHERE id = ?', [$id]);
         return $owner === false ? null : (int) $owner;
     }
 
-    /** Distinct senders for the sender filter dropdown. */
+    // for the sender dropdown
     public function senders(int $userId): array
     {
         return $this->all(
@@ -123,10 +116,8 @@ final class EmailRepository extends Repository
         );
     }
 
-    /**
-     * Insert one message. Returns the new id, or 0 when this user already has a message
-     * with the same message_uid (INSERT IGNORE + the unique key do the dedupe).
-     */
+    // returns the new id, or 0 if this user already has a message with that message_uid
+    // (INSERT IGNORE + the unique key do the dedupe)
     public function insertMessage(int $userId, ?int $accountId, array $m): int
     {
         $count = $this->run(
@@ -164,7 +155,7 @@ final class EmailRepository extends Repository
         return $this->run('DELETE FROM emails WHERE id = ? AND user_id = ?', [$id, $userId]) === 1;
     }
 
-    /** Archive. Returns true only if this call changed it (an already archived email returns false). */
+    // true only if this call actually archived it
     public function archive(int $userId, int $id): bool
     {
         return $this->run(
@@ -191,10 +182,10 @@ final class EmailRepository extends Repository
         ) === 1;
     }
 
-    /** Small field updates used by the rule engine and deal detector. */
+    // small updates for the rule engine and deal detector
     public function setFlag(int $userId, int $id, string $flag, int|string|null $value): void
     {
-        // Whitelist: the column name comes from this list, never from input.
+        // the column name comes from this list, never from input
         $columns = ['category_id', 'is_read', 'is_newsletter', 'is_receipt', 'is_deal'];
         if (!in_array($flag, $columns, true)) {
             throw new \InvalidArgumentException("Unknown flag $flag");
@@ -202,7 +193,7 @@ final class EmailRepository extends Repository
         $this->run("UPDATE emails SET $flag = ? WHERE id = ? AND user_id = ?", [$value, $id, $userId]);
     }
 
-    /** Everything still in the inbox (for "run my rules now"). */
+    // everything still in the inbox, for "run rules"
     public function inboxForRules(int $userId): array
     {
         return $this->all(
@@ -212,7 +203,6 @@ final class EmailRepository extends Repository
         );
     }
 
-    /** Find the newest emails from one sender (for "unsubscribe from all of these"). */
     public function countFromSender(int $userId, string $senderEmail): int
     {
         return (int) $this->scalar(

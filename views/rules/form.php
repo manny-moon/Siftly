@@ -1,9 +1,4 @@
 <?php
-/**
- * Create or edit a rule.
- * @var array|null $rule
- * @var array $categories
- */
 $editing = $rule !== null;
 $action = $editing ? url('rules', ['action' => 'edit', 'id' => $rule['id']]) : url('rules', ['action' => 'create']);
 $active = is_post() ? isset($_POST['is_active']) : (int) ($rule['is_active'] ?? 1) === 1;

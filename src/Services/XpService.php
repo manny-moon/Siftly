@@ -11,19 +11,12 @@ use Siftly\Repositories\DealRepository;
 use Siftly\Repositories\EmailRepository;
 use Siftly\Repositories\ShopRepository;
 
-/**
- * XpService: every action that earns points, each one inside a database transaction.
- *
- * Archiving an email (5), saving a deal (8) and unsubscribing (15) each:
- *   1. change the email or deal,
- *   2. insert a row into xp_events (the unique keys stop a second reward for the same email),
- *   3. check achievements,
- * and either all three happen or none do.
- *
- * Streak bonus: the first reward of each day also pays a bonus that grows with the streak
- * (2 points per day in a row, up to 20). The unique key on (user_id, bonus_day) means it
- * can only be paid once a day, however many tabs are open.
- */
+// everything that earns points, each inside a transaction. archiving (5), saving a deal (8)
+// and unsubscribing (15) each change the email or deal, add a row to xp_events (unique keys stop
+// a second reward for the same email) and check badges. all of it happens or none of it does.
+//
+// streak bonus: the first reward each day pays extra, 2 points per day in a row, up to 20.
+// the unique key on (user_id, bonus_day) means once a day, however many tabs are open
 final class XpService
 {
     public const POINTS = ['archive' => 5, 'save_deal' => 8, 'unsubscribe' => 15];
@@ -43,13 +36,13 @@ final class XpService
         return intdiv(max(0, $totalXp), self::XP_PER_LEVEL) + 1;
     }
 
-    /** The bonus for the Nth day in a row: 2, 4, 6 ... up to 20. */
+    // 2, 4, 6 ... up to 20
     public static function streakBonus(int $day): int
     {
         return min(self::BONUS_MAX, max(1, $day) * self::BONUS_PER_DAY);
     }
 
-    /** The monster's body changes at level 5 and level 10. */
+    // the body changes at level 5 and 10
     public static function formFor(int $level): string
     {
         return match (true) {
@@ -89,10 +82,8 @@ final class XpService
         });
     }
 
-    /**
-     * Demo panel: move the total to exactly $target points with one 'adjust' row (it can be
-     * negative). Adjustments don't count as points earned today or toward the streak.
-     */
+    // demo panel: set the total to exactly $target with one 'adjust' row (can be negative).
+    // adjustments don't count as points earned today or toward the streak
     public function adjustTo(int $userId, int $target): array
     {
         return $this->transaction($userId, function () use ($userId, $target): array {
@@ -105,9 +96,7 @@ final class XpService
         });
     }
 
-    /**
-     * Points, level and progress for the top bar, dashboard and monster page.
-     */
+    // points, level and progress for the top bar, dashboard and monster page
     public function summary(int $userId): array
     {
         $total = $this->totalXp($userId);
@@ -126,7 +115,7 @@ final class XpService
             'form' => self::formFor($level),
             'today' => $this->todayXp($userId),
             'streak' => $streak,
-            // The next bonus to earn: tomorrow's if today already counts, otherwise today's.
+            // tomorrow's bonus if today already counts, otherwise today's
             'next_bonus' => self::streakBonus($streak + 1),
         ];
     }
@@ -145,10 +134,8 @@ final class XpService
         return (int) $stmt->fetchColumn();
     }
 
-    /**
-     * Streak: how many days in a row the user earned points. Today counts if they have,
-     * but a streak isn't broken until a whole day passes with nothing.
-     */
+    // days in a row with points. today counts if they've earned some, but the streak isn't
+    // broken until a whole day goes by with nothing
     public function streak(int $userId): int
     {
         $stmt = $this->db->prepare(
@@ -176,10 +163,8 @@ final class XpService
         return $streak;
     }
 
-    /**
-     * Insert the reward row. INSERT IGNORE + the unique key means a repeat reward is
-     * silently skipped and rowCount() tells us whether points were really added.
-     */
+    // INSERT IGNORE + the unique key skip a repeat reward, and rowCount() says whether points
+    // actually got added
     private function award(int $userId, string $kind, ?int $emailId, ?int $dealId): int
     {
         $stmt = $this->db->prepare(
@@ -189,10 +174,8 @@ final class XpService
         return $stmt->rowCount() === 1 ? self::POINTS[$kind] : 0;
     }
 
-    /**
-     * Pay today's streak bonus if it hasn't been paid yet. Called right after a reward, so
-     * the streak already includes today. INSERT IGNORE + uq_xp_bonus makes it once a day.
-     */
+    // pays today's bonus if it hasn't been yet. runs right after a reward, so the streak already
+    // includes today. INSERT IGNORE + uq_xp_bonus keep it to once a day
     private function awardStreakBonus(int $userId): int
     {
         $points = self::streakBonus($this->streak($userId));
@@ -203,10 +186,8 @@ final class XpService
         return $stmt->rowCount() === 1 ? $points : 0;
     }
 
-    /**
-     * Runs $work in a transaction, then checks achievements and reports what changed,
-     * including whether the user levelled up or the monster changed form.
-     */
+    // runs $work in a transaction, then checks badges and reports what changed, including
+    // level-ups and form changes
     private function transaction(int $userId, callable $work): array
     {
         $before = $this->totalXp($userId);
@@ -232,7 +213,7 @@ final class XpService
         ];
     }
 
-    /** Award any badges whose threshold is now met. Returns the names of new ones. */
+    // gives any badges they've now earned and returns the new ones' names
     private function checkAchievements(int $userId): array
     {
         $repo = new AchievementRepository();

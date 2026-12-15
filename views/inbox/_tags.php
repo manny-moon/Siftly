@@ -1,6 +1,3 @@
-<?php
-/** Small tags under an email: category, deal, newsletter, receipt, attachment, snoozed. @var array $m */
-?>
 <div class="mail__tags">
   <?php if (!empty($m['category_name'])): ?>
     <span class="tag tag--cat swatch-<?= e($m['category_color']) ?>"><?= e($m['category_name']) ?></span>

@@ -6,20 +6,15 @@ namespace Siftly\Core;
 
 use Siftly\Repositories\UserRepository;
 
-/**
- * Auth: logging in and out, who the current user is, and the access checks
- * controllers call (requireLogin, requireAdmin). Includes basic login throttling.
- */
+// sign in/out, who's signed in, and the access checks controllers use.
+// also slows down repeated failed sign-ins.
 final class Auth
 {
     private static ?array $user = null;
     private static bool $loaded = false;
 
-    /**
-     * Try to log in. Returns null on success or a message to show on failure.
-     * The message is the same for "no such email" and "wrong password" so attackers
-     * can't use the form to discover which emails have accounts.
-     */
+    // same message for "no such email" and "wrong password", so nobody can use the
+    // form to find out who has an account. returns null when it works
     public static function attempt(string $email, string $password): ?string
     {
         $users = new UserRepository();
@@ -33,7 +28,7 @@ final class Auth
         }
 
         $user = $users->findByEmail($email);
-        // password_verify on a dummy hash keeps timing similar when the email doesn't exist.
+        // check a dummy hash anyway so a missing email takes as long as a wrong password
         $hash = $user['password_hash'] ?? '$2y$10$NImGNvQhGKHAkB5BBCAMsO980o914Eabyi7xoZeOPiG6.PwYT6x12';
         $valid = password_verify($password, $hash) && $user !== null;
 
@@ -54,7 +49,6 @@ final class Auth
         return null;
     }
 
-    /** Start an authenticated session for a user row. */
     public static function login(array $user): void
     {
         Session::regenerate();
@@ -73,10 +67,7 @@ final class Auth
         self::$loaded = true;
     }
 
-    /**
-     * The logged-in user, loaded fresh from the database once per request,
-     * so a deactivated or deleted account loses access on its next click.
-     */
+    // reloaded from the db on every request, so switching someone off kicks them out on their next click
     public static function user(): ?array
     {
         if (!self::$loaded) {
@@ -113,7 +104,7 @@ final class Auth
     public static function requireLogin(): void
     {
         if (!self::check()) {
-            // Only remember (and mention) deep links; a bare visit to the home page needs no nagging.
+            // only remember deep links. landing on the home page doesn't need a "sign in" nag
             if (isset($_GET['page']) && !is_post()) {
                 flash('info', 'Sign in to continue.');
                 Session::set('_intended', $_SERVER['REQUEST_URI'] ?? url());

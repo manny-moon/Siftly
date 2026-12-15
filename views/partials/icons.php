@@ -1,8 +1,5 @@
 <?php
-/*
- * One SVG sprite for every icon, drawn on a 24px grid with a 1.75 stroke (Lucide-style shapes).
- * Use with icon('archive') from helpers.php.
- */
+// every icon in one svg sprite, 24px grid, 1.75 stroke. use icon('archive') from helpers.php
 ?>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>

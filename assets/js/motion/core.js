@@ -1,13 +1,7 @@
-/*
- * Motion core: one place that every other motion file uses.
- *
- * - Registers the GSAP plugins once.
- * - Runs ONE gsap.ticker loop and lets each canvas add/remove a callback (no competing rAF loops).
- * - Uses gsap.matchMedia() so prefers-reduced-motion swaps in instant changes everywhere.
- * - Pauses the loop when the tab is hidden, and kills named timelines when leaving the page.
- *
- * If GSAP failed to load, Siftly.motion stays false and the app works as plain HTML forms.
- */
+// shared motion setup: registers the gsap plugins once, runs one gsap.ticker loop every canvas
+// hooks into (no competing rAF loops), swaps in instant changes for reduced motion, pauses when the
+// tab is hidden, and kills named timelines on navigation.
+// if gsap didn't load, Siftly.motion stays false and everything works as plain html forms
 (function () {
   'use strict';
 
@@ -22,12 +16,12 @@
     'MorphSVGPlugin', 'CustomEase', 'DrawSVGPlugin', 'ScrambleTextPlugin'];
   gsap.registerPlugin(...plugins.map((name) => window[name]).filter(Boolean));
 
-  // "Slump": overshoots a touch, then sags into place like wet sand settling.
+  // "slump": overshoots a bit, then sags into place like wet sand
   if (window.CustomEase) {
     window.CustomEase.create('slump', 'M0,0 C0.18,0.62 0.32,1.12 0.52,1.06 0.68,1.01 0.8,0.98 1,1');
   }
 
-  // ----- Reduced motion -------------------------------------------------------
+  // reduced motion
   Siftly.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   Siftly.mm = gsap.matchMedia();
   Siftly.mm.add('(prefers-reduced-motion: reduce)', () => {
@@ -36,12 +30,12 @@
     return () => { Siftly.reduced = false; };
   });
 
-  // ----- One shared ticker ----------------------------------------------------
+  // one shared ticker
   const loops = new Set();
   let last = performance.now();
   gsap.ticker.add(() => {
     const now = performance.now();
-    // Clamp dt so a stalled tab doesn't teleport every grain on its first frame back.
+    // clamp dt so a stalled tab doesn't teleport every grain on its first frame back
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     loops.forEach((fn) => fn(dt, now));
@@ -58,11 +52,10 @@
     }
   });
 
-  // ----- Wait for a calm moment before the big entrances ----------------------
-  // Right after a page loads, the browser spends a few frames on fonts, painting and
-  // compositing (measured: 100ms, 100ms, then ~275ms frames, even with no animation running).
-  // An entrance that starts during those frames stutters, so the monster and headline wait
-  // until the page has loaded and four frames in a row have been quick (or 1.2s at most).
+  // wait for a calm moment before the big entrances. right after load the browser spends a few
+  // frames on fonts and painting (we measured 100ms, 100ms, then ~275ms frames with nothing
+  // animating) and anything that starts then stutters. so the monster and headline wait for the
+  // load event plus four quick frames in a row, or 1.2s at most
   let settled = null;
   Siftly.whenSettled = (fn) => {
     if (!settled) {
@@ -92,7 +85,7 @@
     settled.then(fn);
   };
 
-  // ----- Named timelines, killed on navigation --------------------------------
+  // named timelines, killed on navigation
   const timelines = new Map();
   Siftly.timeline = (name, vars) => {
     if (timelines.has(name)) {
@@ -111,7 +104,7 @@
     }
   });
 
-  // ----- Shared helpers -------------------------------------------------------
+  // helpers
   Siftly.dpr = () => Math.min(2, window.devicePixelRatio || 1);
   Siftly.isSmall = () => window.matchMedia('(max-width: 760px)').matches;
   Siftly.finePointer = () => window.matchMedia('(pointer: fine)').matches;

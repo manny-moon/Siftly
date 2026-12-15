@@ -1,5 +1,5 @@
 <?php
-/** Three layers of dunes and a low sun. page.js moves the layers at different speeds (parallax). */
+// three dune layers and a low sun. page.js moves them at different speeds
 ?>
 <svg class="dunes" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-dunes>
   <circle class="dune-sun" cx="1080" cy="196" r="58" data-depth="0.08"/>

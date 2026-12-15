@@ -1,20 +1,13 @@
-/*
- * SandField: thousands of sand grains on one Canvas 2D, cheap enough for 60fps.
- *
- * How it stays fast:
- * - Grain data lives in typed arrays (position, velocity, home position, size, phase),
- *   not in thousands of objects, and is never tweened grain by grain.
- * - GSAP tweens only a handful of shared values in `params` (assemble, wind, turbulence,
- *   settle, swirl, leak, breathe). Every frame, step() reads them and moves all grains.
- * - Grains are stored grouped by colour, so drawing changes fillStyle 4 times per frame,
- *   not 4,000 times.
- * - devicePixelRatio is capped at 2, the field pauses off screen, and if frames get slow
- *   the active grain count drops automatically.
- *
- * Two modes:
- *   'ambient'  grains drift with the wind across the page and dodge the cursor
- *   'home'     grains spring toward home positions (the monster's silhouette)
- */
+// thousands of sand grains on one 2d canvas, cheap enough for 60fps:
+// - grain data lives in typed arrays (position, velocity, home, size, phase), not thousands of
+//   objects, and never gets tweened grain by grain
+// - gsap only tweens a few shared values in `params` (assemble, wind, turbulence, settle, swirl,
+//   leak, breathe). step() reads them every frame and moves everything
+// - grains are grouped by color, so drawing changes fillStyle 4 times a frame, not 4,000
+// - devicePixelRatio is capped at 2, it pauses off screen, and if frames get slow it drops grains
+//
+// two modes: 'ambient' (drift with the wind, dodge the cursor) and 'home' (spring toward home
+// positions, i.e. the monster's outline)
 (function () {
   'use strict';
 
@@ -40,7 +33,7 @@
       this.onScreen = true;
       this.running = false;
 
-      // Shared values that GSAP tweens. step() reads these every frame.
+      // shared values gsap tweens, step() reads them every frame
       this.params = {
         assemble: 1,    // 0 = grains ignore home, 1 = grains pulled fully home
         wind: 0,        // sideways push, px/s²
@@ -79,7 +72,7 @@
       this.size = new Float32Array(count);
       this.phase = new Float32Array(count);
       this.order = new Float32Array(count); // 0..1, when each grain joins in during the entrance
-      // Grains are stored in colour order; ranges[b] = [start, end) for colour b.
+      // grains are stored in color order, ranges[b] = [start, end) for color b
       this.ranges = [];
       const per = Math.ceil(count / this.colors.length);
       for (let b = 0; b < this.colors.length; b++) {
@@ -104,7 +97,7 @@
       }
     }
 
-    /** Scatter grains randomly over the canvas (ambient mode start). */
+    // scatter grains over the canvas (ambient start)
     scatter() {
       for (let i = 0; i < this.count; i++) {
         this.x[i] = Math.random() * this.width;
@@ -114,10 +107,8 @@
       }
     }
 
-    /**
-     * Give every grain a home. `points` is [{x, y, shade}] in canvas px; shade 0..1 picks
-     * the colour (lighter on top, darker below), and grains are re-ordered into colour groups.
-     */
+    // `points` is [{x, y, shade}] in canvas px. shade 0..1 picks the color (lighter on top) and
+    // the grains get re-sorted into color groups
     setHomes(points, jumpThere = false) {
       const buckets = this.colors.map(() => []);
       points.forEach((p) => {
@@ -143,7 +134,7 @@
       this.active = i;
     }
 
-    /** Entrance order: grains near the ground go first, so the shape piles up from the bottom. */
+    // entrance order: grains near the ground go first so the shape piles up from the bottom
     orderFromGround() {
       let top = Infinity;
       let bottom = -Infinity;
@@ -188,7 +179,7 @@
       this.adapt(performance.now() - t0, dt);
     }
 
-    /** If frames are slow for a couple of seconds, run with fewer grains. */
+    // if frames are slow for a couple of seconds, use fewer grains
     adapt(cost, dt) {
       this.frameCost = this.frameCost * 0.95 + cost * 0.05;
       if (dt > 0.024 && this.frameCost > 6) {
@@ -225,7 +216,7 @@
         const stop = start + Math.floor((end - start) * ratio);
         for (let i = start; i < stop; i++) {
           const ph = this.phase[i];
-          // A slow sine "breeze" per grain plus the global wind and some jitter.
+          // a slow sine breeze per grain, plus the global wind and some jitter
           let ax = p.wind * (0.6 + ph * 0.8) + Math.sin(t * 0.6 + ph * TAU) * 6;
           let ay = Math.cos(t * 0.45 + ph * 9) * 4 + p.gravity;
           ax += (Math.random() - 0.5) * p.turbulence * 120;
@@ -248,7 +239,7 @@
           this.x[i] += this.vx[i] * dt * (0.5 + ph);
           this.y[i] += this.vy[i] * dt;
 
-          // Wrap around the edges so the field never runs dry.
+          // wrap around the edges so the field never runs out
           if (this.x[i] > w + 4) this.x[i] = -4;
           else if (this.x[i] < -4) this.x[i] = w + 4;
           if (this.y[i] > h + 4) this.y[i] = -4;
@@ -273,7 +264,7 @@
             continue; // not its turn yet: it waits, unseen, at its starting spot
           }
           const ph = this.phase[i];
-          // Home, moved by mood: breathing scales up from the ground; swirl orbits.
+          // home, nudged by mood: breathing scales up from the ground, swirl orbits
           let tx = this.hx[i];
           let ty = ground - (ground - this.hy[i]) * breathe;
           if (p.swirl > 0) {
@@ -283,7 +274,7 @@
             ty += Math.sin(a) * r * 0.6;
           }
 
-          // Worried: some grains lose their grip, drip down, then climb back home.
+          // worried: some grains lose their grip, drip down, then climb back
           const leaking = ph < p.leak && ((t * 0.25 + ph * 7) % 1) < 0.55;
           let ax;
           let ay;
@@ -334,7 +325,7 @@
       }
     }
 
-    /** Draw once without moving (reduced motion: a still, sandy picture). */
+    // draw once without moving (reduced motion)
     still() {
       for (let i = 0; i < this.count; i++) {
         this.x[i] = this.hx[i];
@@ -343,7 +334,7 @@
       this.draw();
     }
 
-    /** Throw grains outward from a point (sneezes, level-up bursts). */
+    // throw grains out from a point (sneezes, level-up bursts)
     burst(x, y, strength = 260) {
       for (let i = 0; i < this.active; i++) {
         const dx = this.x[i] - x;

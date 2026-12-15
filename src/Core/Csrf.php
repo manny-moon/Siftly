@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Siftly\Core;
 
-/**
- * CSRF protection: one random token per session, sent with every POST form
- * and checked before any state change. Another site can't read the token, so it can't forge posts.
- */
+// one random token per session, checked on every post. other sites can't read it,
+// so they can't fake a form submission
 final class Csrf
 {
     public static function token(): string
@@ -20,7 +18,7 @@ final class Csrf
         return $token;
     }
 
-    /** Throws when the posted token is missing or wrong. Called by the front controller on every POST. */
+    // the router calls this on every post
     public static function verify(): void
     {
         $sent = $_POST['_csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');

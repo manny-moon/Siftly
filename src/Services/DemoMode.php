@@ -4,15 +4,10 @@ declare(strict_types=1);
 
 namespace Siftly\Services;
 
-/**
- * Demo mode: overrides for showing the app off live, set from the Demo panel in the top bar.
- *
- * The mood and weather overrides live in the session only (nothing is saved), so logging out
- * or choosing "Automatic" puts things back. Level changes are real: DemoController writes an
- * 'adjust' row to the points ledger through XpService::adjustTo().
- *
- * Turn the whole thing off with 'demo_tools' => false in config.
- */
+// overrides for showing the app off, set from the demo panel. mood and weather live in the
+// session only, so signing out or picking automatic puts them back. level changes are real:
+// DemoController writes an 'adjust' row through XpService::adjustTo().
+// turn it all off with 'demo_tools' => false in config
 final class DemoMode
 {
     public const MOODS = ['auto', 'calm', 'thrilled', 'worried'];
@@ -23,7 +18,7 @@ final class DemoMode
         return (bool) config('app.demo_tools', false);
     }
 
-    /** The current overrides: ['mood' => 'auto'|..., 'weather' => 'auto'|...]. */
+    // ['mood' => 'auto'|..., 'weather' => 'auto'|...]
     public static function overrides(): array
     {
         $saved = $_SESSION['demo'] ?? [];
@@ -38,7 +33,7 @@ final class DemoMode
         $_SESSION['demo'] = ['mood' => $mood, 'weather' => $weather];
     }
 
-    /** Apply the overrides to StatsService::health() output. Marks the result so the mood line can say so. */
+    // applies the overrides to StatsService::health() and marks it so the mood line can say so
     public static function apply(array $health): array
     {
         if (!self::enabled()) {

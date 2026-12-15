@@ -4,15 +4,10 @@ declare(strict_types=1);
 
 namespace Siftly\Core;
 
-/**
- * Server-side form validation. Each rule records at most one error per field,
- * in plain words the form can show next to the input.
- *
- * Usage:
- *   $v = new Validator($_POST);
- *   $v->required('email', 'Email')->email('email', 'Email');
- *   if ($v->fails()) { ... $v->errors() ... }
- */
+// server-side form checks. each field keeps its first error, worded to sit under the input.
+//   $v = new Validator($_POST);
+//   $v->required('email', 'Email')->email('email');
+//   if ($v->fails()) { ... $v->errors() ... }
 final class Validator
 {
     private array $errors = [];
@@ -60,7 +55,7 @@ final class Validator
         return $this;
     }
 
-    /** The value must be one of a fixed list (enum columns, select boxes). */
+    // has to be one of a fixed list (enum columns, selects)
     public function in(string $field, array $allowed, string $label): self
     {
         $value = $this->value($field);
@@ -82,7 +77,7 @@ final class Validator
         return $this;
     }
 
-    /** Accepts the formats HTML date and datetime-local inputs send. */
+    // takes whatever html date and datetime-local inputs send
     public function dateTime(string $field, string $label): self
     {
         $value = $this->value($field);
@@ -102,7 +97,7 @@ final class Validator
         return $this;
     }
 
-    /** Password strength: long enough, with a letter and a number. */
+    // at least 8 characters with a letter and a number
     public function password(string $field, string $label = 'Password'): self
     {
         $value = $this->data[$field] ?? '';
@@ -113,7 +108,7 @@ final class Validator
             $this->add($field, "$label needs at least 8 characters, including a letter and a number.");
         }
         if (strlen($value) > 72) {
-            // bcrypt ignores everything past 72 bytes, so refuse rather than silently truncate.
+            // bcrypt ignores anything past 72 bytes, so refuse instead of quietly cutting it off
             $this->add($field, "$label can be at most 72 characters.");
         }
         return $this;
@@ -127,7 +122,7 @@ final class Validator
         return $this;
     }
 
-    /** For checks that need the database, like "email already taken". */
+    // for checks that need the db, like "email already taken"
     public function addError(string $field, string $message): self
     {
         $this->add($field, $message);
@@ -144,7 +139,7 @@ final class Validator
         return $this->errors;
     }
 
-    /** Turn an HTML date/datetime-local value into MySQL DATETIME, or null if invalid. */
+    // date/datetime-local value to a mysql DATETIME, or null if it's junk
     public static function parseDate(string $value): ?string
     {
         foreach (['Y-m-d\TH:i', 'Y-m-d\TH:i:s', 'Y-m-d H:i:s', 'Y-m-d H:i', 'Y-m-d'] as $format) {

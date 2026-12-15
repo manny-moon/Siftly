@@ -9,10 +9,8 @@ use Siftly\Core\Validator;
 use Siftly\Repositories\AuditRepository;
 use Siftly\Repositories\UserRepository;
 
-/**
- * Admin page (admins only; the router checks the role before any of this runs):
- * full CRUD on user accounts plus the recent audit log.
- */
+// admin page: create/edit/delete users plus the recent audit log.
+// the router already checked the role before any of this runs
 final class AdminController extends Controller
 {
     public const ACTIONS = ['index' => 'GET', 'create' => 'ANY', 'edit' => 'ANY', 'delete' => 'POST'];
@@ -106,7 +104,7 @@ final class AdminController extends Controller
         redirect(url('admin'));
     }
 
-    /** Same rules for create and edit; on edit the password is optional (blank = keep). */
+    // same rules for create and edit, except on edit a blank password means keep the old one
     private function validate(?array $existing): Validator
     {
         $v = new Validator($_POST);

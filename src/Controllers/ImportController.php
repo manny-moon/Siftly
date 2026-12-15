@@ -9,10 +9,8 @@ use Siftly\Repositories\AccountRepository;
 use Siftly\Repositories\AuditRepository;
 use Siftly\Services\ImportService;
 
-/**
- * Import mail from files: a CSV export or a single .eml message.
- * This path always works: no PHP extension, no network, no credentials.
- */
+// import from a csv export or a single .eml. this always works: no extension, no network,
+// no passwords needed
 final class ImportController extends Controller
 {
     public const ACTIONS = ['index' => 'GET', 'csv' => 'POST', 'eml' => 'POST'];
@@ -44,7 +42,7 @@ final class ImportController extends Controller
         }, '.eml');
     }
 
-    /** Runs an import; friendly validation problems go back to the form as a message. */
+    // friendly problems (wrong file type etc.) go back to the form as a message
     private function handle(callable $import, string $kind): void
     {
         try {

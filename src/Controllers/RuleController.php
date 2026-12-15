@@ -10,10 +10,7 @@ use Siftly\Repositories\CategoryRepository;
 use Siftly\Repositories\RuleRepository;
 use Siftly\Services\RuleEngine;
 
-/**
- * Rules: full CRUD for "if this, then that" sorting rules, an on/off switch,
- * and a button to run them over the inbox right now.
- */
+// "if this, then that" sorting rules: crud, an on/off switch, and run them all right now
 final class RuleController extends Controller
 {
     public const ACTIONS = ['index' => 'GET', 'create' => 'ANY', 'edit' => 'ANY', 'delete' => 'POST', 'toggle' => 'POST', 'run' => 'POST'];
@@ -93,7 +90,6 @@ final class RuleController extends Controller
         return $this->rules->find($this->userId(), input_id()) ?? throw HttpException::notFound('rule');
     }
 
-    /** @return array{0: Validator, 1: array} */
     private function validate(): array
     {
         $v = new Validator($_POST);

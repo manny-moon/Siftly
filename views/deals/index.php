@@ -1,11 +1,6 @@
 <?php
-/**
- * Deals board. Codes are revealed with ScrambleText (page.js) and copied on click.
- * Deals about to expire are "dug up" by the monster; the rest sit buried in the sand.
- *
- * @var string $show, $q
- * @var array $tabs, $deals, $counts
- */
+// codes unscramble when they show up (page.js) and copy on click. deals about to end get
+// "dug up", the rest sit buried in the sand
 $countFor = ['active' => $counts['active'] ?? 0, 'saved' => $counts['saved'] ?? 0, 'expired' => $counts['expired'] ?? 0, 'all' => null];
 ?>
 <div class="page-head">

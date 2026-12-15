@@ -7,11 +7,8 @@ namespace Siftly\Repositories;
 use PDO;
 use Siftly\Core\Database;
 
-/**
- * Base class for repositories: tiny helpers around prepared statements.
- * Every query in Siftly goes through these, so nothing is ever built by
- * gluing user input into SQL.
- */
+// tiny helpers around prepared statements. every query goes through these, so user input
+// never gets glued into sql
 abstract class Repository
 {
     protected PDO $db;
@@ -21,7 +18,6 @@ abstract class Repository
         $this->db = Database::connection();
     }
 
-    /** First row or null. */
     protected function one(string $sql, array $params = []): ?array
     {
         $stmt = $this->db->prepare($sql);
@@ -44,7 +40,7 @@ abstract class Repository
         return $stmt->fetchColumn();
     }
 
-    /** Run an INSERT/UPDATE/DELETE and return how many rows changed. */
+    // insert/update/delete, returns how many rows changed
     protected function run(string $sql, array $params = []): int
     {
         $stmt = $this->db->prepare($sql);

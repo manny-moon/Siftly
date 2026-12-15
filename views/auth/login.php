@@ -1,4 +1,3 @@
-<?php /** Login form. Errors and old input come from form_state(). */ ?>
 <h1>Sign in</h1>
 
 <form class="form" method="post" action="<?= e(url('login')) ?>" novalidate>

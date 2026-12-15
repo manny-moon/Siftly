@@ -6,13 +6,9 @@ namespace Siftly\Core;
 
 use RuntimeException;
 
-/**
- * Crypto: encrypts stored secrets (IMAP app passwords) with AES-256-GCM.
- * GCM both hides the data and detects tampering: a changed byte makes decryption fail.
- *
- * The key comes from config security.app_key, or is generated once into storage/app.key,
- * which is git-ignored so it never ships in the ZIP.
- */
+// encrypts stored secrets (imap app passwords) with aes-256-gcm. gcm also catches tampering:
+// change one byte and decrypt fails. the key comes from config, or gets generated once into
+// storage/app.key, which is git-ignored so it never ends up in the zip
 final class Crypto
 {
     private const CIPHER = 'aes-256-gcm';
@@ -48,7 +44,7 @@ final class Crypto
         return $plaintext;
     }
 
-    /** 32 raw bytes. */
+    // 32 raw bytes
     private static function key(): string
     {
         $configured = (string) config('security.app_key', '');

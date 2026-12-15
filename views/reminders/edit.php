@@ -1,4 +1,3 @@
-<?php /** Move a reminder. @var array $reminder */ ?>
 <div class="page-head">
   <div>
     <h1>Edit reminder</h1>

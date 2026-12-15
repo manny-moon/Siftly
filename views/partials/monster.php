@@ -1,16 +1,7 @@
 <?php
-/**
- * The sand monster. Works in three layers:
- *   1. .monster-svg  a static vector body: the fallback if canvas or JavaScript is unavailable
- *   2. <canvas>      monster.js redraws the same silhouette as thousands of sand grains
- *   3. .monster-face crisp vector eyes, mouth and gear on top, so personality reads clearly
- * The status line under it states the mood and why in words; the drawing is decoration.
- * (The level is in the top bar's chip.)
- *
- * @var array $monster  name, species, form, level, mood, mood_line, gear
- * @var array $xp       summary from XpService
- * @var string $size    'large' | 'dock' (optional)
- */
+// three layers: a plain svg body (the fallback without canvas or js), a canvas where monster.js
+// redraws it as sand grains, and the face and gear on top so it stays readable. the status line
+// says the mood and why in words, the drawing is just decoration
 use Siftly\Services\MonsterShapes;
 
 $species = $monster['species'];

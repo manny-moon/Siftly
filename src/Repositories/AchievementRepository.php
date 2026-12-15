@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Siftly\Repositories;
 
-/**
- * Achievements: the 8 badges and which ones each user has earned.
- */
+// the 8 badges and who's earned what
 final class AchievementRepository extends Repository
 {
     public function allForUser(int $userId): array
@@ -29,7 +27,7 @@ final class AchievementRepository extends Repository
         );
     }
 
-    /** Returns true if this call awarded it (INSERT IGNORE skips badges already earned). */
+    // true if this call awarded it. INSERT IGNORE skips badges they already have
     public function award(int $userId, int $achievementId): bool
     {
         return $this->run(

@@ -10,16 +10,13 @@ use Siftly\Mail\EmlParser;
 use Siftly\Repositories\EmailRepository;
 use Siftly\Repositories\RuleRepository;
 
-/**
- * ImportService: the one pipeline every new message goes through, whatever its source
- * (demo, CSV, .eml, IMAP): store it (skipping duplicates by message_uid), run the
- * user's rules on it, then run the deal detector on it.
- */
+// every new message goes through here, wherever it came from (demo, csv, .eml, imap):
+// store it (skipping duplicates by message_uid), run the user's rules, then the deal detector
 final class ImportService
 {
     public const MAX_CSV_ROWS = 500;
 
-    /** @return array{added: int, skipped: int, deals: int, invalid: int} */
+    // returns added, skipped, deals, invalid
     public function ingest(int $userId, ?int $accountId, array $messages): array
     {
         $emails = new EmailRepository();
@@ -49,10 +46,8 @@ final class ImportService
         return $this->ingest($userId, $accountId, $source->fetch($limit));
     }
 
-    /**
-     * Check an uploaded file before reading it: no upload error, a real upload,
-     * not too big, the right extension, and a text-like type sniffed from the content.
-     */
+    // check an upload before reading it: no upload error, really an upload, not too big,
+    // right extension, and text-ish going by the actual bytes
     public static function validateUpload(array $file, array $extensions, int $maxBytes): string
     {
         $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
@@ -69,7 +64,7 @@ final class ImportService
         if (!in_array($ext, $extensions, true)) {
             throw new HttpException(422, 'Unsupported file type. Use a .' . implode(' or .', $extensions) . ' file.');
         }
-        // Sniff the real type from the bytes; a renamed .exe won't pass as text.
+        // sniff the real type from the bytes, a renamed .exe won't pass as text
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']) ?: '';
         $textLike = str_starts_with($mime, 'text/') || in_array($mime, ['message/rfc822', 'application/csv', 'application/vnd.ms-excel', 'application/octet-stream'], true);
         $sample = (string) file_get_contents($file['tmp_name'], false, null, 0, 8192);
@@ -79,11 +74,8 @@ final class ImportService
         return $file['tmp_name'];
     }
 
-    /**
-     * Read a CSV export. The first row must be headers; recognised columns:
-     * from_name, from_email (or sender), subject, body, date, has_attachment.
-     * @return array{messages: array, invalid: int}
-     */
+    // first row has to be headers. columns we know: from_name, from_email (or sender), subject,
+    // body, date, has_attachment
     public function parseCsv(string $path): array
     {
         $handle = fopen($path, 'r');

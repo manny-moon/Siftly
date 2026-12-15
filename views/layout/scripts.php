@@ -1,8 +1,6 @@
 <?php
-/**
- * Scripts, in order: GSAP and the plugins we use (vendored, no CDN), then our motion modules.
- * Everything here is an enhancement: with JavaScript off the app still works through plain forms.
- */
+// gsap and the plugins we use (vendored, no cdn), then our motion code. all of it is extra:
+// with js off the app still works through plain forms
 $gsapFiles = ['gsap', 'ScrollTrigger', 'SplitText', 'Flip', 'Draggable', 'InertiaPlugin', 'Physics2DPlugin',
               'MorphSVGPlugin', 'CustomEase', 'DrawSVGPlugin', 'ScrambleTextPlugin'];
 ?>

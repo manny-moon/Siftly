@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Siftly\Core;
 
-/**
- * View: renders a PHP template from /views inside a layout.
- * Templates get their data as plain variables and must escape output with e().
- */
+// renders a template from /views inside a layout. templates get plain variables
+// and escape everything with e()
 final class View
 {
-    /** Data every template can use (current user, page name, XP summary...). */
+    // stuff every template gets (current user, page name, points...)
     private static array $shared = [];
 
     public static function share(string $key, mixed $value): void
@@ -33,7 +31,7 @@ final class View
         ]);
     }
 
-    /** Render a template to a string. Also used for partials inside templates. */
+    // also used for partials inside templates
     public static function capture(string $template, array $data = []): string
     {
         $file = SIFTLY_ROOT . '/views/' . $template . '.php';
@@ -51,7 +49,6 @@ final class View
         return (string) ob_get_clean();
     }
 
-    /** Shorthand for templates: View::partial('partials/empty', [...]) */
     public static function partial(string $template, array $data = []): string
     {
         return self::capture($template, $data);

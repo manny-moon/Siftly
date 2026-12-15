@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Siftly\Repositories;
 
-/**
- * Categories: each user's own labels (School, Work...) with a palette colour.
- */
+// each user's own labels (School, Work...) with a color
 final class CategoryRepository extends Repository
 {
     public const COLORS = ['dune', 'ochre', 'sienna', 'oasis', 'rose', 'stone'];
 
-    /** All of a user's categories with how many inbox emails each holds. */
+    // with how many inbox emails each one has
     public function allForUser(int $userId): array
     {
         return $this->all(
@@ -46,11 +44,11 @@ final class CategoryRepository extends Repository
 
     public function delete(int $userId, int $id): bool
     {
-        // Emails and rules keep existing; their category_id becomes NULL (ON DELETE SET NULL).
+        // emails and rules stay, their category_id goes NULL (ON DELETE SET NULL)
         return $this->run('DELETE FROM categories WHERE id = ? AND user_id = ?', [$id, $userId]) === 1;
     }
 
-    /** True if the category id belongs to this user (or is empty). Stops assigning someone else's category. */
+    // true if the id is this user's (or empty), so nobody can file mail under someone else's category
     public function belongsTo(int $userId, ?int $id): bool
     {
         return $id === null || $this->find($userId, $id) !== null;

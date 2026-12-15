@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Siftly\Repositories;
 
-/**
- * Monsters: one sand creature per user (name and species).
- * Level and form are not stored; XpService works them out from xp_events.
- */
+// one sand monster per user (name and species). level and form aren't stored,
+// XpService works them out from xp_events
 final class MonsterRepository extends Repository
 {
     public const SPECIES = ['dune', 'scarab', 'fennec'];
 
-    /** The user's monster, created on first use for accounts that somehow lack one. */
+    // makes one on the spot if an account somehow doesn't have one
     public function forUser(int $userId): array
     {
         $monster = $this->one('SELECT * FROM monsters WHERE user_id = ?', [$userId]);

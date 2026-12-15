@@ -14,12 +14,9 @@ use Siftly\Services\DemoMode;
 use Siftly\Services\StatsService;
 use Siftly\Services\XpService;
 
-/**
- * Base controller: rendering with the shared layout data (points, level, monster mood
- * and weather for the top bar and ambient sand), plus small helpers every page uses.
- *
- * Each subclass lists its actions in ACTIONS as 'method' => 'GET' | 'POST' | 'ANY'.
- */
+// base controller: renders with the stuff every signed-in page needs (points, level, the
+// monster's mood, the weather) plus a few small helpers.
+// subclasses list their actions in ACTIONS as 'method' => 'GET' | 'POST' | 'ANY'
 abstract class Controller
 {
     public const ACTIONS = [];
@@ -39,7 +36,7 @@ abstract class Controller
         View::render($view, $data, $layout);
     }
 
-    /** Show the same form again with the user's input and the error messages. */
+    // show the same form again with what they typed and the errors
     protected function renderWithErrors(string $view, array $data, array $errors): void
     {
         form_state($_POST, $errors);
@@ -47,7 +44,6 @@ abstract class Controller
         $this->render($view, $data);
     }
 
-    /** Data the layout shows on every signed-in page. */
     private function shareLayoutData(): void
     {
         $userId = $this->userId();
@@ -70,10 +66,8 @@ abstract class Controller
         ]);
     }
 
-    /**
-     * Load a record that must belong to the current user. If the id exists but belongs to
-     * someone else, that's a 403 (and it's logged); if it doesn't exist at all, a 404.
-     */
+    // load a record that has to belong to the current user. someone else's id is a 403 (and gets
+    // logged), an id that doesn't exist is a 404
     protected function owned(?array $record, ?int $ownerId, string $what): array
     {
         if ($record !== null) {
@@ -86,10 +80,8 @@ abstract class Controller
         throw HttpException::notFound($what);
     }
 
-    /**
-     * What the front end needs after a points-earning action: the new totals for the counters,
-     * and the monster's fresh mood and the weather, which depend on the inbox after the change.
-     */
+    // what the page needs after earning points: new totals for the counters, plus the monster's
+    // mood and the weather, since both depend on the inbox after the change
     protected function rewardPayload(array $result): array
     {
         $userId = $this->userId();
@@ -115,19 +107,18 @@ abstract class Controller
         ];
     }
 
-    /** " Streak bonus +14." when the day's bonus was just paid, otherwise nothing. */
+    // " Streak bonus +14." when today's bonus just got paid, otherwise nothing
     protected function bonusNote(array $result): string
     {
         return $result['bonus'] > 0 ? " Streak bonus +{$result['bonus']}." : '';
     }
 
-    /** After a POST, send the browser back to a safe page on this site. */
     protected function back(string $fallback): never
     {
         redirect(safe_return(input('return'), $fallback));
     }
 
-    /** Reply to fetch() calls with JSON and to plain form posts with a redirect + message. */
+    // fetch() calls get json, plain form posts get a redirect and a flash message
     protected function respond(array $json, string $flashType, string $message, string $fallback): never
     {
         if (wants_json()) {

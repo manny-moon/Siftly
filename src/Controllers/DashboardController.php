@@ -8,10 +8,7 @@ use Siftly\Repositories\DealRepository;
 use Siftly\Repositories\ReminderRepository;
 use Siftly\Services\StatsService;
 
-/**
- * Dashboard: today's summary, the week in bars, the streak, recommendations,
- * reminders that are due, and deals about to expire.
- */
+// today's numbers, the week chart, streak, suggestions, what's due and deals ending soon
 final class DashboardController extends Controller
 {
     public const ACTIONS = ['index' => 'GET'];

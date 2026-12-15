@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Siftly\Core;
 
-/**
- * Session wrapper: starts the session with hardened cookie settings and
- * offers small get/set/flash helpers so the rest of the code never touches $_SESSION directly.
- */
+// starts the session with safer cookie settings. the get/set/flash helpers mean nothing
+// else has to touch $_SESSION
 final class Session
 {
     public static function start(): void
@@ -18,7 +16,7 @@ final class Session
 
         $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
 
-        // HttpOnly stops JavaScript reading the cookie; SameSite=Lax stops most cross-site posts.
+        // httponly: js can't read the cookie. samesite=lax: blocks most cross-site posts
         session_set_cookie_params([
             'lifetime' => 0,
             'path'     => base_path() === '' ? '/' : base_path() . '/',
@@ -47,7 +45,7 @@ final class Session
         unset($_SESSION[$key]);
     }
 
-    /** New session ID after login, so a session ID planted before login is useless. */
+    // new id after sign-in, so an id someone planted beforehand is useless
     public static function regenerate(): void
     {
         session_regenerate_id(true);
@@ -74,7 +72,6 @@ final class Session
         $_SESSION['_flash'][] = ['type' => $type, 'message' => $message];
     }
 
-    /** Return and clear the queued flash messages. */
     public static function takeFlashes(): array
     {
         $flashes = $_SESSION['_flash'] ?? [];

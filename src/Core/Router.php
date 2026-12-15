@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace Siftly\Core;
 
-/**
- * Router: maps ?page=...&action=... to a controller method.
- *
- * Each controller lists its actions and the HTTP method each one accepts in an ACTIONS
- * constant, so a GET can never trigger a POST-only action, and every POST passes the
- * CSRF check here, in one place, before any controller code runs.
- */
+// turns ?page=...&action=... into a controller call. each controller lists its actions and the
+// http method each one takes (ACTIONS), so a GET can't trigger a POST-only action. the csrf
+// check happens here, once, before any controller code runs
 final class Router
 {
-    /** @param array<string, array{0: class-string, 1: string}> $pages page => [controller, access] */
+    // page => [controller class, who can open it]
     public function __construct(private array $pages)
     {
     }
@@ -25,7 +21,7 @@ final class Router
         }
         [$controllerClass, $access] = $this->pages[$page];
 
-        // Access first: guests are sent to login, users to their dashboard.
+        // access first: guests go to sign in, signed-in users get bounced to their dashboard
         match ($access) {
             'guest' => Auth::check() ? redirect(url('dashboard')) : null,
             'auth' => Auth::requireLogin(),

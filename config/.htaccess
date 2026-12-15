@@ -1,2 +1,2 @@
-# Nothing in this folder is meant to be fetched by a browser.
+# nothing in here should be reachable from a browser
 Require all denied
