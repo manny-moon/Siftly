@@ -18,21 +18,17 @@ CIS 291 final project. Plain PHP 8 + MySQL/MariaDB (PDO), HTML, CSS, vanilla Jav
    ```
    mysql -u root < database/siftly.sql
    ```
-   The script creates the `siftly` database, all 15 tables and the demo data. Running it again resets everything; it is safe to re-import.
+   The script creates the `siftly` database, all 15 tables and the admin account. Running it again resets everything; it is safe to re-import.
 3. **Check the connection settings.** `config/config.php` assumes a stock XAMPP install: host `127.0.0.1`, port `3306`, user `root`, empty password, database `siftly`. If yours differ, copy `config/config.example.php` to `config/config.local.php` and change only what's different.
 4. **Open the app.** Start Apache and MySQL in the XAMPP control panel, then visit `http://localhost/siftly/`.
 
 No Apache? From the folder *above* `siftly`, run `php -S localhost:8000` and open `http://localhost:8000/siftly/`.
 
-## Test logins
+## Accounts
 
-| Role  | Email               | Password    | Notes |
-|-------|---------------------|-------------|-------|
-| User  | `demo@siftly.test`  | `Demo123!`  | Main demo: 110 emails, deals, rules, 6-day streak, level 4 (25 points from level 5) |
-| User  | `sam@siftly.test`   | `Sam12345!` | Smaller inbox, used to show access control |
-| Admin | `admin@siftly.test` | `Admin123!` | Admin page: user management and audit log |
+The one account that ships is the admin: `admin@siftly.test` / `Admin123!`. It opens the Admin page (user management and audit log). New sign-ups are always regular users.
 
-All demo mail is fictional and uses `.test` domains.
+Everyone else registers. To fill an account with mail, open **Demo** in the top bar and click **Load sample data**: 24 fictional emails (all `.test` domains), 4 categories and 6 rules.
 
 ## Features
 
@@ -77,7 +73,7 @@ php tests/http_test.php http://127.0.0.1:8000/siftly
 php tests/security_scan.php
 ```
 
-`http_test.php` **resets the database** from `siftly.sql`, then runs 124 checks over HTTP: logins, access control, CRUD with empty and hostile input, uploads, XP rules and the shop's balance guard.
+`http_test.php` **resets the database** from `siftly.sql`, then runs 128 checks over HTTP: registering two test users, sign-ins, access control, CRUD with empty and hostile input, uploads, XP rules and the shop's balance guard.
 
 ## Troubleshooting
 

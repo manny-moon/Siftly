@@ -165,7 +165,7 @@ $sql = file_get_contents($root . '/database/siftly.sql');
 db()->exec($sql);
 db()->exec($sql);
 db()->exec('USE siftly');
-check((int) scalar('SELECT COUNT(*) FROM siftly.emails') === 143, '143 demo emails after a double import');
+check((int) scalar('SELECT COUNT(*) FROM siftly.users') === 1 && (int) scalar('SELECT COUNT(*) FROM siftly.emails') === 0, 'only the admin account ships, with no mail');
 check((int) scalar("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'siftly'") === 15, '15 tables');
 check((int) scalar('SELECT COUNT(*) FROM siftly.achievements') === 8 && (int) scalar('SELECT COUNT(*) FROM siftly.shop_items') === 10, '8 achievements, 10 shop items');
 check((int) scalar("SELECT COUNT(*) FROM siftly.monsters WHERE species NOT IN ('dune','scarab','fennec')") === 0, 'monster species are sand forms only');
@@ -177,6 +177,21 @@ $guest = new Client($base);
 $r = $guest->get('page=dashboard');
 check($r['status'] === 302 && str_contains($r['location'], 'page=login'), 'guest is sent to login');
 check($guest->get('page=login')['status'] === 200, 'login page renders from a subfolder URL');
+
+// Only the admin ships, so the tests make their own two users and fill them with sample data.
+foreach ([['Dana Reyes', 'demo@siftly.test', 'Demo123!'], ['Sam Okoro', 'sam@siftly.test', 'Sam12345!']] as [$name, $email, $pw]) {
+    $u = new Client($base);
+    $u->get('page=register');
+    $u->post('page=register', ['name' => $name, 'email' => $email, 'password' => $pw, 'password_confirm' => $pw]);
+    $u->get('page=dashboard');
+    $r = $u->post('page=demo&action=seed');
+    $mail = (int) scalar('SELECT COUNT(*) FROM siftly.emails e JOIN siftly.users u ON u.id = e.user_id WHERE u.email = ?', [$email]);
+    check($r['status'] === 302 && $mail === 24, "register $email and load sample data ($mail emails)");
+}
+check((int) scalar("SELECT id FROM siftly.users WHERE email = 'demo@siftly.test'") === 2 && (int) scalar("SELECT id FROM siftly.users WHERE email = 'sam@siftly.test'") === 3, 'test users are #2 and #3');
+$u->get('page=dashboard');
+$r = $u->post('page=demo&action=seed');
+check((int) scalar('SELECT COUNT(*) FROM siftly.emails WHERE user_id = 3') === 24 && (int) scalar('SELECT COUNT(*) FROM siftly.categories WHERE user_id = 3') === 4, 'loading sample data twice adds nothing');
 
 foreach ([['admin@siftly.test', 'Admin123!'], ['demo@siftly.test', 'Demo123!'], ['sam@siftly.test', 'Sam12345!']] as [$email, $pw]) {
     $c = new Client($base);
@@ -259,6 +274,8 @@ section('Phase 4: inbox, filters, CRUD, imports, rules, deals, snooze');
 // ---------------------------------------------------------------------------
 $demo = new Client($base);
 $demo->follow($demo->login('demo@siftly.test', 'Demo123!'));
+$demoCat = (int) scalar('SELECT id FROM siftly.categories WHERE user_id = 2 LIMIT 1');
+$samCat = (int) scalar('SELECT id FROM siftly.categories WHERE user_id = 3 LIMIT 1');
 foreach (['', '&unread=1', '&deals=1', '&newsletters=1', '&receipts=1', '&attachments=1', '&sender=digest%40morninggrain.test',
           '&from=2020-01-01&to=2099-12-31', '&q=code', '&view=archived', '&view=snoozed', '&view=all', '&category=1', '&p=2',
           '&from=not-a-date&sender=%3Cscript%3E&view=evil&category=abc'] as $f) {
@@ -284,10 +301,10 @@ $r = $demo->post('page=inbox&action=create', ['sender_email' => '', 'subject' =>
 check($r['status'] === 422 && substr_count($r['body'], 'field-error') >= 3, 'empty email form shows each error');
 $r = $demo->post('page=inbox&action=create', ['sender_email' => 'a@b.test', 'subject' => str_repeat('x', 300), 'body_text' => str_repeat('y', 70000)]);
 check($r['status'] === 422 && str_contains($r['body'], 'at most 255'), 'huge strings are rejected with a message');
-$r = $demo->post('page=inbox&action=create', ['sender_email' => 'a@b.test', 'subject' => 'x', 'body_text' => 'y', 'category_id' => '6']);
+$r = $demo->post('page=inbox&action=create', ['sender_email' => 'a@b.test', 'subject' => 'x', 'body_text' => 'y', 'category_id' => (string) $samCat]);
 check($r['status'] === 422 && str_contains($r['body'], 'your own categories'), "can't file mail under another user's category");
 $demo->get("page=inbox&action=edit&id=$hostileId");
-$r = $demo->post("page=inbox&action=edit&id=$hostileId", ['sender_name' => 'Fixed', 'sender_email' => 'evil@example.test', 'subject' => 'Now harmless', 'body_text' => 'ok', 'category_id' => '3', 'is_read' => '1']);
+$r = $demo->post("page=inbox&action=edit&id=$hostileId", ['sender_name' => 'Fixed', 'sender_email' => 'evil@example.test', 'subject' => 'Now harmless', 'body_text' => 'ok', 'category_id' => (string) $demoCat, 'is_read' => '1']);
 check($r['status'] === 302 && scalar('SELECT subject FROM siftly.emails WHERE id = ?', [$hostileId]) === 'Now harmless', 'edit email');
 $r = $demo->post("page=inbox&action=delete&id=$hostileId");
 check($r['status'] === 302 && (int) scalar('SELECT COUNT(*) FROM siftly.emails WHERE id = ?', [$hostileId]) === 0, 'delete email');
@@ -375,6 +392,13 @@ check(str_contains($demo->follow($r)['body'], 'Nothing new'), 'second sync dedup
 // ---------------------------------------------------------------------------
 section('Phase 5: XP, levels, achievements, shop');
 // ---------------------------------------------------------------------------
+// Give Dana a week of history: archives on each of the last 6 days and 375 points in all.
+// The first archive today then pays the day-7 streak bonus, and the third crosses 400.
+$history = db()->prepare('INSERT INTO siftly.xp_events (user_id, kind, points, created_at) VALUES (2, ?, ?, ?)');
+foreach (range(1, 6) as $d) {
+    $history->execute(['archive', 5, date('Y-m-d 12:00:00', strtotime("-$d days"))]);
+}
+$history->execute(['adjust', 375 - xpOf('demo@siftly.test'), date('Y-m-d 12:00:00', strtotime('-8 days'))]);
 $archiveId = (int) scalar('SELECT id FROM siftly.emails WHERE user_id = 2 AND is_archived = 0 ORDER BY received_at DESC LIMIT 1');
 $before = xpOf('demo@siftly.test');
 $r = $demo->post("page=inbox&action=archive&id=$archiveId", [], true, ['Accept: application/json']);
@@ -404,7 +428,7 @@ $b = xpOf('demo@siftly.test');
 $demo->post("page=inbox&action=unsubscribe&id=$newsId");
 $demo->post("page=inbox&action=unsubscribe&id=$newsId");
 check(xpOf('demo@siftly.test') === $b + 15, 'unsubscribe pays 15 once');
-$liveDeal = (int) scalar("SELECT id FROM siftly.deals WHERE user_id = 2 AND status = 'new' AND expires_at > NOW() LIMIT 1");
+$liveDeal = (int) scalar("SELECT id FROM siftly.deals WHERE user_id = 2 AND status = 'new' AND (expires_at IS NULL OR expires_at > NOW()) LIMIT 1");
 $b = xpOf('demo@siftly.test');
 $demo->post("page=deals&action=save&id=$liveDeal");
 $demo->post("page=deals&action=status&id=$liveDeal", ['status' => 'new']);
@@ -414,7 +438,7 @@ $r = $sam->post("page=deals&action=save&id=$liveDeal");
 check($r['status'] === 403, "sam can't save demo's deal");
 
 $samXp = xpOf('sam@siftly.test') - spentOf('sam@siftly.test');
-$r = $sam->post('page=monster&action=buy&id=9'); // costs 150; sam has ~46
+$r = $sam->post('page=monster&action=buy&id=9'); // costs 150; sam has 0
 check(str_contains($sam->follow($r)['body'], 'Not enough points') && spentOf('sam@siftly.test') === 0, "sam can't buy what he can't afford ($samXp pts)");
 
 // Fire every purchase at once in parallel. The SQL guard must keep the balance >= 0.
@@ -435,7 +459,7 @@ foreach ($handles as $h) {
 }
 $balance = xpOf('demo@siftly.test') - spentOf('demo@siftly.test');
 check($balance >= 0, "9 simultaneous purchases never push points below zero (balance $balance)");
-check((int) scalar('SELECT COUNT(*) FROM siftly.user_items WHERE user_id = 2') < 10, 'some purchases were refused for lack of points');
+check((int) scalar('SELECT COUNT(*) FROM siftly.user_items WHERE user_id = 2') < 9, 'some purchases were refused for lack of points');
 $owned = (int) scalar('SELECT item_id FROM siftly.user_items WHERE user_id = 2 ORDER BY item_id DESC LIMIT 1');
 $demo->post("page=monster&action=equip&id=$owned");
 check((int) scalar("SELECT COUNT(*) FROM siftly.user_items ui JOIN siftly.shop_items s ON s.id = ui.item_id WHERE ui.user_id = 2 AND ui.is_equipped = 1 GROUP BY s.slot ORDER BY COUNT(*) DESC LIMIT 1") <= 1, 'one equipped item per slot');

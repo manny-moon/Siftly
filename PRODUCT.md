@@ -12,11 +12,11 @@ Plain PHP 8.x with no framework, MySQL/MariaDB through PDO, HTML, CSS and vanill
 
 ## Users
 
-Primarily students and young professionals whose inboxes fill with promotions, newsletters and receipts, and who want the good deals without the clutter. Siftly should also make sense to anyone with a messy inbox. A second audience is the CIS 291 instructor: they install the app from a ZIP, log in with test accounts, and grade it against the rubric while the two student authors demo it live and explain the code.
+Primarily students and young professionals whose inboxes fill with promotions, newsletters and receipts, and who want the good deals without the clutter. Siftly should also make sense to anyone with a messy inbox. A second audience is the CIS 291 instructor: they install the app from a ZIP, sign in as the admin or register their own account, and grade it against the rubric while the two student authors demo it live and explain the code.
 
 ## Product Purpose
 
-Siftly is an email companion. It sorts a user's inbox with categories and custom rules, finds deals and promo codes before they expire, shows daily and weekly summaries with recommendations, and makes cleanup rewarding: archiving, saving deals and unsubscribing earn points for a pet sand monster that grows and changes form. Success means the user's inbox gets smaller and calmer, and the instructor can install, log in and see every rubric area working.
+Siftly is an email companion. It sorts a user's inbox with categories and custom rules, finds deals and promo codes before they expire, shows daily and weekly summaries with recommendations, and makes cleanup rewarding: archiving, saving deals and unsubscribing earn points for a pet sand monster that grows and changes form. Success means the user's inbox gets smaller and calmer, and the instructor can install, sign in and see every rubric area working.
 
 ## Positioning
 
@@ -48,7 +48,7 @@ The inbox is a sieve. Junk falls through as grains of sand and what's worth keep
 
 ## Evidence on Hand
 
-- Seeded demo data only: three test accounts, about 145 demo emails, deals, rules, a monster with XP history. All fictional.
+- One seeded account, the admin. Sample mail is loaded per account from the Demo panel. All fictional, all `.test` domains.
 - No real customers, testimonials, metrics or press exist. Do not invent any.
 
 ## Product Principles

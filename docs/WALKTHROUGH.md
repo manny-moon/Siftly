@@ -12,9 +12,9 @@ Where each rubric area lives, and talking points for the demo. Line numbers are 
 | GET + POST forms with validation | Inbox filter form (GET); every edit form (POST); submit an empty form to see errors | `src/Core/Validator.php`; e.g. `InboxController::validate()` |
 | **Code quality (20)** | | Thin controllers, repositories for SQL, services for logic. Base `Repository` helpers (`src/Repositories/Repository.php`). Header comment on every class. |
 | **Database design (15)** | phpMyAdmin: 15 tables with foreign keys | `database/tools/schema.sql`; unique key that enforces "one reward per email": `xp_events.uq_xp_email` (schema.sql ~line 200) |
-| **Security (15)** | Sign in as sam, open `index.php?page=inbox&action=show&id=1` → 403 | See "Security" below |
+| **Security (15)** | Register two accounts; as the second, open an email URL from the first → 403 | See "Security" below |
 | **UI & experience (10)** | Archive an email in the Inbox; 360px layout; reduced motion | `assets/css/app.css` (tokens at the top), `assets/js/motion/*`, `DESIGN.md` |
-| **Testing & error handling (10)** | `index.php?page=nope` → friendly 404; stop MySQL → friendly 500 | `src/Core/ErrorHandler.php`, `storage/logs/siftly.log`, `tests/http_test.php` (124 checks), `tests/security_scan.php` |
+| **Testing & error handling (10)** | `index.php?page=nope` → friendly 404; stop MySQL → friendly 500 | `src/Core/ErrorHandler.php`, `storage/logs/siftly.log`, `tests/http_test.php` (128 checks), `tests/security_scan.php` |
 | **Docs & presentation (5)** | | `README.md`, this file, `docs/DECISIONS.md` |
 
 ## Security, file by file
@@ -63,10 +63,10 @@ Where each rubric area lives, and talking points for the demo. Line numbers are 
 
 ## Demo script (5 minutes)
 
-1. Sign in as **demo**. The dashboard opens on today's date and numbers; the monster is *worried* (15+ unread) and the ambient sand is stormy.
-2. Inbox → archive three emails. Each one breaks into sand and falls through the sieve into the monster. On the third, Dana hits level 5: the monster morphs from a mound into a creature, and two badges unlock (Shapeshifter, A week of clear skies). The mood turns *thrilled* and the storm calms.
+1. Register an account. Open **Demo** in the top bar, click **Load sample data**, then set Level 4 with 85 points. The dashboard shows today's date and numbers, and the status line says the monster's mood and why.
+2. Inbox → archive three emails. Each one breaks into sand and falls through the sieve into the monster. The first pays a streak bonus; on the third the monster reaches level 5, morphs from a mound into a creature, and Shapeshifter unlocks.
 3. Filter by Deals, then open Deals: codes unscramble; deals ending soon rise out of the sand. Save one (+8).
 4. Rules → run rules. Import → upload `assets/samples/sample-deal.eml`; a deal is found.
-5. Sign out, sign in as **sam**, open `index.php?page=inbox&action=show&id=1` → 403.
+5. Open an email and copy its URL. Sign out, register a second account, paste the URL → 403.
 6. Open **Demo** in the top bar: set the level to 10 to show the guardian form, set Mood to Worried and Weather to Sandstorm, then put both back on Automatic.
-7. Sign in as **admin** → Admin: edit a user, see the audit log, including sam's denied access.
+7. Sign in as **admin** → Admin: edit a user, see the audit log, including the second account's denied access.
