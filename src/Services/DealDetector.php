@@ -19,29 +19,37 @@ final class DealDetector
 
         $code = self::findCode($text);
         $discount = self::findDiscount($text);
+        // a bare "code XYZ" is too loose on its own (bounces say "code NXDOMAIN", sign-in mails say
+        // "code 482913"), so it only counts when there's a discount in there too
+        if ($code !== null && !$code['promo'] && $discount === null) {
+            $code = null;
+        }
         if ($code === null && $discount === null) {
             return null;
         }
 
         return [
-            'promo_code' => $code,
+            'promo_code' => $code['code'] ?? null,
             'discount_label' => $discount,
             'expires_at' => self::findExpiry($text, $receivedAt),
             'title' => self::titleFrom($subject, $discount),
         ];
     }
 
-    // "use code SUNSET25", "promo code: DUNE-20", "code SAVE10 at checkout"
-    public static function findCode(string $text): ?string
+    // "use code SUNSET25", "promo code: DUNE-20", "code SAVE10 at checkout".
+    // promo is true when the wording says it's a shopping code (promo code, coupon, use code...).
+    // "with code" doesn't count, bounces say "responded with code NXDOMAIN"
+    public static function findCode(string $text): ?array
     {
-        if (preg_match('/\b(?:promo\s*code|coupon(?:\s*code)?|discount\s*code|use\s*code|with\s*code|code)\s*[:\-]?\s*["\']?([A-Z0-9][A-Z0-9\-]{2,19})\b/i', $text, $m)) {
-            $code = strtoupper($m[1]);
-            // a real code has a digit in it or was all caps in the original
-            if (preg_match('/\d/', $code) || $m[1] === strtoupper($m[1])) {
-                return $code;
-            }
+        if (!preg_match('/\b(promo\s*code|coupon(?:\s*code)?|discount\s*code|voucher(?:\s*code)?|(?:use|enter|apply)\s*code|(?:with\s*)?code)\s*[:\-]?\s*["\']?([A-Z0-9][A-Z0-9\-]{2,19})\b/i', $text, $m)) {
+            return null;
         }
-        return null;
+        $code = strtoupper($m[2]);
+        // a real code has a digit in it or was all caps in the original
+        if (!preg_match('/\d/', $code) && $m[2] !== $code) {
+            return null;
+        }
+        return ['code' => $code, 'promo' => !preg_match('/^(with\s*)?code$/i', $m[1])];
     }
 
     // "25% off", "up to 40% off", "$10 off", "free shipping", "buy one get one"

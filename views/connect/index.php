@@ -33,7 +33,7 @@ $providerWords = ['demo' => 'Demo mailbox', 'import' => 'File imports', 'imap' =
                   <?php else: ?>
                     <form method="post" action="<?= e(url('connect', ['action' => 'sync', 'id' => $a['id']])) ?>" class="inline">
                       <?= csrf_field() ?>
-                      <button class="btn btn--sm" type="submit"<?= $a['provider'] === 'imap' && !$imapReady ? ' aria-disabled="true" title="Needs the PHP imap extension"' : '' ?>><?= icon('refresh') ?> Sync<span class="visually-hidden"> <?= e($a['label']) ?></span></button>
+                      <button class="btn btn--sm" type="submit" data-busy="Syncing…"<?= $a['provider'] === 'imap' && !$imapReady ? ' aria-disabled="true" title="Needs the PHP imap extension"' : '' ?>><?= icon('refresh') ?> Sync<span class="visually-hidden"> <?= e($a['label']) ?></span></button>
                     </form>
                   <?php endif; ?>
                   <?php if ($a['provider'] === 'imap'): ?>
@@ -91,7 +91,7 @@ $providerWords = ['demo' => 'Demo mailbox', 'import' => 'File imports', 'imap' =
         <p class="hint" id="app-pw-hint">Stored encrypted.</p>
         <?= field_error('app_password') ?>
       </div>
-      <button class="btn btn--primary" type="submit"><?= icon('plug') ?> Connect</button>
+      <button class="btn btn--primary" type="submit" data-busy="Connecting…"><?= icon('plug') ?> Connect</button>
     </form>
   </section>
 </div>

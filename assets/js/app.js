@@ -16,6 +16,32 @@
       }
     }, true);
 
+    // slow posts (gmail can take 20s): show it's working and stop double clicks.
+    // runs after the confirm check, so a cancelled delete doesn't get stuck
+    document.addEventListener('submit', (e) => {
+      const button = e.target.querySelector('button[data-busy]');
+      if (!button) {
+        return;
+      }
+      setTimeout(() => {
+        if (e.defaultPrevented) {
+          return;
+        }
+        button.dataset.idle = button.innerHTML;
+        button.textContent = button.dataset.busy;
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+      });
+    });
+    // coming back with the back button shouldn't leave it stuck on "Connecting…"
+    window.addEventListener('pageshow', () => {
+      document.querySelectorAll('button[data-busy][aria-busy]').forEach((button) => {
+        button.innerHTML = button.dataset.idle;
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+      });
+    });
+
     // demo panel: replay the monster's animations (nothing gets saved), close on escape or a click outside
     const demoMenu = document.querySelector('[data-demo-menu]');
     if (demoMenu) {

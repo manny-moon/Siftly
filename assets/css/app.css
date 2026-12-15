@@ -421,6 +421,7 @@ html:not(.js) .demo-panel__play { display: none; }
 .btn:hover { background: var(--sunken); color: var(--ink); text-decoration: none; }
 .btn:active { transform: translateY(1px); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.btn[aria-busy="true"] { opacity: 0.8; cursor: progress; }
 .btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn--primary:hover { background: var(--accent-strong); color: var(--accent-ink); }
 .btn--ghost { background: transparent; border-color: transparent; color: var(--ink-2); }

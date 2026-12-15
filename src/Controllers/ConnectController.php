@@ -58,7 +58,7 @@ final class ConnectController extends Controller
             redirect(url('connect'));
         }
 
-        $id = $this->accounts->createImap($this->userId(), $v->value('label'), strtolower($v->value('host')), (int) $v->value('port'), strtolower($v->value('username')), $secret);
+        $id = $this->accounts->saveImap($this->userId(), $v->value('label'), strtolower($v->value('host')), (int) $v->value('port'), strtolower($v->value('username')), $secret);
         (new AuditRepository())->log($this->userId(), 'connect.imap_added', 'Connected ' . $v->value('host') . ' (password stored encrypted).');
 
         if (!ImapSource::extensionLoaded()) {
@@ -109,7 +109,8 @@ final class ConnectController extends Controller
         }
         $this->accounts->touchSynced($userId, (int) $account['id']);
         flash('success', "Synced {$account['label']}: " . plural($result['added'], 'new email') . ', ' . plural($result['skipped'], 'already here') . ($result['deals'] ? ', ' . plural($result['deals'], 'deal') . ' found' : '') . '.');
-        redirect(url('connect'));
+        // new mail? go look at it
+        redirect(url($result['added'] > 0 ? 'inbox' : 'connect'));
     }
 
     private function viewData(): array

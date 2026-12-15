@@ -34,8 +34,20 @@ final class AccountRepository extends Repository
         return $this->insert('INSERT INTO email_accounts (user_id, provider, label) VALUES (?, ?, ?)', [$userId, $provider, $label]);
     }
 
-    public function createImap(int $userId, string $label, string $host, int $port, string $username, string $secretEncrypted): int
+    // connecting the same mailbox again updates it instead of adding a copy
+    public function saveImap(int $userId, string $label, string $host, int $port, string $username, string $secretEncrypted): int
     {
+        $id = $this->scalar(
+            "SELECT id FROM email_accounts WHERE user_id = ? AND provider = 'imap' AND imap_host = ? AND imap_username = ? ORDER BY id LIMIT 1",
+            [$userId, $host, $username]
+        );
+        if ($id !== false) {
+            $this->run(
+                'UPDATE email_accounts SET label = ?, imap_port = ?, secret_encrypted = ? WHERE id = ? AND user_id = ?',
+                [$label, $port, $secretEncrypted, (int) $id, $userId]
+            );
+            return (int) $id;
+        }
         return $this->insert(
             "INSERT INTO email_accounts (user_id, provider, label, imap_host, imap_port, imap_username, secret_encrypted)
              VALUES (?, 'imap', ?, ?, ?, ?, ?)",

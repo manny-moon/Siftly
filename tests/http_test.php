@@ -284,6 +284,9 @@ check($r['status'] === 302 && $hostileId > 0, 'create email with quotes and <scr
 $r = $demo->get("page=inbox&action=show&id=$hostileId");
 check(!str_contains($r['body'], '<script>alert(1)</script>') && str_contains($r['body'], '&lt;script&gt;alert(1)&lt;/script&gt;'), 'hostile text is escaped on output');
 check((int) scalar('SELECT COUNT(*) FROM siftly.deals WHERE email_id = ?', [$hostileId]) === 1, 'deal detector found HACK50 in a new email');
+$demo->post('page=inbox&action=create', ['sender_email' => 'mailer-daemon@bounce.test', 'subject' => 'Delivery Status Notification (Failure)', 'body_text' => "Your message wasn't delivered. The DNS lookup responded with code NXDOMAIN."]);
+$bounceId = (int) scalar("SELECT id FROM siftly.emails WHERE sender_email = 'mailer-daemon@bounce.test'");
+check($bounceId > 0 && (int) scalar('SELECT COUNT(*) FROM siftly.deals WHERE email_id = ?', [$bounceId]) === 0, 'a bounce with "code NXDOMAIN" is not a deal');
 $r = $demo->post('page=inbox&action=create', ['sender_email' => '', 'subject' => '', 'body_text' => '']);
 check($r['status'] === 422 && substr_count($r['body'], 'field-error') >= 3, 'empty email form shows each error');
 $r = $demo->post('page=inbox&action=create', ['sender_email' => 'a@b.test', 'subject' => str_repeat('x', 300), 'body_text' => str_repeat('y', 70000)]);
@@ -474,11 +477,16 @@ check(!str_contains($sam->get('page=dashboard')['body'], 'demo mode'), 'Automati
 
 section('IMAP without the extension');
 $demo->get('page=connect');
-$r = $demo->post('page=connect&action=imap', ['label' => 'Test Gmail', 'host' => 'imap.gmail.com', 'port' => '993', 'username' => 'someone@example.test', 'app_password' => 'abcd efgh ijkl mnop']);
+// a .test host fails straight away, so the tests never knock on a real mail server
+$imapForm = ['label' => 'Test mail', 'host' => 'imap.example.test', 'port' => '993', 'username' => 'someone@example.test', 'app_password' => 'abcd efgh ijkl mnop'];
+$r = $demo->post('page=connect&action=imap', $imapForm);
 $secret = (string) scalar("SELECT secret_encrypted FROM siftly.email_accounts WHERE user_id = 2 AND provider = 'imap'");
 check(str_starts_with($secret, 'v1:') && !str_contains($secret, 'abcd'), 'IMAP app password is stored encrypted');
 $page = $demo->follow($r)['body'];
 check(extension_loaded('imap') || str_contains($page, 'imap'), 'missing imap extension is explained, not a crash');
+$demo->post('page=connect&action=imap', ['label' => 'Renamed'] + $imapForm);
+check((int) scalar("SELECT COUNT(*) FROM siftly.email_accounts WHERE user_id = 2 AND provider = 'imap'") === 1
+    && scalar("SELECT label FROM siftly.email_accounts WHERE user_id = 2 AND provider = 'imap'") === 'Renamed', 'connecting the same mailbox again updates it, no copy');
 $r = $demo->post('page=connect&action=imap', ['label' => 'x', 'host' => 'bad host/}', 'port' => '99999', 'username' => 'nope', 'app_password' => '']);
 check($r['status'] === 422 && substr_count($r['body'], 'field-error') >= 4, 'bad IMAP settings refused');
 
