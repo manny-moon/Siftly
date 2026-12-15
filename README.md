@@ -60,7 +60,6 @@ siftly/
 ├── assets/          css, js, gsap, fonts, sample files
 ├── database/        siftly.sql (import this)
 ├── tests/           http_test.php, security_scan.php
-├── docs/            decisions, walkthrough
 └── storage/         logs and the generated encryption key
 ```
 
